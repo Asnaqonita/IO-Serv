@@ -15,11 +15,11 @@
  *    - Bagian 02 : Daftar 5 Wewenang & Hak Akses Administrator KUI di dalam sistem.
  * ============================================================================
  */
-$profilAdmin = $profilAdmin ?? ($_SESSION['admin_user'] ?? []);
-$namaAdmin   = htmlspecialchars((string)($profilAdmin['nama_admin'] ?? 'Admin I/O PNJ'), ENT_QUOTES, 'UTF-8');
-$nipAdmin    = htmlspecialchars((string)($profilAdmin['nip'] ?? '198506142010121003'), ENT_QUOTES, 'UTF-8');
-$emailAdmin  = htmlspecialchars((string)($profilAdmin['email_admin'] ?? 'admin.io@pnj.ac.id'), ENT_QUOTES, 'UTF-8');
-$hpAdmin     = htmlspecialchars((string)($profilAdmin['no_hp'] ?? '+62 812-3456-7890'), ENT_QUOTES, 'UTF-8');
+$profilAdmin       = $profilAdmin ?? ($_SESSION['admin_user'] ?? []);
+$namaAdmin         = htmlspecialchars((string)($profilAdmin['nama_admin'] ?? 'Admin I/O PNJ'), ENT_QUOTES, 'UTF-8');
+$nipAdmin          = htmlspecialchars((string)($profilAdmin['nip'] ?? '198506142010121003'), ENT_QUOTES, 'UTF-8');
+$emailAdmin        = htmlspecialchars((string)($profilAdmin['email_admin'] ?? 'admin.io@pnj.ac.id'), ENT_QUOTES, 'UTF-8');
+$nomorTeleponAdmin = htmlspecialchars((string)($profilAdmin['no_hp'] ?? '+62 812-3456-7890'), ENT_QUOTES, 'UTF-8');
 
 include '../includes/admin-header.php';
 include '../includes/admin-sidebar.php';
@@ -89,7 +89,7 @@ include '../includes/admin-sidebar.php';
               </div>
               <div class="f">
                 <label>No. HP Layanan Loket</label>
-                <input type="text" name="no_hp" value="<?= $hpAdmin ?>" required>
+                <input type="text" name="no_hp" value="<?= $nomorTeleponAdmin ?>" required>
               </div>
             </div>
             <button type="submit" class="btn main" style="margin-top:8px">Simpan Perubahan Profil</button>

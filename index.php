@@ -31,14 +31,14 @@ require_once __DIR__ . '/process/get-profil.php';
 // Cek apakah ada user yang sedang login (cek dari $_SESSION).
 // Kalau ada dan ID-nya berupa angka valid (ctype_digit), tarik biodata terbarunya dari database
 // supaya kotak input "Nama" dan "Email" di form Tiket Bantuan bawah langsung terisi otomatis!
-$sessionUserId = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
-if (!empty($sessionUserId) && ctype_digit((string)$sessionUserId)) {
-    $profil = getFreshUserProfile($conn, (int)$sessionUserId);
+$idPenggunaSesi = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
+if (!empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi)) {
+    $profilPengguna = getFreshUserProfile($koneksiDatabase, (int)$idPenggunaSesi);
 }
 // Karena index.php berada di folder paling luar (root), awalan path foldernya kosong ('')
-$prefix = '';
-$daftarFaq = $daftarFaq ?? [];
-$profil = !empty($profil) ? $profil : ($_SESSION['user'] ?? []);
+$awalanJalur    = '';
+$daftarTanyaJawab = $daftarTanyaJawab ?? [];
+$profilPengguna = !empty($profilPengguna) ? $profilPengguna : ($_SESSION['user'] ?? []);
 include __DIR__ . '/includes/header.php';
 ?>
 <!-- Penjelasan atribut yang sering muncul di HTML bawah ini:
@@ -60,23 +60,23 @@ include __DIR__ . '/includes/header.php';
       <div class="band">
         <div class="track" id="galTrack">
           <figure class="slide" tabindex="0">
-            <div class="pic p1" data-slot="1" style="--img:url('<?= $prefix ?>assets/images/opening_confe.jpeg')"></div>
+            <div class="pic p1" data-slot="1" style="--img:url('<?= $awalanJalur ?>assets/images/opening_confe.jpeg')"></div>
             <figcaption><b data-i18n="g1t">Grand Opening</b><span data-i18n="g1d">Pembukaan program kerja sama dengan mitra internasional.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p2" data-slot="2" style="--img:url('<?= $prefix ?>assets/images/green_camp.jpeg')"></div>
+            <div class="pic p2" data-slot="2" style="--img:url('<?= $awalanJalur ?>assets/images/green_camp.jpeg')"></div>
             <figcaption><b data-i18n="g2t">Summer Camp</b><span data-i18n="g2d">Pertukaran pelajar dalam program Green Summer Camp 2026.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p3" data-slot="3" style="--img:url('<?= $prefix ?>assets/images/tech_pro.jpeg')"></div>
+            <div class="pic p3" data-slot="3" style="--img:url('<?= $awalanJalur ?>assets/images/tech_pro.jpeg')"></div>
             <figcaption><b data-i18n="g3t">Future Tech Seminar</b><span data-i18n="g3d">Seminar teknologi masa depan dengan berbagai tamu luar dan dalam negeri.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p4" data-slot="4" style="--img:url('<?= $prefix ?>assets/images/international_cs.jpeg')"></div>
+            <div class="pic p4" data-slot="4" style="--img:url('<?= $awalanJalur ?>assets/images/international_cs.jpeg')"></div>
             <figcaption><b data-i18n="g4t">International Computer Students</b><span data-i18n="g4d">Kerja sama dengan perguruan tinggi global rumpun TIK.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p5" data-slot="5" style="--img:url('<?= $prefix ?>assets/images/gse.jpeg')"></div>
+            <div class="pic p5" data-slot="5" style="--img:url('<?= $awalanJalur ?>assets/images/gse.jpeg')"></div>
             <figcaption><b data-i18n="g5t">Space Exhibition</b><span data-i18n="g5d">Pameran dan klub penelitian luar angkasa global.</span></figcaption>
           </figure>
         </div>
@@ -132,11 +132,11 @@ include __DIR__ . '/includes/header.php';
   <!-- Kolom Kiri: Daftar Tanya Jawab (Akordeon) -->
   <div class="faql">
     <h2 class="sec-title" data-i18n="faq_t">Pertanyaan Umum</h2>
-    <?php if (!empty($daftarFaq)): ?>
-      <?php foreach ($daftarFaq as $idx => $faqItem): ?>
-        <details class="qa" <?= $idx === 0 ? 'open' : '' ?>>
-          <summary><?= htmlspecialchars($faqItem['pertanyaan'] ?? '') ?></summary>
-          <p><?= htmlspecialchars($faqItem['jawaban'] ?? '') ?></p>
+    <?php if (!empty($daftarTanyaJawab)): ?>
+      <?php foreach ($daftarTanyaJawab as $indeksUrutan => $itemTanyaJawab): ?>
+        <details class="qa" <?= $indeksUrutan === 0 ? 'open' : '' ?>>
+          <summary><?= htmlspecialchars($itemTanyaJawab['pertanyaan'] ?? '') ?></summary>
+          <p><?= htmlspecialchars($itemTanyaJawab['jawaban'] ?? '') ?></p>
         </details>
       <?php endforeach; ?>
     <?php else: ?>
@@ -154,8 +154,8 @@ include __DIR__ . '/includes/header.php';
       <p data-i18n="tk_d">Kirim tiket pertanyaan. Jawabannya kami kirim ke email-mu.</p>
       <form id="tktForm" action="process/ticket-submit.php" method="POST" novalidate>
         <div class="grid">
-          <div class="f"><label data-i18n="tk_nama">Nama</label><input type="text" name="nama_lengkap" required data-auto="name" value="<?= htmlspecialchars((string)($profil['nama_lengkap'] ?? '')) ?>"></div>
-          <div class="f"><label data-i18n="tk_email">Email</label><input type="email" name="email" required data-auto="email" placeholder="nama@email.com" value="<?= htmlspecialchars((string)($profil['email'] ?? '')) ?>"></div>
+          <div class="f"><label data-i18n="tk_nama">Nama</label><input type="text" name="nama_lengkap" required data-auto="name" value="<?= htmlspecialchars((string)($profilPengguna['nama_lengkap'] ?? '')) ?>"></div>
+          <div class="f"><label data-i18n="tk_email">Email</label><input type="email" name="email" required data-auto="email" placeholder="nama@email.com" value="<?= htmlspecialchars((string)($profilPengguna['email'] ?? '')) ?>"></div>
           <div class="f full"><label data-i18n="tk_topik">Topik</label>
             <select name="subjek" required><option value="" data-i18n="sel_pilih">Pilih…</option><option value="Outbound">Outbound</option><option value="Inbound">Inbound</option><option value="PDLN">PDLN</option><option value="Akun & Login" data-i18n="tk_akun">Akun &amp; Login</option><option value="Dokumen & Upload" data-i18n="tk_dok">Dokumen &amp; Upload</option><option value="Lainnya" data-i18n="k_lain">Lainnya</option></select></div>
           <div class="f full"><label data-i18n="tk_isi">Isi Pertanyaan</label><textarea name="pesan" required placeholder="Tulis pertanyaanmu selengkap mungkin..." data-i18n-ph="tk_ph"></textarea></div>

@@ -18,8 +18,8 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$prefix = $prefix ?? '../';
-$currentAdminPage = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
+$awalanJalur         = $awalanJalur ?? '../';
+$halamanAdminSaatIni = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -30,7 +30,7 @@ $currentAdminPage = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..700;1,8..60,500..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= $prefix ?>assets/admin.css">
+<link rel="stylesheet" href="<?= $awalanJalur ?>assets/admin.css">
 </head>
 <body>
 
@@ -50,13 +50,13 @@ $currentAdminPage = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
   </a>
   <nav class="nav" aria-label="Menu navigasi admin">
     <ul>
-      <li><a href="dashboard.php" onclick="switchTab('dashboard'); return false;" id="nav-dashboard" class="<?= $currentAdminPage === 'dashboard.php' ? 'active' : '' ?>">Beranda</a></li>
-      <li><a href="outbound.php" onclick="switchTab('outbound'); return false;" id="nav-outbound" class="<?= $currentAdminPage === 'outbound.php' ? 'active' : '' ?>">Outbound</a></li>
-      <li><a href="inbound.php" onclick="switchTab('inbound'); return false;" id="nav-inbound" class="<?= $currentAdminPage === 'inbound.php' ? 'active' : '' ?>">Inbound</a></li>
-      <li><a href="pdln.php" onclick="switchTab('pdln'); return false;" id="nav-pdln" class="<?= $currentAdminPage === 'pdln.php' ? 'active' : '' ?>">PDLN</a></li>
-      <li><a href="akun.php" onclick="switchTab('akun'); return false;" id="nav-akun" class="<?= $currentAdminPage === 'akun.php' ? 'active' : '' ?>">Data Akun</a></li>
-      <li><a href="faq.php" onclick="switchTab('faq'); return false;" id="nav-faq" class="<?= $currentAdminPage === 'faq.php' ? 'active' : '' ?>">FAQ</a></li>
-      <li><a href="ticketing.php" onclick="switchTab('loket'); return false;" id="nav-loket" class="<?= $currentAdminPage === 'ticketing.php' ? 'active' : '' ?>">Loket</a></li>
+      <li><a href="dashboard.php" onclick="switchTab('dashboard'); return false;" id="nav-dashboard" class="<?= $halamanAdminSaatIni === 'dashboard.php' ? 'active' : '' ?>">Beranda</a></li>
+      <li><a href="outbound.php" onclick="switchTab('outbound'); return false;" id="nav-outbound" class="<?= $halamanAdminSaatIni === 'outbound.php' ? 'active' : '' ?>">Outbound</a></li>
+      <li><a href="inbound.php" onclick="switchTab('inbound'); return false;" id="nav-inbound" class="<?= $halamanAdminSaatIni === 'inbound.php' ? 'active' : '' ?>">Inbound</a></li>
+      <li><a href="pdln.php" onclick="switchTab('pdln'); return false;" id="nav-pdln" class="<?= $halamanAdminSaatIni === 'pdln.php' ? 'active' : '' ?>">PDLN</a></li>
+      <li><a href="akun.php" onclick="switchTab('akun'); return false;" id="nav-akun" class="<?= $halamanAdminSaatIni === 'akun.php' ? 'active' : '' ?>">Data Akun</a></li>
+      <li><a href="faq.php" onclick="switchTab('faq'); return false;" id="nav-faq" class="<?= $halamanAdminSaatIni === 'faq.php' ? 'active' : '' ?>">FAQ</a></li>
+      <li><a href="ticketing.php" onclick="switchTab('loket'); return false;" id="nav-loket" class="<?= $halamanAdminSaatIni === 'ticketing.php' ? 'active' : '' ?>">Loket</a></li>
     </ul>
   </nav>
   <div class="tools">

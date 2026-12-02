@@ -18,7 +18,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$fromAdmin = (isset($_GET['from']) && $_GET['from'] === 'admin');
+$berasalDariAdmin = (isset($_GET['from']) && $_GET['from'] === 'admin');
 
 unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['role'], $_SESSION['admin_logged_in'], $_SESSION['admin_user']);
 session_unset();
@@ -27,7 +27,7 @@ session_destroy();
 session_start();
 $_SESSION['success'] = 'Anda telah berhasil keluar dari sesi akun.';
 
-if ($fromAdmin) {
+if ($berasalDariAdmin) {
     header('Location: ../page-admin/login.php');
 } else {
     header('Location: auth-login.php');

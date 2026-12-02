@@ -21,7 +21,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$prefix = $prefix ?? '';
+$awalanJalur = $awalanJalur ?? '';
 
 // 1. Ambil data profil user yang sedang aktif beserta pesan flash notifikasi:
 // - is_array($_SESSION['user']) memastikan data user di session benar-benar berbentuk kumpulan data (array), bukan kosong.
@@ -29,20 +29,20 @@ $prefix = $prefix ?? '';
 //   misalnya pesan "Selamat datang kembali!" setelah login.
 // - Kenapa langsung dihapus dengan unset($_SESSION['error'], $_SESSION['success'])?
 //   Supaya setelah pesan itu diambil untuk ditampilkan 1 kali di layar, pesannya hilang dan tidak muncul terus saat halaman di-refresh!
-$phpSessionUser  = (!empty($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
-$isLoggedIn      = !empty($phpSessionUser['id_user'] ?? $_SESSION['user_id'] ?? $_SESSION['id_user'] ?? null);
-$activeRole      = $phpSessionUser['role'] ?? $_SESSION['role'] ?? '';
-$phpFlashError   = $_SESSION['error'] ?? null;
-$phpFlashSuccess = $_SESSION['success'] ?? null;
+$dataPenggunaSesi    = (!empty($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
+$sudahMasuk          = !empty($dataPenggunaSesi['id_user'] ?? $_SESSION['user_id'] ?? $_SESSION['id_user'] ?? null);
+$peranAktif          = $dataPenggunaSesi['role'] ?? $_SESSION['role'] ?? '';
+$pesanKesalahanKilat = $_SESSION['error'] ?? null;
+$pesanBerhasilKilat  = $_SESSION['success'] ?? null;
 unset($_SESSION['error'], $_SESSION['success']);
 
 // 2. Trik Anti-Cache JS & Pengaman JSON:
-// - filemtime($jsPath) mengambil waktu terakhir script.js diedit agar browser selalu memuat script.js terbaru.
-// - $jsonFlags (JSON_HEX_TAG | ...) adalah pengaman ketika mengubah variabel PHP menjadi objek JavaScript (json_encode):
+// - filemtime($lokasiFileJs) mengambil waktu terakhir script.js diedit agar browser selalu memuat script.js terbaru.
+// - $opsiFormatJson (JSON_HEX_TAG | ...) adalah pengaman ketika mengubah variabel PHP menjadi objek JavaScript (json_encode):
 //   ia mengubah tanda <, >, &, ', dan " menjadi kode aman supaya tidak merusak tag <script> di HTML.
-$jsPath    = __DIR__ . '/../assets/script.js';
-$jsVer     = file_exists($jsPath) ? filemtime($jsPath) : time();
-$jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+$lokasiFileJs   = __DIR__ . '/../assets/script.js';
+$versiFileJs    = file_exists($lokasiFileJs) ? filemtime($lokasiFileJs) : time();
+$opsiFormatJson = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 ?>
 </main>
 <footer><b>I/O Service</b> · <span data-i18n="ft">Layanan internasional terpadu Politeknik Negeri Jakarta</span></footer>
@@ -66,7 +66,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 
     <!-- Tombol Arahkan Langsung ke Halaman process/auth-login.php -->
     <div class="login-notice-act">
-      <a href="<?= $prefix ?>process/auth-login.php" class="btn main login-notice-btn">
+      <a href="<?= $awalanJalur ?>process/auth-login.php" class="btn main login-notice-btn">
         LOGIN
       </a>
     </div>
@@ -79,16 +79,16 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 <!-- ============ JEMBATAN DATA PHP KE JAVASCRIPT ============ -->
 <!-- Mengirimkan data session PHP ke variabel window.* agar bisa dibaca oleh assets/script.js -->
 <script>
-  window.APP_PREFIX        = <?= json_encode($prefix, $jsonFlags) ?>;
-  window.PHP_SESSION_USER  = <?= json_encode($phpSessionUser, $jsonFlags) ?>;
-  window.PHP_FLASH_ERROR   = <?= json_encode($phpFlashError, $jsonFlags) ?>;
-  window.PHP_FLASH_SUCCESS = <?= json_encode($phpFlashSuccess, $jsonFlags) ?>;
+  window.APP_PREFIX        = <?= json_encode($awalanJalur, $opsiFormatJson) ?>;
+  window.PHP_SESSION_USER  = <?= json_encode($dataPenggunaSesi, $opsiFormatJson) ?>;
+  window.PHP_FLASH_ERROR   = <?= json_encode($pesanKesalahanKilat, $opsiFormatJson) ?>;
+  window.PHP_FLASH_SUCCESS = <?= json_encode($pesanBerhasilKilat, $opsiFormatJson) ?>;
 
   window.AUTH_STATE = {
-    isLoggedIn: <?= !empty($phpSessionUser['id_user'] ?? $_SESSION['id_user'] ?? null) ? 'true' : 'false' ?>,
-    role: <?= json_encode($phpSessionUser['role'] ?? $_SESSION['role'] ?? '') ?>
+    isLoggedIn: <?= !empty($dataPenggunaSesi['id_user'] ?? $_SESSION['id_user'] ?? null) ? 'true' : 'false' ?>,
+    role: <?= json_encode($dataPenggunaSesi['role'] ?? $_SESSION['role'] ?? '') ?>
   };
 </script>
-<script src="<?= $prefix ?>assets/script.js?v=<?= $jsVer ?>"></script>
+<script src="<?= $awalanJalur ?>assets/script.js?v=<?= $versiFileJs ?>"></script>
 </body>
 </html>

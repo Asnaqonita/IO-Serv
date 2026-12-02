@@ -34,23 +34,23 @@ require_once __DIR__ . '/../config/database.php';
 // Perintah SQL "ALTER TABLE mahasiswa ADD COLUMN IF NOT EXISTS tahun_akademik VARCHAR(30)"
 // artinya: "Cek tabel mahasiswa di database, kalau kolom tahun_akademik belum ada, buatkan otomatis!".
 // Dibungkus try-catch supaya kalau terjadi apa-apa program tetap jalan terus tanpa macet.
-function ensureProfilSchema(PDO $conn): void
+function ensureProfilSchema(PDO $koneksiDatabase): void
 {
     try {
-        $conn->exec("ALTER TABLE mahasiswa ADD COLUMN IF NOT EXISTS tahun_akademik VARCHAR(30)");
-    } catch (Exception $ignore) {}
+        $koneksiDatabase->exec("ALTER TABLE mahasiswa ADD COLUMN IF NOT EXISTS tahun_akademik VARCHAR(30)");
+    } catch (Exception $abaikanKesalahan) {}
 }
 
 // Fungsi utama penarik biodata lengkap user dari database (getFreshUserProfile):
 // Tanda "?array" di ujung fungsi artinya: fungsi ini akan mengembalikan data berbentuk Array (jika ketemu) atau null (jika kosong).
-function getFreshUserProfile(PDO $conn, $id_user): ?array
+function getFreshUserProfile(PDO $koneksiDatabase, $idPengguna): ?array
 {
     // Kalau ID user kosong atau bukan angka (misal akun simulasi SSO), cukup kembalikan data yang sudah ada di session
-    if (empty($id_user) || !is_numeric($id_user)) {
+    if (empty($idPengguna) || !is_numeric($idPengguna)) {
         return $_SESSION['user'] ?? null;
     }
 
-    ensureProfilSchema($conn);
+    ensureProfilSchema($koneksiDatabase);
 
     // PENJELASAN QUERY SQL DI BAWAH INI (Kenapa pakai LEFT JOIN & AS?):
     // 1. Data akun dasar (username, email, role) disimpan di tabel induk `users` (diberi singkatan `u`).
@@ -63,7 +63,7 @@ function getFreshUserProfile(PDO $conn, $id_user): ?array
     //    (misal mahasiswa tidak punya baris di tabel civitas). Dengan LEFT JOIN, datanya tetap muncul!
     // 4. `AS mhs_nama`, `AS civ_nama`, dst. adalah nama samaran (alias) supaya kolom `nama_lengkap`
     //    milik tabel mahasiswa dan tabel civitas tidak saling bertabrakan namanya.
-    $sql = "SELECT u.id_user, u.username, u.email, u.role,
+    $perintahSql = "SELECT u.id_user, u.username, u.email, u.role,
                    m.nim, m.nama_lengkap AS mhs_nama, m.jurusan, m.prodi, m.no_hp AS mhs_hp, m.no_paspor AS mhs_paspor,
                    m.tempat_lahir, m.tanggal_lahir, m.jenis_kelamin, m.angkatan, m.tahun_akademik, m.ipk, m.alamat AS mhs_alamat,
                    c.nip, c.nidn, c.nama_lengkap AS civ_nama, c.gelar_depan, c.gelar_belakang, c.jabatan,
@@ -76,90 +76,90 @@ function getFreshUserProfile(PDO $conn, $id_user): ?array
             WHERE u.id_user = :id_user
             LIMIT 1";
 
-    // prepare() dan execute([':id_user' => $id_user]) adalah cara aman menjalankan SQL (Prepared Statement)
-    // agar nilai $id_user tidak bisa disusupi perintah hacker (SQL Injection).
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([':id_user' => $id_user]);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    // prepare() dan execute([':id_user' => $idPengguna]) adalah cara aman menjalankan SQL (Prepared Statement)
+    // agar nilai $idPengguna tidak bisa disusupi perintah hacker (SQL Injection).
+    $pernyataanQuery = $koneksiDatabase->prepare($perintahSql);
+    $pernyataanQuery->execute([':id_user' => $idPengguna]);
+    $barisData = $pernyataanQuery->fetch(PDO::FETCH_ASSOC);
 
-    if (!$row) {
+    if (!$barisData) {
         return $_SESSION['user'] ?? null;
     }
 
-    // Setelah data mentah ($row) didapat, kita rapikan ke dalam array $profile sesuai role-nya
-    if ($row['role'] === 'mahasiswa') {
-        $tahunAkademik = trim((string)($row['tahun_akademik'] ?? ($_SESSION['user']['tahun_akademik'] ?? '')));
-        $profile = [
-            'id_user'        => $row['id_user'],
-            'username'       => $row['username'],
+    // Setelah data mentah ($barisData) didapat, kita rapikan ke dalam array $dataProfil sesuai role-nya
+    if ($barisData['role'] === 'mahasiswa') {
+        $tahunAkademik = trim((string)($barisData['tahun_akademik'] ?? ($_SESSION['user']['tahun_akademik'] ?? '')));
+        $dataProfil = [
+            'id_user'        => $barisData['id_user'],
+            'username'       => $barisData['username'],
             'role'           => 'mahasiswa',
-            'id'             => $row['nim'],
-            'nim'            => $row['nim'],
-            'nama_lengkap'   => $row['mhs_nama'],
-            'email'          => $row['email'],
-            'no_hp'          => $row['mhs_hp'],
-            'no_paspor'      => $row['mhs_paspor'],
-            'jurusan'        => $row['jurusan'],
-            'prodi'          => $row['prodi'],
-            'tempat_lahir'   => $row['tempat_lahir'],
-            'tanggal_lahir'  => $row['tanggal_lahir'],
-            'jenis_kelamin'  => $row['jenis_kelamin'],
-            'angkatan'       => $row['angkatan'],
+            'id'             => $barisData['nim'],
+            'nim'            => $barisData['nim'],
+            'nama_lengkap'   => $barisData['mhs_nama'],
+            'email'          => $barisData['email'],
+            'no_hp'          => $barisData['mhs_hp'],
+            'no_paspor'      => $barisData['mhs_paspor'],
+            'jurusan'        => $barisData['jurusan'],
+            'prodi'          => $barisData['prodi'],
+            'tempat_lahir'   => $barisData['tempat_lahir'],
+            'tanggal_lahir'  => $barisData['tanggal_lahir'],
+            'jenis_kelamin'  => $barisData['jenis_kelamin'],
+            'angkatan'       => $barisData['angkatan'],
             'tahun_akademik' => $tahunAkademik,
-            'ipk'            => $row['ipk'],
-            'alamat'         => $row['mhs_alamat']
+            'ipk'            => $barisData['ipk'],
+            'alamat'         => $barisData['mhs_alamat']
         ];
-    } elseif ($row['role'] === 'sivitas') {
+    } elseif ($barisData['role'] === 'sivitas') {
         // Khusus Dosen/Tendik: Gabungkan Gelar Depan + Nama Asli + koma + Gelar Belakang
         // Contoh hasil: "Dr. Ir. " + "Hendra Wijaya" + ", M.T." -> "Dr. Ir. Hendra Wijaya, M.T."
-        $fullName = trim(($row['gelar_depan'] ? $row['gelar_depan'] . ' ' : '') . $row['civ_nama'])
-                    . ($row['gelar_belakang'] ? ', ' . $row['gelar_belakang'] : '');
-        $profile = [
-            'id_user'          => $row['id_user'],
-            'username'         => $row['username'],
+        $namaLengkapDenganGelar = trim(($barisData['gelar_depan'] ? $barisData['gelar_depan'] . ' ' : '') . $barisData['civ_nama'])
+                    . ($barisData['gelar_belakang'] ? ', ' . $barisData['gelar_belakang'] : '');
+        $dataProfil = [
+            'id_user'          => $barisData['id_user'],
+            'username'         => $barisData['username'],
             'role'             => 'sivitas',
-            'id'               => $row['nip'],
-            'nip'              => $row['nip'],
-            'nidn'             => $row['nidn'],
-            'nama_lengkap'     => $fullName,
-            'nama_asli'        => $row['civ_nama'],
-            'gelar_depan'      => $row['gelar_depan'],
-            'gelar_belakang'   => $row['gelar_belakang'],
-            'email'            => $row['email_pnj'] ?: $row['email'],
-            'email_pnj'        => $row['email_pnj'] ?: $row['email'],
-            'no_hp'            => $row['civ_hp'],
-            'no_paspor'        => $row['civ_paspor'],
-            'jabatan'          => $row['jabatan'],
-            'pangkat_golongan' => $row['pangkat_golongan'],
-            'unit_kerja'       => $row['unit_kerja'],
-            'alamat'           => $row['civ_alamat']
+            'id'               => $barisData['nip'],
+            'nip'              => $barisData['nip'],
+            'nidn'             => $barisData['nidn'],
+            'nama_lengkap'     => $namaLengkapDenganGelar,
+            'nama_asli'        => $barisData['civ_nama'],
+            'gelar_depan'      => $barisData['gelar_depan'],
+            'gelar_belakang'   => $barisData['gelar_belakang'],
+            'email'            => $barisData['email_pnj'] ?: $barisData['email'],
+            'email_pnj'        => $barisData['email_pnj'] ?: $barisData['email'],
+            'no_hp'            => $barisData['civ_hp'],
+            'no_paspor'        => $barisData['civ_paspor'],
+            'jabatan'          => $barisData['jabatan'],
+            'pangkat_golongan' => $barisData['pangkat_golongan'],
+            'unit_kerja'       => $barisData['unit_kerja'],
+            'alamat'           => $barisData['civ_alamat']
         ];
     } else {
-        $profile = [
-            'id_user'          => $row['id_user'],
-            'username'         => $row['username'],
+        $dataProfil = [
+            'id_user'          => $barisData['id_user'],
+            'username'         => $barisData['username'],
             'role'             => 'eksternal',
-            'id'               => $row['ext_paspor'],
-            'no_paspor'        => $row['ext_paspor'],
-            'full_name'        => $row['ext_nama'],
-            'nama_lengkap'     => $row['ext_nama'],
-            'email'            => $row['email'],
-            'phone_number'     => $row['ext_hp'],
-            'no_hp'            => $row['ext_hp'],
-            'home_institution' => $row['home_institution'],
-            'country_origin'   => $row['country_origin'] ?: $row['nationality'],
-            'nationality'      => $row['nationality']
+            'id'               => $barisData['ext_paspor'],
+            'no_paspor'        => $barisData['ext_paspor'],
+            'full_name'        => $barisData['ext_nama'],
+            'nama_lengkap'     => $barisData['ext_nama'],
+            'email'            => $barisData['email'],
+            'phone_number'     => $barisData['ext_hp'],
+            'no_hp'            => $barisData['ext_hp'],
+            'home_institution' => $barisData['home_institution'],
+            'country_origin'   => $barisData['country_origin'] ?: $barisData['nationality'],
+            'nationality'      => $barisData['nationality']
         ];
     }
 
-    $_SESSION['user'] = $profile;
+    $_SESSION['user'] = $dataProfil;
     return $_SESSION['user'];
 }
 
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'get-profil.php') {
     header('Content-Type: application/json; charset=utf-8');
-    $uid = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
-    $data = $uid ? getFreshUserProfile($conn, $uid) : null;
-    echo json_encode(['status' => $data ? 'ok' : 'guest', 'user' => $data]);
+    $idPenggunaSesi = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
+    $dataProfilPengguna = $idPenggunaSesi ? getFreshUserProfile($koneksiDatabase, $idPenggunaSesi) : null;
+    echo json_encode(['status' => $dataProfilPengguna ? 'ok' : 'guest', 'user' => $dataProfilPengguna]);
     exit;
 }

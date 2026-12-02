@@ -48,15 +48,15 @@ include '../includes/admin-sidebar.php';
 
         <div>
           <?php if (!empty($daftarNotifikasiAdmin)): ?>
-            <?php foreach ($daftarNotifikasiAdmin as $n): ?>
+            <?php foreach ($daftarNotifikasiAdmin as $itemNotifikasiAdmin): ?>
               <div class="notif-item">
-                <span class="notif-dot <?= !empty($n['is_read']) ? 'done' : '' ?>"></span>
+                <span class="notif-dot <?= !empty($itemNotifikasiAdmin['is_read']) ? 'done' : '' ?>"></span>
                 <div style="flex:1">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                    <b style="color:var(--t900);font-size:15px"><?= htmlspecialchars($n['judul'] ?? '') ?></b>
-                    <small style="color:var(--muted);font-size:12px"><?= htmlspecialchars($n['tgl_kirim'] ?? '') ?></small>
+                    <b style="color:var(--t900);font-size:15px"><?= htmlspecialchars($itemNotifikasiAdmin['judul'] ?? '') ?></b>
+                    <small style="color:var(--muted);font-size:12px"><?= htmlspecialchars($itemNotifikasiAdmin['tgl_kirim'] ?? '') ?></small>
                   </div>
-                  <p style="font-size:14px;color:var(--muted);margin-bottom:8px"><?= htmlspecialchars($n['pesan'] ?? '') ?></p>
+                  <p style="font-size:14px;color:var(--muted);margin-bottom:8px"><?= htmlspecialchars($itemNotifikasiAdmin['pesan'] ?? '') ?></p>
                 </div>
               </div>
             <?php endforeach; ?>

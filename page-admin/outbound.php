@@ -54,18 +54,18 @@ include '../includes/admin-sidebar.php';
           </thead>
           <tbody>
             <?php if (!empty($daftarOutbound)): ?>
-              <?php foreach ($daftarOutbound as $row): ?>
+              <?php foreach ($daftarOutbound as $barisOutbound): ?>
                 <tr>
                   <td>
-                    <b style="color:var(--t900)"><?= htmlspecialchars($row['nama_lengkap'] ?? '-') ?></b>
-                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($row['nim'] ?? '-') ?></small>
+                    <b style="color:var(--t900)"><?= htmlspecialchars($barisOutbound['nama_lengkap'] ?? '-') ?></b>
+                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($barisOutbound['nim'] ?? '-') ?></small>
                   </td>
-                  <td><?= htmlspecialchars(($row['jurusan'] ?? '-') . ' / ' . ($row['prodi'] ?? '-')) ?></td>
-                  <td><b><?= htmlspecialchars($row['jenis_layanan'] ?? '-') ?></b></td>
-                  <td><?= htmlspecialchars($row['negara_tujuan'] ?? '-') ?></td>
-                  <td><span class="st g-proses"><?= htmlspecialchars($row['status_outbound'] ?? 'Sedang Dicek') ?></span></td>
+                  <td><?= htmlspecialchars(($barisOutbound['jurusan'] ?? '-') . ' / ' . ($barisOutbound['prodi'] ?? '-')) ?></td>
+                  <td><b><?= htmlspecialchars($barisOutbound['jenis_layanan'] ?? '-') ?></b></td>
+                  <td><?= htmlspecialchars($barisOutbound['negara_tujuan'] ?? '-') ?></td>
+                  <td><span class="st g-proses"><?= htmlspecialchars($barisOutbound['status_outbound'] ?? 'Sedang Dicek') ?></span></td>
                   <td style="text-align:right">
-                    <button type="button" onclick="openCheckModal('<?= htmlspecialchars($row['nama_lengkap'] ?? '', ENT_QUOTES) ?>', 'Mahasiswa PNJ (NIM: <?= htmlspecialchars($row['nim'] ?? '', ENT_QUOTES) ?>)', 'Outbound', '<?= htmlspecialchars($row['jenis_layanan'] ?? '', ENT_QUOTES) ?>', '<?= htmlspecialchars($row['negara_tujuan'] ?? '', ENT_QUOTES) ?>')" class="btn main" style="padding:6px 14px;font-size:11.5px">Periksa</button>
+                    <button type="button" onclick="openCheckModal('<?= htmlspecialchars($barisOutbound['nama_lengkap'] ?? '', ENT_QUOTES) ?>', 'Mahasiswa PNJ (NIM: <?= htmlspecialchars($barisOutbound['nim'] ?? '', ENT_QUOTES) ?>)', 'Outbound', '<?= htmlspecialchars($barisOutbound['jenis_layanan'] ?? '', ENT_QUOTES) ?>', '<?= htmlspecialchars($barisOutbound['negara_tujuan'] ?? '', ENT_QUOTES) ?>')" class="btn main" style="padding:6px 14px;font-size:11.5px">Periksa</button>
                   </td>
                 </tr>
               <?php endforeach; ?>

@@ -52,15 +52,15 @@ include '../includes/admin-sidebar.php';
           </thead>
           <tbody>
             <?php if (!empty($daftarAkun)): ?>
-              <?php foreach ($daftarAkun as $acc): ?>
-                <tr class="u-row" data-role="<?= htmlspecialchars($acc['role'] ?? 'mhs') ?>">
+              <?php foreach ($daftarAkun as $barisAkun): ?>
+                <tr class="u-row" data-role="<?= htmlspecialchars($barisAkun['role'] ?? 'mhs') ?>">
                   <td>
-                    <b style="color:var(--t900)"><?= htmlspecialchars($acc['nama_lengkap'] ?? '-') ?></b>
-                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($acc['email'] ?? '-') ?></small>
+                    <b style="color:var(--t900)"><?= htmlspecialchars($barisAkun['nama_lengkap'] ?? '-') ?></b>
+                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($barisAkun['email'] ?? '-') ?></small>
                   </td>
-                  <td><span class="st g-disetujui"><?= htmlspecialchars($acc['role'] ?? 'Mahasiswa PNJ') ?></span></td>
-                  <td><b><?= htmlspecialchars($acc['nim'] ?? $acc['nip'] ?? $acc['no_paspor'] ?? '-') ?></b></td>
-                  <td><?= htmlspecialchars($acc['jurusan'] ?? $acc['unit_kerja'] ?? $acc['home_institution'] ?? '-') ?></td>
+                  <td><span class="st g-disetujui"><?= htmlspecialchars($barisAkun['role'] ?? 'Mahasiswa PNJ') ?></span></td>
+                  <td><b><?= htmlspecialchars($barisAkun['nim'] ?? $barisAkun['nip'] ?? $barisAkun['no_paspor'] ?? '-') ?></b></td>
+                  <td><?= htmlspecialchars($barisAkun['jurusan'] ?? $barisAkun['unit_kerja'] ?? $barisAkun['home_institution'] ?? '-') ?></td>
                 </tr>
               <?php endforeach; ?>
             <?php else: ?>

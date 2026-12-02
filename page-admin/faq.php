@@ -14,7 +14,7 @@
  *    fungsi `handleFaqSubmit(event)` langsung menambahkan FAQ baru ke daftar kiri.
  * ============================================================================
  */
-$daftarFaq = $daftarFaq ?? [];
+$daftarTanyaJawab = $daftarTanyaJawab ?? [];
 include '../includes/admin-header.php';
 include '../includes/admin-sidebar.php';
 ?>
@@ -32,16 +32,16 @@ include '../includes/admin-sidebar.php';
       <div>
         <h3 style="font:700 22px var(--serif);color:var(--t800);margin-bottom:16px">Daftar FAQ Tampil di Beranda</h3>
         <div id="faqList">
-          <?php if (!empty($daftarFaq)): ?>
-            <?php foreach ($daftarFaq as $idx => $faq): ?>
-              <details class="qa" <?= $idx === 0 ? 'open' : '' ?>>
+          <?php if (!empty($daftarTanyaJawab)): ?>
+            <?php foreach ($daftarTanyaJawab as $indeksUrutan => $itemTanyaJawab): ?>
+              <details class="qa" <?= $indeksUrutan === 0 ? 'open' : '' ?>>
                 <summary>
                   <!-- str_pad(..., 2, '0', STR_PAD_LEFT) mengubah angka 1 menjadi "01", 2 menjadi "02", dst. agar nomor urut rapi 2 digit -->
-                  <span><b style="color:var(--t500);margin-right:8px"><?= str_pad((string)($idx + 1), 2, '0', STR_PAD_LEFT) ?></b> <?= htmlspecialchars($faq['pertanyaan'] ?? '') ?></span>
+                  <span><b style="color:var(--t500);margin-right:8px"><?= str_pad((string)($indeksUrutan + 1), 2, '0', STR_PAD_LEFT) ?></b> <?= htmlspecialchars($itemTanyaJawab['pertanyaan'] ?? '') ?></span>
                   <!-- this.closest('.qa').remove() artinya: cari kotak <details class="qa"> terdekat yang membungkus tombol Hapus ini, lalu hapus dari layar -->
                   <button type="button" onclick="this.closest('.qa').remove(); toast('FAQ dihapus', true);" style="background:none;border:none;color:var(--red);font-size:11px;font-weight:700;cursor:pointer;text-transform:uppercase">Hapus</button>
                 </summary>
-                <p><?= htmlspecialchars($faq['jawaban'] ?? '') ?></p>
+                <p><?= htmlspecialchars($itemTanyaJawab['jawaban'] ?? '') ?></p>
               </details>
             <?php endforeach; ?>
           <?php else: ?>

@@ -17,7 +17,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$prefix = $prefix ?? '../';
+$awalanJalur = $awalanJalur ?? '../';
 ?>
 </main>
 <!-- ============ TOAST CONTAINER ============ -->
@@ -30,7 +30,7 @@ $prefix = $prefix ?? '../';
 
 <!-- ============ JAVASCRIPT LOGIC ============ -->
 <script>
-window.APP_PREFIX = <?= json_encode($prefix) ?>;
+window.APP_PREFIX = <?= json_encode($awalanJalur) ?>;
 
 let adminLang = 'id';
 try {

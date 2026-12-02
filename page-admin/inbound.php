@@ -53,18 +53,18 @@ include '../includes/admin-sidebar.php';
           </thead>
           <tbody>
             <?php if (!empty($daftarInbound)): ?>
-              <?php foreach ($daftarInbound as $row): ?>
+              <?php foreach ($daftarInbound as $barisInbound): ?>
                 <tr>
                   <td>
-                    <b style="color:var(--t900)"><?= htmlspecialchars($row['full_name'] ?? $row['nama_lengkap'] ?? '-') ?></b>
-                    <small style="display:block;color:var(--muted);font-size:12.5px">Paspor: <?= htmlspecialchars($row['no_paspor'] ?? '-') ?></small>
+                    <b style="color:var(--t900)"><?= htmlspecialchars($barisInbound['full_name'] ?? $barisInbound['nama_lengkap'] ?? '-') ?></b>
+                    <small style="display:block;color:var(--muted);font-size:12.5px">Paspor: <?= htmlspecialchars($barisInbound['no_paspor'] ?? '-') ?></small>
                   </td>
-                  <td><?= htmlspecialchars(($row['home_institution'] ?? '-') . ' (' . ($row['country_origin'] ?? $row['negara_asal'] ?? '-') . ')') ?></td>
-                  <td><b><?= htmlspecialchars($row['jenis_kegiatan'] ?? $row['nama_program'] ?? '-') ?></b></td>
-                  <td><?= htmlspecialchars($row['tgl_kedatangan'] ?? '-') ?></td>
-                  <td><span class="st g-proses"><?= htmlspecialchars($row['status_inbound'] ?? 'Baru Masuk') ?></span></td>
+                  <td><?= htmlspecialchars(($barisInbound['home_institution'] ?? '-') . ' (' . ($barisInbound['country_origin'] ?? $barisInbound['negara_asal'] ?? '-') . ')') ?></td>
+                  <td><b><?= htmlspecialchars($barisInbound['jenis_kegiatan'] ?? $barisInbound['nama_program'] ?? '-') ?></b></td>
+                  <td><?= htmlspecialchars($barisInbound['tgl_kedatangan'] ?? '-') ?></td>
+                  <td><span class="st g-proses"><?= htmlspecialchars($barisInbound['status_inbound'] ?? 'Baru Masuk') ?></span></td>
                   <td style="text-align:right">
-                    <button type="button" onclick="openCheckModal('<?= htmlspecialchars($row['full_name'] ?? $row['nama_lengkap'] ?? '', ENT_QUOTES) ?>', 'Eksternal (Paspor: <?= htmlspecialchars($row['no_paspor'] ?? '', ENT_QUOTES) ?>)', 'Inbound', '<?= htmlspecialchars($row['jenis_kegiatan'] ?? '', ENT_QUOTES) ?>', '<?= htmlspecialchars($row['country_origin'] ?? $row['negara_asal'] ?? '', ENT_QUOTES) ?>')" class="btn main" style="padding:6px 14px;font-size:11.5px">Periksa</button>
+                    <button type="button" onclick="openCheckModal('<?= htmlspecialchars($barisInbound['full_name'] ?? $barisInbound['nama_lengkap'] ?? '', ENT_QUOTES) ?>', 'Eksternal (Paspor: <?= htmlspecialchars($barisInbound['no_paspor'] ?? '', ENT_QUOTES) ?>)', 'Inbound', '<?= htmlspecialchars($barisInbound['jenis_kegiatan'] ?? '', ENT_QUOTES) ?>', '<?= htmlspecialchars($barisInbound['country_origin'] ?? $barisInbound['negara_asal'] ?? '', ENT_QUOTES) ?>')" class="btn main" style="padding:6px 14px;font-size:11.5px">Periksa</button>
                   </td>
                 </tr>
               <?php endforeach; ?>

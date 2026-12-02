@@ -55,14 +55,14 @@ include '../includes/admin-sidebar.php';
           </thead>
           <tbody>
             <?php if (!empty($daftarLoket)): ?>
-              <?php foreach ($daftarLoket as $item): ?>
+              <?php foreach ($daftarLoket as $itemLoket): ?>
                 <tr>
                   <td>
-                    <b style="color:var(--t900)"><?= htmlspecialchars($item['nama_pemohon'] ?? '-') ?></b>
-                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($item['identitas'] ?? '-') ?></small>
+                    <b style="color:var(--t900)"><?= htmlspecialchars($itemLoket['nama_pemohon'] ?? '-') ?></b>
+                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($itemLoket['identitas'] ?? '-') ?></small>
                   </td>
-                  <td><b><?= htmlspecialchars($item['nama_surat'] ?? '-') ?></b></td>
-                  <td><span class="st g-proses status-ambil" data-status="pending"><?= htmlspecialchars($item['status_ambil'] ?? 'Belum Diambil') ?></span></td>
+                  <td><b><?= htmlspecialchars($itemLoket['nama_surat'] ?? '-') ?></b></td>
+                  <td><span class="st g-proses status-ambil" data-status="pending"><?= htmlspecialchars($itemLoket['status_ambil'] ?? 'Belum Diambil') ?></span></td>
                   <td style="text-align:right">
                     <button type="button" onclick="toggleAmbil(this)" class="btn main" style="padding:6px 14px;font-size:11.5px">Tandai Sudah Diambil</button>
                   </td>

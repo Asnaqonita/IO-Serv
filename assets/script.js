@@ -1157,7 +1157,7 @@ function toast(msg, warn) {
  * yang lama dan memunculkan `<section class="page active">` yang baru tanpa
  * perlu memuat ulang (reload) browser.
  */
-const PAGES = ['home', 'outbound', 'inbound', 'pdln', 'login', 'register', 'profile'];
+const PAGES = ['home', 'outbound', 'inbound', 'pdln', 'login', 'register', 'profile', 'preview-surat'];
 const SUBS = ['dash', 'input', 'progress', 'laporan'];
 let curPage = 'home',
   curSub = 'dash';
@@ -1634,7 +1634,8 @@ function toggleRegisterPnjRole(roleVal) {
   const hasValidRole = validRoles.includes(roleVal);
 
   if (placeholder) {
-    placeholder.style.display = hasValidRole ? 'none' : 'block';
+    placeholder.classList.toggle('is-hidden', hasValidRole);
+    placeholder.style.display = '';
   }
 
   const sections = {
@@ -1646,7 +1647,8 @@ function toggleRegisterPnjRole(roleVal) {
   Object.keys(sections).forEach((key) => {
     const box = sections[key];
     const isActive = key === roleVal;
-    box.style.display = isActive ? 'grid' : 'none';
+    box.classList.toggle('is-hidden', !isActive);
+    box.style.display = '';
     $$('input, select, textarea', box).forEach((el) => {
       el.disabled = !isActive;
       const f = el.closest('.f');
@@ -2080,7 +2082,7 @@ function isFilled(c) {
  * dan teks angka persentase (`bEl.textContent`) di bagian atas formulir.
  */
 function updateProgress(form) {
-  if (!form) return;
+  if (!form || form.id === 'f-outbound-edit') return;
   const list = requiredCtl(form);
   if (!list.length) return;
   const pct = Math.round((list.filter(isFilled).length / list.length) * 100);
@@ -3186,6 +3188,7 @@ function changeSystemRole(roleKey, customData, showToast = true) {
     setOutVal('input[name="tanggal_lahir"]', userObj.tanggal_lahir);
     setOutVal('select[name="jurusan"]', userObj.jurusan);
     setOutVal('input[name="prodi"]', userObj.prodi);
+    setOutVal('input[name="program_studi"]', userObj.prodi);
     setOutVal('input[name="tahun_akademik"]', userObj.tahun_akademik);
     setOutVal('input[name="no_hp"]', userObj.no_hp);
     setOutVal('input[name="email"]', userObj.email);
@@ -3213,7 +3216,8 @@ function changeSystemRole(roleKey, customData, showToast = true) {
     const boxCiv = document.getElementById('pdln-fields-sivitas');
     const togglePdlnRoleBox = (box, active) => {
       if (!box) return;
-      box.style.display = active ? 'grid' : 'none';
+      box.classList.toggle('is-hidden', !active);
+      box.style.display = '';
       $$('input, select, textarea', box).forEach((el) => {
         el.disabled = !active;
         const f = el.closest('.f');
@@ -3304,7 +3308,8 @@ function changeSystemRole(roleKey, customData, showToast = true) {
   const drwMt = document.getElementById('drawer-user-meta') || document.getElementById('uMeta'); if (drwMt) drwMt.textContent = `${userObj.id || '-'} · ${badgeTransl}`;
   const drwLblPeng = document.getElementById('drawer-label-pengajuan'); if (drwLblPeng) setDynText(drwLblPeng, data.navPengajuanTitle);
 
-  const actCnt = document.getElementById('dash-active-count'); if (actCnt) setDynText(actCnt, data.activeCount);
+  const actCnt = document.getElementById('dash-active-count');
+  if (actCnt && actCnt.dataset.realCount === undefined) setDynText(actCnt, data.activeCount);
   const btnApply = document.getElementById('btn-buat-pengajuan');
   if (btnApply) {
     setDynText(btnApply, data.btnApplyText);
@@ -3459,7 +3464,10 @@ if (pnjRoleSelect) {
   let h = (location.hash || '').slice(1);
   if (!h && pages.length === 1 && pages[0].id) {
     const rawId = pages[0].id.replace('page-', '');
-    if (rawId === 'profile') {
+    if (rawId === 'preview-surat') {
+      curPage = 'outbound';
+      h = '';
+    } else if (rawId === 'profile') {
       if ($('#pane-pengajuan')) h = 'profile/pengajuan';
       else if ($('#pane-notifikasi')) h = 'profile/notifikasi';
       else h = 'profile';

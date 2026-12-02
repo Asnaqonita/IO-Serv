@@ -18,8 +18,8 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$errorMessage   = $errorMessage ?? ($_SESSION['error'] ?? null);
-$successMessage = $successMessage ?? ($_SESSION['success'] ?? null);
+$pesanKesalahan = $pesanKesalahan ?? ($_SESSION['error'] ?? null);
+$pesanBerhasil  = $pesanBerhasil ?? ($_SESSION['success'] ?? null);
 unset($_SESSION['error'], $_SESSION['success']);
 ?>
 <!DOCTYPE html>
@@ -79,18 +79,18 @@ unset($_SESSION['error'], $_SESSION['success']);
     </div>
 
     <!-- Alert Notifikasi Error -->
-    <?php if (!empty($errorMessage)): ?>
+    <?php if (!empty($pesanKesalahan)): ?>
       <div class="alert-box alert-error">
         <svg width="20" height="20" style="stroke:currentColor;flex-shrink:0"><use href="#i-alert"/></svg>
-        <span><?= htmlspecialchars($errorMessage) ?></span>
+        <span><?= htmlspecialchars($pesanKesalahan) ?></span>
       </div>
     <?php endif; ?>
 
     <!-- Alert Notifikasi Berhasil -->
-    <?php if (!empty($successMessage)): ?>
+    <?php if (!empty($pesanBerhasil)): ?>
       <div class="alert-box alert-success">
         <svg width="20" height="20" style="stroke:currentColor;flex-shrink:0"><use href="#i-check"/></svg>
-        <span><?= htmlspecialchars($successMessage) ?></span>
+        <span><?= htmlspecialchars($pesanBerhasil) ?></span>
       </div>
     <?php endif; ?>
 

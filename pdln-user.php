@@ -36,39 +36,59 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/process/get-profil.php';
-$sessionUserId = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
-if (!empty($sessionUserId) && ctype_digit((string)$sessionUserId)) {
-    $profil = getFreshUserProfile($conn, (int)$sessionUserId);
-}
-$profil = !empty($profil) ? $profil : ($_SESSION['user'] ?? []);
-$listPengajuanPdln = $listPengajuanPdln ?? [];
-$u = (!empty($profil['id_user'])) ? $profil : [];
+require_once __DIR__ . '/process/pdln-statistik.php';
 
-// Deteksi apakah user yang login adalah Mahasiswa atau Sivitas (Dosen/Tendik) untuk menyesuaikan Bagian 01:
-// - strtolower(trim(...)) mengubah teks role menjadi huruf kecil semua dan membuang spasi berlebih.
-// - $isMhsPdln akan bernilai TRUE jika yang login adalah Mahasiswa, dan FALSE jika Dosen/Tendik.
-// - Kenapa di bawah nanti ada kode `<?= !$isMhsPdln ? 'disabled' : '' ?>` dan `<?= $isMhsPdln ? 'disabled' : '' ?>`?
-//   Karena Bagian 01 punya 2 blok formulir: Blok 1A (khusus Mahasiswa) dan Blok 1B (khusus Dosen/Tendik).
-//   Kalau yang login Dosen ($isMhsPdln = false), maka Blok 1A disembunyikan (display:none) DAN semua inputnya
-//   diberi atribut `disabled` (dimatikan) supaya browser tidak menagih input NIM mahasiswa saat Dosen klik Submit!
-//   Begitu juga sebaliknya kalau yang login adalah Mahasiswa.
-$rawRolePdln   = strtolower(trim((string)($u['role'] ?? 'sivitas')));
-$isMhsPdln     = ($rawRolePdln === 'mahasiswa');
-$valKatPemohon = $isMhsPdln ? 'mahasiswa' : 'sivitas';
+$idPenggunaSesi    = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
+$idDatabaseValid   = !empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi) && (int)$idPenggunaSesi > 0 && (int)$idPenggunaSesi <= 2147483647;
+if ($idDatabaseValid) {
+    $profilPengguna = getFreshUserProfile($koneksiDatabase, (int)$idPenggunaSesi);
+}
+$profilPengguna    = !empty($profilPengguna) ? $profilPengguna : ($_SESSION['user'] ?? []);
+$dataPemohonAktif  = (!empty($profilPengguna['id_user'])) ? $profilPengguna : [];
+
+// Proteksi role: tolak akun tamu luar negeri (eksternal) sesuai aturan PdlnController
+if (!empty($dataPemohonAktif['role']) && in_array(strtolower(trim((string)$dataPemohonAktif['role'])), ['eksternal', 'mhl', 'mahasiswa_luar'], true)) {
+    $_SESSION['error'] = 'Layanan PDLN hanya tersedia untuk Mahasiswa dan Sivitas (Dosen & Tendik) PNJ.';
+    header('Location: index.php');
+    exit;
+}
+
+// Tarik daftar pengajuan & statistik PDLN asli milik user dari PostgreSQL
+$statistikPdlnPengguna = $idDatabaseValid
+    ? getPdlnDashboardStats($koneksiDatabase, (int)$idPenggunaSesi)
+    : ['total_sp_setneg' => 0, 'total_paspor' => 0, 'total_laporan' => 0, 'items' => []];
+$daftarPengajuanPdln = $statistikPdlnPengguna['items'] ?? [];
+
+// Simpan salinan flash message untuk alert banner (toast tetap diproses otomatis oleh includes/footer.php)
+$pesanKesalahanPdln = $_SESSION['error'] ?? null;
+$pesanBerhasilPdln  = $_SESSION['success'] ?? null;
+
+/*
+ * Deteksi apakah user yang login adalah Mahasiswa atau Sivitas (Dosen/Tendik) untuk menyesuaikan Bagian 01:
+ * - strtolower(trim(...)) mengubah teks role menjadi huruf kecil semua dan membuang spasi berlebih.
+ * - $adalahMahasiswaPdln akan bernilai TRUE jika yang login adalah Mahasiswa, dan FALSE jika Dosen/Tendik.
+ * - Karena Bagian 01 punya 2 blok formulir: Blok 1A (khusus Mahasiswa) dan Blok 1B (khusus Dosen/Tendik).
+ *   Kalau yang login Dosen ($adalahMahasiswaPdln = false), maka Blok 1A disembunyikan (display:none) DAN semua inputnya
+ *   diberi atribut `disabled` (dimatikan) supaya browser tidak menagih input NIM mahasiswa saat Dosen klik Submit!
+ *   Begitu juga sebaliknya kalau yang login adalah Mahasiswa.
+ */
+$peranPdlnMentah       = strtolower(trim((string)($dataPemohonAktif['role'] ?? 'sivitas')));
+$adalahMahasiswaPdln   = ($peranPdlnMentah === 'mahasiswa');
+$nilaiKategoriPemohon  = $adalahMahasiswaPdln ? 'mahasiswa' : 'sivitas';
 
 // Siapkan variabel auto-fill untuk kolom identitas pemohon di Bagian 01 (diamankan dengan htmlspecialchars)
-$valPdlnNama    = htmlspecialchars((string)($u['nama_lengkap'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnNim     = htmlspecialchars((string)($u['nim'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnNip     = htmlspecialchars((string)($u['nip'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnNidn    = htmlspecialchars((string)($u['nidn'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnJurusan = htmlspecialchars((string)($u['jurusan'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnProdi   = htmlspecialchars((string)($u['prodi'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnJabatan = htmlspecialchars((string)($u['jabatan'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnPangkat = htmlspecialchars((string)($u['pangkat_golongan'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnUnit    = htmlspecialchars((string)($u['unit_kerja'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnPaspor  = htmlspecialchars((string)($u['no_paspor'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnHp      = htmlspecialchars((string)($u['no_hp'] ?? ''), ENT_QUOTES, 'UTF-8');
-$valPdlnEmail   = htmlspecialchars((string)($u['email_pnj'] ?? $u['email'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnNama         = htmlspecialchars((string)($dataPemohonAktif['nama_lengkap'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnNim          = htmlspecialchars((string)($dataPemohonAktif['nim'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnNip          = htmlspecialchars((string)($dataPemohonAktif['nip'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnNidn         = htmlspecialchars((string)($dataPemohonAktif['nidn'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnJurusan      = htmlspecialchars((string)($dataPemohonAktif['jurusan'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnProgramStudi = htmlspecialchars((string)($dataPemohonAktif['prodi'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnJabatan      = htmlspecialchars((string)($dataPemohonAktif['jabatan'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnPangkat      = htmlspecialchars((string)($dataPemohonAktif['pangkat_golongan'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnUnitKerja    = htmlspecialchars((string)($dataPemohonAktif['unit_kerja'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnPaspor       = htmlspecialchars((string)($dataPemohonAktif['no_paspor'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnTelepon      = htmlspecialchars((string)($dataPemohonAktif['no_hp'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nilaiPdlnEmail        = htmlspecialchars((string)($dataPemohonAktif['email_pnj'] ?? $dataPemohonAktif['email'] ?? ''), ENT_QUOTES, 'UTF-8');
 
 include 'includes/header.php';
 ?>
@@ -104,7 +124,7 @@ include 'includes/header.php';
   <!-- ===== 1. DASHBOARD PDLN ===== -->
   <div class="psub active" id="psub-dash">
     <div class="wrap">
-      <div class="crumb"><a href="<?= $prefix ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / <b>PDLN</b></div>
+      <div class="crumb"><a href="<?= $awalanJalur ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / <b>PDLN</b></div>
       <div class="fhead">
         <h2 class="ftitle">Dashboard<em>PDLN</em></h2>
         <p class="fsub" data-i18n="d_sub">Ringkasan pengajuan Perjalanan Dinas Luar Negeri PNJ: status, negara tujuan, dan aktivitas terbaru.</p>
@@ -132,9 +152,9 @@ include 'includes/header.php';
       </div>
 
       <div class="kpis">
-        <div class="kpi"><span class="k-l" data-i18n="kp1_l">Total SP Setneg</span><b class="k-v" id="kp-setneg">0</b><span class="k-s" data-i18n="kp1_s">SP Setneg terbit</span></div>
-        <div class="kpi"><span class="k-l" data-i18n="kp2_l">Total Paspor Dinas</span><b class="k-v" id="kp-paspor">0</b><span class="k-s" data-i18n="kp2_s">Diproses &amp; selesai</span></div>
-        <div class="kpi"><span class="k-l" data-i18n="kp3_l">Total Laporan</span><b class="k-v" id="kp-laporan">0</b><span class="k-s" data-i18n="kp3_s">Laporan diterima</span></div>
+        <div class="kpi"><span class="k-l" data-i18n="kp1_l">Total SP Setneg</span><b class="k-v" id="kp-setneg"><?= (int)($statistikPdlnPengguna['total_sp_setneg'] ?? 0) ?></b><span class="k-s" data-i18n="kp1_s">SP Setneg terbit</span></div>
+        <div class="kpi"><span class="k-l" data-i18n="kp2_l">Total Paspor Dinas</span><b class="k-v" id="kp-paspor"><?= (int)($statistikPdlnPengguna['total_paspor'] ?? 0) ?></b><span class="k-s" data-i18n="kp2_s">Diproses &amp; selesai</span></div>
+        <div class="kpi"><span class="k-l" data-i18n="kp3_l">Total Laporan</span><b class="k-v" id="kp-laporan"><?= (int)($statistikPdlnPengguna['total_laporan'] ?? 0) ?></b><span class="k-s" data-i18n="kp3_s">Laporan diterima</span></div>
       </div>
 
       <div class="panels">
@@ -178,105 +198,116 @@ include 'includes/header.php';
   <!-- ===== 2. INPUT PENGAJUAN (form PDLN) ===== -->
   <div class="psub" id="psub-input">
     <div class="wrap">
-      <div class="crumb"><a href="<?= $prefix ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / <a href="#pdln" data-go="pdln">PDLN</a> / <b data-i18n="s_input">Input Pengajuan</b></div>
+      <div class="crumb"><a href="<?= $awalanJalur ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / <a href="#pdln" data-go="pdln">PDLN</a> / <b data-i18n="s_input">Input Pengajuan</b></div>
       <div class="fhead">
         <h2 class="ftitle">Form<em>PDLN</em></h2>
         <div class="progress"><span><i></i></span><b>0%</b></div>
         <p class="fsub" data-i18n="pdln_sub">Pengajuan Perjalanan Dinas Luar Negeri (PDLN) Politeknik Negeri Jakarta. Isi identitas pemohon, detail kegiatan luar negeri, dan unggah 7 berkas syarat pengajuan Setneg.</p>
       </div>
 
+      <?php if (!empty($pesanKesalahanPdln)): ?>
+        <div class="flash-alert err">
+          <?= htmlspecialchars((string)$pesanKesalahanPdln, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+      <?php endif; ?>
+      <?php if (!empty($pesanBerhasilPdln)): ?>
+        <div class="flash-alert ok">
+          <?= htmlspecialchars((string)$pesanBerhasilPdln, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+      <?php endif; ?>
+
       <form class="shell" id="f-pdln" action="process/pdln-submit.php" method="POST" enctype="multipart/form-data" data-mod="PDLN" data-ok-n="okN_pdln" data-ok-go="pdln/progress" data-ok-gok="goProg" novalidate>
-        <input type="hidden" name="kategori_pemohon" id="pdlnKategoriPemohon" value="<?= htmlspecialchars($valKatPemohon, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="kategori_pemohon" id="pdlnKategoriPemohon" value="<?= htmlspecialchars($nilaiKategoriPemohon, ENT_QUOTES, 'UTF-8') ?>">
 
         <div class="sec">
           <span class="num">01</span>
-          <h3 id="pdln-sec1-title"><?= $isMhsPdln ? 'Identitas Pemohon (Mahasiswa PNJ)' : 'Identitas Pemohon (Sivitas PNJ — Dosen & Tendik)' ?></h3>
+          <h3 id="pdln-sec1-title"><?= $adalahMahasiswaPdln ? 'Identitas Pemohon (Mahasiswa PNJ)' : 'Identitas Pemohon (Sivitas PNJ — Dosen & Tendik)' ?></h3>
           <i class="dash"></i>
         </div>
 
         <!-- 1A. BLOK KHUSUS ROLE MAHASISWA -->
-        <div id="pdln-fields-mahasiswa" class="grid" style="<?= $isMhsPdln ? 'display:grid;' : 'display:none;' ?>">
+        <div id="pdln-fields-mahasiswa" class="grid<?= $adalahMahasiswaPdln ? '' : ' is-hidden' ?>">
           <div class="f">
             <label data-i18n="o_nama">Nama Lengkap Mahasiswa</label>
-            <input type="text" name="nama_lengkap" id="pdlnMhsNama" required data-k="pnama" value="<?= $valPdlnNama ?>" <?= !$isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nama_lengkap" id="pdlnMhsNama" required data-k="pnama" value="<?= $nilaiPdlnNama ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="o_nim">NIM (Nomor Induk Mahasiswa)</label>
-            <input type="text" name="nim" id="pdlnMhsNim" required inputmode="numeric" value="<?= $valPdlnNim ?>" <?= !$isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nim" id="pdlnMhsNim" required inputmode="numeric" value="<?= $nilaiPdlnNim ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="o_jur">Jurusan</label>
-            <input type="text" name="jurusan" id="pdlnMhsJurusan" required placeholder="Contoh: Teknik Informatika dan Komputer" value="<?= $valPdlnJurusan ?>" <?= !$isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="jurusan" id="pdlnMhsJurusan" required placeholder="Contoh: Teknik Informatika dan Komputer" value="<?= $nilaiPdlnJurusan ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="o_prodi">Program Studi</label>
-            <input type="text" name="prodi" id="pdlnMhsProdi" required placeholder="Contoh: D4 Teknik Informatika" value="<?= $valPdlnProdi ?>" <?= !$isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="prodi" id="pdlnMhsProdi" required placeholder="Contoh: D4 Teknik Informatika" value="<?= $nilaiPdlnProgramStudi ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="p_paspor">Nomor Paspor</label>
-            <input type="text" name="no_paspor" id="pdlnMhsPaspor" required placeholder="Cth. C1234567 atau -" value="<?= $valPdlnPaspor ?>" <?= !$isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="no_paspor" id="pdlnMhsPaspor" required placeholder="Cth. C1234567 atau -" value="<?= $nilaiPdlnPaspor ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="o_wa">Nomor HP</label>
-            <input type="tel" name="no_hp" id="pdlnMhsHp" required inputmode="tel" placeholder="08xx xxxx xxxx" value="<?= $valPdlnHp ?>" <?= !$isMhsPdln ? 'disabled' : '' ?>>
+            <input type="tel" name="no_hp" id="pdlnMhsHp" required inputmode="tel" placeholder="08xx xxxx xxxx" value="<?= $nilaiPdlnTelepon ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f full">
             <label data-i18n="o_email">Email Resmi PNJ</label>
-            <input type="email" name="email" id="pdlnMhsEmail" required placeholder="nama@mhsw.pnj.ac.id" value="<?= $valPdlnEmail ?>" <?= !$isMhsPdln ? 'disabled' : '' ?>>
+            <input type="email" name="email_pemohon" id="pdlnMhsEmail" required placeholder="nama@mhsw.pnj.ac.id" value="<?= $nilaiPdlnEmail ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
         </div>
 
         <!-- 1B. BLOK KHUSUS ROLE SIVITAS / DOSEN & TENDIK -->
-        <div id="pdln-fields-sivitas" class="grid" style="<?= !$isMhsPdln ? 'display:grid;' : 'display:none;' ?>">
+        <div id="pdln-fields-sivitas" class="grid<?= !$adalahMahasiswaPdln ? '' : ' is-hidden' ?>">
           <div class="f">
             <label data-i18n="p_nama">Nama Lengkap &amp; Gelar</label>
-            <input type="text" name="nama_lengkap" id="pdlnCivNama" required data-k="pnama" value="<?= $valPdlnNama ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nama_lengkap" id="pdlnCivNama" required data-k="pnama" value="<?= $nilaiPdlnNama ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label>NIP (Nomor Induk Pegawai)</label>
-            <input type="text" name="nip" id="pdlnCivNip" required placeholder="Isi strip (-) jika PPPK/Non PNS" data-i18n-ph="ph_nip" value="<?= $valPdlnNip ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nip_pemohon" id="pdlnCivNip" required placeholder="Isi strip (-) jika PPPK/Non PNS" data-i18n-ph="ph_nip" value="<?= $nilaiPdlnNip ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label>NIDN (Khusus Dosen / Opsional)</label>
-            <input type="text" name="nidn" id="pdlnCivNidn" placeholder="Kosongkan atau isi (-) jika Tendik" value="<?= $valPdlnNidn ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nidn" id="pdlnCivNidn" placeholder="Kosongkan atau isi (-) jika Tendik" value="<?= $nilaiPdlnNidn ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="p_namajab">Jabatan (Dosen / Tendik)</label>
-            <input type="text" name="jabatan" id="pdlnCivJabatan" required placeholder="Contoh: Dosen PNJ - Lektor Kepala / Tendik" data-k="pjab" value="<?= $valPdlnJabatan ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="jabatan" id="pdlnCivJabatan" required placeholder="Contoh: Dosen PNJ - Lektor Kepala / Tendik" data-k="pjab" value="<?= $nilaiPdlnJabatan ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label>Pangkat / Golongan</label>
-            <input type="text" name="pangkat_golongan" id="pdlnCivPangkat" placeholder="Contoh: Pembina / IV/a (Opsional)" value="<?= $valPdlnPangkat ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="pangkat_golongan" id="pdlnCivPangkat" placeholder="Contoh: Pembina / IV/a (Opsional)" value="<?= $nilaiPdlnPangkat ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="l_unit">Unit Kerja / Jurusan Homebase</label>
-            <input type="text" name="unit_kerja" id="pdlnCivUnit" required placeholder="Contoh: Jurusan Teknik Elektro / KUI" value="<?= $valPdlnUnit ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="unit_kerja" id="pdlnCivUnit" required placeholder="Contoh: Jurusan Teknik Elektro / KUI" value="<?= $nilaiPdlnUnitKerja ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="p_paspor">Nomor Paspor</label>
-            <input type="text" name="no_paspor" id="pdlnCivPaspor" required placeholder="Cth. C1234567 atau -" value="<?= $valPdlnPaspor ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="text" name="no_paspor" id="pdlnCivPaspor" required placeholder="Cth. C1234567 atau -" value="<?= $nilaiPdlnPaspor ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="p_telp">Nomor HP</label>
-            <input type="tel" name="no_hp" id="pdlnCivHp" required inputmode="tel" placeholder="08xx xxxx xxxx" value="<?= $valPdlnHp ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="tel" name="no_hp" id="pdlnCivHp" required inputmode="tel" placeholder="08xx xxxx xxxx" value="<?= $nilaiPdlnTelepon ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f full">
             <label data-i18n="l_email">Email Resmi PNJ (@pnj.ac.id)</label>
-            <input type="email" name="email_pnj" id="pdlnCivEmail" required placeholder="nama@pnj.ac.id" value="<?= $valPdlnEmail ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+            <input type="email" name="email_pnj" id="pdlnCivEmail" required placeholder="nama@pnj.ac.id" value="<?= $nilaiPdlnEmail ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
         </div>
 
@@ -533,11 +564,17 @@ include 'includes/header.php';
   <!-- ===== 3. PROGRESS ===== -->
   <div class="psub" id="psub-progress">
     <div class="wrap">
-      <div class="crumb"><a href="<?= $prefix ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / <a href="#pdln" data-go="pdln">PDLN</a> / <b data-i18n="s_progress">Progress</b></div>
+      <div class="crumb"><a href="<?= $awalanJalur ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / <a href="#pdln" data-go="pdln">PDLN</a> / <b data-i18n="s_progress">Progress</b></div>
       <div class="fhead">
         <h2 class="ftitle">Progress<em data-i18n="pr_em">Pengajuan</em></h2>
         <p class="fsub" data-i18n="pr_sub">Pantau status, persentase progres, dan catatan verifikasi dari Admin.</p>
       </div>
+
+      <?php if (!empty($pesanBerhasilPdln)): ?>
+        <div class="flash-alert ok">
+          <?= htmlspecialchars((string)$pesanBerhasilPdln, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+      <?php endif; ?>
 
       <div class="flt">
         <div class="f fs"><span class="si"><svg class="ic"><use href="#i-search"/></svg></span><input type="search" id="fq" autocomplete="off" placeholder="Cari nama, kegiatan, atau negara tujuan..." data-i18n-ph="f_ph" aria-label="Cari"></div>
@@ -585,13 +622,13 @@ include 'includes/header.php';
     </div>
   </div>
   <script>
-    window.PDLN_PROGRESS_DATA = <?= json_encode(array_values($listPengajuanPdln), JSON_UNESCAPED_UNICODE) ?>;
+    window.PDLN_PROGRESS_DATA = <?= json_encode(array_values($daftarPengajuanPdln), JSON_UNESCAPED_UNICODE) ?>;
   </script>
 
   <!-- ===== 4. LAPORAN KEGIATAN ===== -->
   <div class="psub" id="psub-laporan">
     <div class="wrap">
-      <div class="crumb"><a href="<?= $prefix ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / <a href="#pdln" data-go="pdln">PDLN</a> / <b data-i18n="s_laporan">Laporan Kegiatan</b></div>
+      <div class="crumb"><a href="<?= $awalanJalur ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / <a href="#pdln" data-go="pdln">PDLN</a> / <b data-i18n="s_laporan">Laporan Kegiatan</b></div>
       <div class="fhead">
         <h2 class="ftitle">Form<em data-i18n="lp_em">Laporan</em></h2>
         <div class="progress"><span><i></i></span><b>0%</b></div>
@@ -602,7 +639,7 @@ include 'includes/header.php';
         <div class="sec"><span class="num">01</span><h3 data-i18n="lp_s1">Data Laporan</h3><i class="dash"></i></div>
         <div class="grid">
           <div class="f full"><label data-i18n="lp_rel">Pengajuan Terkait</label><select id="lpRel" name="id_pdln" required></select></div>
-          <div class="f full"><label data-i18n="lp_email">Email Pelapor</label><input type="email" name="email" required placeholder="contoh@pnj.ac.id" data-auto="email" value="<?= $valPdlnEmail ?>"></div>
+          <div class="f full"><label data-i18n="lp_email">Email Pelapor</label><input type="email" name="email" required placeholder="contoh@pnj.ac.id" data-auto="email" value="<?= $nilaiPdlnEmail ?>"></div>
           <div class="f"><label data-i18n="lp_mulai">Tanggal Pelaksanaan Mulai</label><input type="date" name="tgl_berangkat" required data-role="start"></div>
           <div class="f"><label data-i18n="lp_selesai">Tanggal Pelaksanaan Selesai</label><input type="date" name="tgl_pulang" required data-role="end"></div>
           <div class="f full"><label data-i18n="lp_hasil">Ringkasan Hasil Kegiatan</label><textarea name="ringkasan_hasil" required placeholder="Jelaskan kegiatan yang dilaksanakan dan hasil utamanya..." data-i18n-ph="lp_ph1"></textarea></div>

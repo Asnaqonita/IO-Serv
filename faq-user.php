@@ -17,20 +17,20 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/process/get-profil.php';
-$sessionUserId = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
-if (!empty($sessionUserId) && ctype_digit((string)$sessionUserId)) {
-    $profil = getFreshUserProfile($conn, (int)$sessionUserId);
+$idPenggunaSesi = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
+if (!empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi)) {
+    $profilPengguna = getFreshUserProfile($koneksiDatabase, (int)$idPenggunaSesi);
 }
-$prefix = '';
-$daftarFaq = $daftarFaq ?? [];
-$profil = !empty($profil) ? $profil : ($_SESSION['user'] ?? []);
+$awalanJalur      = '';
+$daftarTanyaJawab = $daftarTanyaJawab ?? [];
+$profilPengguna   = !empty($profilPengguna) ? $profilPengguna : ($_SESSION['user'] ?? []);
 include __DIR__ . '/includes/header.php';
 ?>
 <!-- PENJELASAN ELEMEN DI HALAMAN FAQ INI:
      1. Tag <details class="qa"> dan <summary>:
         Ini adalah fitur bawaan HTML5 untuk membuat kotak tanya-jawab (akordeon) yang bisa dibuka-tutup
         saat pertanyaannya (<summary>) diklik, tanpa perlu koding JavaScript tambahan!
-        Atribut `open` pada item pertama (`$idx === 0 ? 'open' : ''`) membuat pertanyaan nomor 1
+        Atribut `open` pada item pertama (`$indeksUrutan === 0 ? 'open' : ''`) membuat pertanyaan nomor 1
         otomatis terbuka saat halaman pertama kali dimuat.
      2. Atribut `hidden` pada <div class="tk-done" id="tkDone" hidden>:
         Menyembunyikan kartu "Tiket terkirim" di awal. Nanti setelah user mengisi form #tktForm dan klik
@@ -41,11 +41,11 @@ include __DIR__ . '/includes/header.php';
   <div class="faqin">
     <div class="faql">
       <h2 class="sec-title" data-i18n="faq_t">Pertanyaan Umum</h2>
-      <?php if (!empty($daftarFaq)): ?>
-        <?php foreach ($daftarFaq as $idx => $faqItem): ?>
-          <details class="qa" <?= $idx === 0 ? 'open' : '' ?>>
-            <summary><?= htmlspecialchars($faqItem['pertanyaan'] ?? '') ?></summary>
-            <p><?= htmlspecialchars($faqItem['jawaban'] ?? '') ?></p>
+      <?php if (!empty($daftarTanyaJawab)): ?>
+        <?php foreach ($daftarTanyaJawab as $indeksUrutan => $itemTanyaJawab): ?>
+          <details class="qa" <?= $indeksUrutan === 0 ? 'open' : '' ?>>
+            <summary><?= htmlspecialchars($itemTanyaJawab['pertanyaan'] ?? '') ?></summary>
+            <p><?= htmlspecialchars($itemTanyaJawab['jawaban'] ?? '') ?></p>
           </details>
         <?php endforeach; ?>
       <?php else: ?>
@@ -62,8 +62,8 @@ include __DIR__ . '/includes/header.php';
         <p data-i18n="tk_d">Kirim tiket pertanyaan. Jawabannya kami kirim ke email-mu.</p>
         <form id="tktForm" action="process/ticket-submit.php" method="POST" novalidate>
           <div class="grid">
-            <div class="f"><label data-i18n="tk_nama">Nama</label><input type="text" name="nama_lengkap" required data-auto="name" value="<?= htmlspecialchars((string)($profil['nama_lengkap'] ?? '')) ?>"></div>
-            <div class="f"><label data-i18n="tk_email">Email</label><input type="email" name="email" required data-auto="email" placeholder="nama@email.com" value="<?= htmlspecialchars((string)($profil['email'] ?? '')) ?>"></div>
+            <div class="f"><label data-i18n="tk_nama">Nama</label><input type="text" name="nama_lengkap" required data-auto="name" value="<?= htmlspecialchars((string)($profilPengguna['nama_lengkap'] ?? '')) ?>"></div>
+            <div class="f"><label data-i18n="tk_email">Email</label><input type="email" name="email" required data-auto="email" placeholder="nama@email.com" value="<?= htmlspecialchars((string)($profilPengguna['email'] ?? '')) ?>"></div>
             <div class="f full"><label data-i18n="tk_topik">Topik</label>
               <select name="subjek" required><option value="" data-i18n="sel_pilih">Pilih…</option><option value="Outbound">Outbound</option><option value="Inbound">Inbound</option><option value="PDLN">PDLN</option><option value="Akun & Login" data-i18n="tk_akun">Akun &amp; Login</option><option value="Dokumen & Upload" data-i18n="tk_dok">Dokumen &amp; Upload</option><option value="Lainnya" data-i18n="k_lain">Lainnya</option></select></div>
             <div class="f full"><label data-i18n="tk_isi">Isi Pertanyaan</label><textarea name="pesan" required placeholder="Tulis pertanyaanmu selengkap mungkin..." data-i18n-ph="tk_ph"></textarea></div>

@@ -42,57 +42,57 @@ if (isset($_POST['role']) && $_POST['role'] === 'admin') {
     exit;
 }
 
-$idUser = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
-$role   = $_SESSION['user']['role'] ?? ($_POST['role'] ?? 'mahasiswa');
+$idPengguna = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
+$peranAkun  = $_SESSION['user']['role'] ?? ($_POST['role'] ?? 'mahasiswa');
 
-$normRole = strtolower(trim((string)$role));
-if (in_array($normRole, ['dosen', 'tendik', 'civitas', 'sivitas'], true)) {
-    $normRole = 'sivitas';
-} elseif ($normRole !== 'eksternal') {
-    $normRole = 'mahasiswa';
+$peranStandar = strtolower(trim((string)$peranAkun));
+if (in_array($peranStandar, ['dosen', 'tendik', 'civitas', 'sivitas'], true)) {
+    $peranStandar = 'sivitas';
+} elseif ($peranStandar !== 'eksternal') {
+    $peranStandar = 'mahasiswa';
 }
 
-if (!empty($idUser) && is_numeric($idUser)) {
+if (!empty($idPengguna) && is_numeric($idPengguna)) {
     try {
-        ensureProfilSchema($conn);
+        ensureProfilSchema($koneksiDatabase);
 
-        $conn->beginTransaction();
+        $koneksiDatabase->beginTransaction();
 
-        $current  = getFreshUserProfile($conn, $idUser) ?: [];
-        $newEmail = trim((string)($_POST['email'] ?? $_POST['email_pnj'] ?? $current['email'] ?? ''));
+        $profilSaatIni = getFreshUserProfile($koneksiDatabase, $idPengguna) ?: [];
+        $emailBaru     = trim((string)($_POST['email'] ?? $_POST['email_pnj'] ?? $profilSaatIni['email'] ?? ''));
 
         // Cek apakah email baru yang diketik user sudah dipakai oleh orang lain:
         // "WHERE LOWER(email) = LOWER(:email) AND id_user <> :id_user"
         // Tanda "<>" artinya "TIDAK SAMA DENGAN". Jadi kita mencari: "Ada nggak akun milik orang lain
         // (yang id_user-nya BUKAN id_user saya) yang sudah memakai email ini?".
-        if ($newEmail !== '') {
-            $stmtChk = $conn->prepare("SELECT id_user FROM users WHERE LOWER(email) = LOWER(:email) AND id_user <> :id_user LIMIT 1");
-            $stmtChk->execute([':email' => $newEmail, ':id_user' => $idUser]);
-            if ($stmtChk->fetchColumn()) {
+        if ($emailBaru !== '') {
+            $pernyataanCekEmail = $koneksiDatabase->prepare("SELECT id_user FROM users WHERE LOWER(email) = LOWER(:email) AND id_user <> :id_user LIMIT 1");
+            $pernyataanCekEmail->execute([':email' => $emailBaru, ':id_user' => $idPengguna]);
+            if ($pernyataanCekEmail->fetchColumn()) {
                 throw new Exception("Alamat email tersebut sudah digunakan oleh akun lain.");
             }
 
-            $stmtUpdUser = $conn->prepare("UPDATE users SET email = :email WHERE id_user = :id_user");
-            $stmtUpdUser->execute([':email' => $newEmail, ':id_user' => $idUser]);
+            $pernyataanPerbaruiPengguna = $koneksiDatabase->prepare("UPDATE users SET email = :email WHERE id_user = :id_user");
+            $pernyataanPerbaruiPengguna->execute([':email' => $emailBaru, ':id_user' => $idPengguna]);
         }
 
-        if ($normRole === 'mahasiswa') {
-            $namaLengkap   = trim((string)($_POST['nama_lengkap'] ?? $current['nama_lengkap'] ?? ''));
-            $tempatLahir   = isset($_POST['tempat_lahir']) ? trim((string)$_POST['tempat_lahir']) : ($current['tempat_lahir'] ?? null);
-            $tanggalLahir  = !empty($_POST['tanggal_lahir']) ? trim((string)$_POST['tanggal_lahir']) : ($current['tanggal_lahir'] ?? null);
-            $jenisKelamin  = !empty($_POST['jenis_kelamin']) ? trim((string)$_POST['jenis_kelamin']) : ($current['jenis_kelamin'] ?? null);
-            $jurusan       = trim((string)($_POST['jurusan'] ?? $current['jurusan'] ?? ''));
-            $prodi         = trim((string)($_POST['prodi'] ?? $current['prodi'] ?? ''));
-            $angkatanRaw   = isset($_POST['angkatan']) ? trim((string)$_POST['angkatan']) : '';
-            $angkatan      = ($angkatanRaw !== '' && is_numeric($angkatanRaw)) ? (int)$angkatanRaw : ($current['angkatan'] ?? null);
-            $tahunAkademik = trim((string)($_POST['tahun_akademik'] ?? $current['tahun_akademik'] ?? ''));
-            $ipkRaw        = isset($_POST['ipk']) ? str_replace(',', '.', trim((string)$_POST['ipk'])) : '';
-            $ipk           = ($ipkRaw !== '' && is_numeric($ipkRaw)) ? (float)$ipkRaw : ($current['ipk'] ?? null);
-            $noPaspor      = isset($_POST['no_paspor']) ? (trim((string)$_POST['no_paspor']) !== '' ? trim((string)$_POST['no_paspor']) : null) : ($current['no_paspor'] ?? null);
-            $noHp          = trim((string)($_POST['no_hp'] ?? $current['no_hp'] ?? ''));
-            $alamat        = isset($_POST['alamat']) ? trim((string)$_POST['alamat']) : ($current['alamat'] ?? null);
+        if ($peranStandar === 'mahasiswa') {
+            $namaLengkap         = trim((string)($_POST['nama_lengkap'] ?? $profilSaatIni['nama_lengkap'] ?? ''));
+            $tempatLahir         = isset($_POST['tempat_lahir']) ? trim((string)$_POST['tempat_lahir']) : ($profilSaatIni['tempat_lahir'] ?? null);
+            $tanggalLahir        = !empty($_POST['tanggal_lahir']) ? trim((string)$_POST['tanggal_lahir']) : ($profilSaatIni['tanggal_lahir'] ?? null);
+            $jenisKelamin        = !empty($_POST['jenis_kelamin']) ? trim((string)$_POST['jenis_kelamin']) : ($profilSaatIni['jenis_kelamin'] ?? null);
+            $jurusan             = trim((string)($_POST['jurusan'] ?? $profilSaatIni['jurusan'] ?? ''));
+            $programStudi        = trim((string)($_POST['prodi'] ?? $profilSaatIni['prodi'] ?? ''));
+            $angkatanMentah      = isset($_POST['angkatan']) ? trim((string)$_POST['angkatan']) : '';
+            $angkatan            = ($angkatanMentah !== '' && is_numeric($angkatanMentah)) ? (int)$angkatanMentah : ($profilSaatIni['angkatan'] ?? null);
+            $tahunAkademik       = trim((string)($_POST['tahun_akademik'] ?? $profilSaatIni['tahun_akademik'] ?? ''));
+            $indeksPrestasiMentah = isset($_POST['ipk']) ? str_replace(',', '.', trim((string)$_POST['ipk'])) : '';
+            $indeksPrestasi      = ($indeksPrestasiMentah !== '' && is_numeric($indeksPrestasiMentah)) ? (float)$indeksPrestasiMentah : ($profilSaatIni['ipk'] ?? null);
+            $nomorPaspor         = isset($_POST['no_paspor']) ? (trim((string)$_POST['no_paspor']) !== '' ? trim((string)$_POST['no_paspor']) : null) : ($profilSaatIni['no_paspor'] ?? null);
+            $nomorTelepon        = trim((string)($_POST['no_hp'] ?? $profilSaatIni['no_hp'] ?? ''));
+            $alamatDomisili      = isset($_POST['alamat']) ? trim((string)$_POST['alamat']) : ($profilSaatIni['alamat'] ?? null);
 
-            $sqlUpdMhs = "UPDATE mahasiswa
+            $sqlPerbaruiMahasiswa = "UPDATE mahasiswa
                           SET nama_lengkap   = :nama_lengkap,
                               tempat_lahir   = :tempat_lahir,
                               tanggal_lahir  = :tanggal_lahir,
@@ -106,36 +106,36 @@ if (!empty($idUser) && is_numeric($idUser)) {
                               no_hp          = :no_hp,
                               alamat         = :alamat
                           WHERE id_user = :id_user";
-            $stmtMhs = $conn->prepare($sqlUpdMhs);
-            $stmtMhs->execute([
+            $pernyataanMahasiswa = $koneksiDatabase->prepare($sqlPerbaruiMahasiswa);
+            $pernyataanMahasiswa->execute([
                 ':nama_lengkap'   => $namaLengkap,
                 ':tempat_lahir'   => $tempatLahir !== '' ? $tempatLahir : null,
                 ':tanggal_lahir'  => $tanggalLahir ?: null,
                 ':jenis_kelamin'  => $jenisKelamin ?: null,
                 ':jurusan'        => $jurusan,
-                ':prodi'          => $prodi,
+                ':prodi'          => $programStudi,
                 ':angkatan'       => $angkatan,
                 ':tahun_akademik' => $tahunAkademik !== '' ? $tahunAkademik : null,
-                ':ipk'            => $ipk,
-                ':no_paspor'      => $noPaspor,
-                ':no_hp'          => $noHp,
-                ':alamat'         => $alamat !== '' ? $alamat : null,
-                ':id_user'        => $idUser
+                ':ipk'            => $indeksPrestasi,
+                ':no_paspor'      => $nomorPaspor,
+                ':no_hp'          => $nomorTelepon,
+                ':alamat'         => $alamatDomisili !== '' ? $alamatDomisili : null,
+                ':id_user'        => $idPengguna
             ]);
-        } elseif ($normRole === 'sivitas') {
-            $namaLengkap     = trim((string)($_POST['nama_lengkap'] ?? $_POST['nama_asli'] ?? $current['nama_asli'] ?? $current['nama_lengkap'] ?? ''));
-            $gelarDepan      = isset($_POST['gelar_depan']) ? (trim((string)$_POST['gelar_depan']) !== '' ? trim((string)$_POST['gelar_depan']) : null) : ($current['gelar_depan'] ?? null);
-            $gelarBelakang   = isset($_POST['gelar_belakang']) ? (trim((string)$_POST['gelar_belakang']) !== '' ? trim((string)$_POST['gelar_belakang']) : null) : ($current['gelar_belakang'] ?? null);
-            $nidn            = isset($_POST['nidn']) ? (trim((string)$_POST['nidn']) !== '' ? trim((string)$_POST['nidn']) : null) : ($current['nidn'] ?? null);
-            $jabatan         = trim((string)($_POST['jabatan'] ?? $current['jabatan'] ?? ''));
-            $pangkatGolongan = isset($_POST['pangkat_golongan']) ? (trim((string)$_POST['pangkat_golongan']) !== '' ? trim((string)$_POST['pangkat_golongan']) : null) : ($current['pangkat_golongan'] ?? null);
-            $unitKerja       = trim((string)($_POST['unit_kerja'] ?? $current['unit_kerja'] ?? ''));
-            $noPaspor        = isset($_POST['no_paspor']) ? (trim((string)$_POST['no_paspor']) !== '' ? trim((string)$_POST['no_paspor']) : null) : ($current['no_paspor'] ?? null);
-            $noHp            = trim((string)($_POST['no_hp'] ?? $current['no_hp'] ?? ''));
-            $emailPnj        = trim((string)($_POST['email_pnj'] ?? $_POST['email'] ?? $newEmail ?: ($current['email'] ?? '')));
-            $alamat          = isset($_POST['alamat']) ? trim((string)$_POST['alamat']) : ($current['alamat'] ?? null);
+        } elseif ($peranStandar === 'sivitas') {
+            $namaLengkap     = trim((string)($_POST['nama_lengkap'] ?? $_POST['nama_asli'] ?? $profilSaatIni['nama_asli'] ?? $profilSaatIni['nama_lengkap'] ?? ''));
+            $gelarDepan      = isset($_POST['gelar_depan']) ? (trim((string)$_POST['gelar_depan']) !== '' ? trim((string)$_POST['gelar_depan']) : null) : ($profilSaatIni['gelar_depan'] ?? null);
+            $gelarBelakang   = isset($_POST['gelar_belakang']) ? (trim((string)$_POST['gelar_belakang']) !== '' ? trim((string)$_POST['gelar_belakang']) : null) : ($profilSaatIni['gelar_belakang'] ?? null);
+            $nomorNidn       = isset($_POST['nidn']) ? (trim((string)$_POST['nidn']) !== '' ? trim((string)$_POST['nidn']) : null) : ($profilSaatIni['nidn'] ?? null);
+            $jabatanPegawai  = trim((string)($_POST['jabatan'] ?? $profilSaatIni['jabatan'] ?? ''));
+            $pangkatGolongan = isset($_POST['pangkat_golongan']) ? (trim((string)$_POST['pangkat_golongan']) !== '' ? trim((string)$_POST['pangkat_golongan']) : null) : ($profilSaatIni['pangkat_golongan'] ?? null);
+            $unitKerja       = trim((string)($_POST['unit_kerja'] ?? $profilSaatIni['unit_kerja'] ?? ''));
+            $nomorPaspor     = isset($_POST['no_paspor']) ? (trim((string)$_POST['no_paspor']) !== '' ? trim((string)$_POST['no_paspor']) : null) : ($profilSaatIni['no_paspor'] ?? null);
+            $nomorTelepon    = trim((string)($_POST['no_hp'] ?? $profilSaatIni['no_hp'] ?? ''));
+            $emailPnj        = trim((string)($_POST['email_pnj'] ?? $_POST['email'] ?? $emailBaru ?: ($profilSaatIni['email'] ?? '')));
+            $alamatDomisili  = isset($_POST['alamat']) ? trim((string)$_POST['alamat']) : ($profilSaatIni['alamat'] ?? null);
 
-            $sqlUpdCiv = "UPDATE civitas
+            $sqlPerbaruiSivitas = "UPDATE civitas
                           SET nama_lengkap     = :nama_lengkap,
                               gelar_depan      = :gelar_depan,
                               gelar_belakang   = :gelar_belakang,
@@ -148,130 +148,130 @@ if (!empty($idUser) && is_numeric($idUser)) {
                               email_pnj        = :email_pnj,
                               alamat           = :alamat
                           WHERE id_user = :id_user";
-            $stmtCiv = $conn->prepare($sqlUpdCiv);
-            $stmtCiv->execute([
+            $pernyataanSivitas = $koneksiDatabase->prepare($sqlPerbaruiSivitas);
+            $pernyataanSivitas->execute([
                 ':nama_lengkap'     => $namaLengkap,
                 ':gelar_depan'      => $gelarDepan,
                 ':gelar_belakang'   => $gelarBelakang,
-                ':nidn'             => $nidn,
-                ':jabatan'          => $jabatan,
+                ':nidn'             => $nomorNidn,
+                ':jabatan'          => $jabatanPegawai,
                 ':pangkat_golongan' => $pangkatGolongan,
                 ':unit_kerja'       => $unitKerja,
-                ':no_paspor'        => $noPaspor,
-                ':no_hp'            => $noHp,
+                ':no_paspor'        => $nomorPaspor,
+                ':no_hp'            => $nomorTelepon,
                 ':email_pnj'        => $emailPnj,
-                ':alamat'           => $alamat !== '' ? $alamat : null,
-                ':id_user'          => $idUser
+                ':alamat'           => $alamatDomisili !== '' ? $alamatDomisili : null,
+                ':id_user'          => $idPengguna
             ]);
         } else {
-            $fullName        = trim((string)($_POST['full_name'] ?? $_POST['nama_lengkap'] ?? $current['nama_lengkap'] ?? ''));
-            $countryOrigin   = trim((string)($_POST['country_origin'] ?? $_POST['nationality'] ?? $current['country_origin'] ?? 'International'));
-            $nationality     = trim((string)($_POST['nationality'] ?? $countryOrigin));
-            $homeInstitution = trim((string)($_POST['home_institution'] ?? $current['home_institution'] ?? '-'));
-            $phoneNumber     = trim((string)($_POST['phone_number'] ?? $_POST['no_hp'] ?? $current['no_hp'] ?? '-'));
+            $namaLengkapTamu = trim((string)($_POST['full_name'] ?? $_POST['nama_lengkap'] ?? $profilSaatIni['nama_lengkap'] ?? ''));
+            $negaraAsal      = trim((string)($_POST['country_origin'] ?? $_POST['nationality'] ?? $profilSaatIni['country_origin'] ?? 'International'));
+            $kewarganegaraan = trim((string)($_POST['nationality'] ?? $negaraAsal));
+            $institusiAsal   = trim((string)($_POST['home_institution'] ?? $profilSaatIni['home_institution'] ?? '-'));
+            $nomorTelepon    = trim((string)($_POST['phone_number'] ?? $_POST['no_hp'] ?? $profilSaatIni['no_hp'] ?? '-'));
 
-            $sqlUpdExt = "UPDATE mahasiswa_luar
+            $sqlPerbaruiEksternal = "UPDATE mahasiswa_luar
                           SET full_name        = :full_name,
                               nationality      = :nationality,
                               home_institution = :home_institution,
                               country_origin   = :country_origin,
                               phone_number     = :phone_number
                           WHERE id_user = :id_user";
-            $stmtExt = $conn->prepare($sqlUpdExt);
-            $stmtExt->execute([
-                ':full_name'        => $fullName,
-                ':nationality'      => $nationality ?: 'International',
-                ':home_institution' => $homeInstitution ?: '-',
-                ':country_origin'   => $countryOrigin ?: 'International',
-                ':phone_number'     => $phoneNumber ?: '-',
-                ':id_user'          => $idUser
+            $pernyataanEksternal = $koneksiDatabase->prepare($sqlPerbaruiEksternal);
+            $pernyataanEksternal->execute([
+                ':full_name'        => $namaLengkapTamu,
+                ':nationality'      => $kewarganegaraan ?: 'International',
+                ':home_institution' => $institusiAsal ?: '-',
+                ':country_origin'   => $negaraAsal ?: 'International',
+                ':phone_number'     => $nomorTelepon ?: '-',
+                ':id_user'          => $idPengguna
             ]);
         }
 
-        $conn->commit();
+        $koneksiDatabase->commit();
 
-        getFreshUserProfile($conn, $idUser);
+        getFreshUserProfile($koneksiDatabase, $idPengguna);
 
         $_SESSION['user']['kontak_darurat_nama']     = trim((string)($_POST['kontak_darurat_nama'] ?? ''));
         $_SESSION['user']['kontak_darurat_hubungan'] = trim((string)($_POST['kontak_darurat_hubungan'] ?? ''));
         $_SESSION['user']['kontak_darurat_telepon']  = trim((string)($_POST['kontak_darurat_telepon'] ?? ''));
 
         $_SESSION['success'] = 'Perubahan data profil berhasil disimpan!';
-    } catch (Exception $e) {
-        if ($conn->inTransaction()) {
-            $conn->rollBack();
+    } catch (Exception $kesalahanSistem) {
+        if ($koneksiDatabase->inTransaction()) {
+            $koneksiDatabase->rollBack();
         }
-        $_SESSION['error'] = 'Gagal menyimpan perubahan profil: ' . $e->getMessage();
+        $_SESSION['error'] = 'Gagal menyimpan perubahan profil: ' . $kesalahanSistem->getMessage();
     }
 } else {
-    $curr = $_SESSION['user'] ?? ['role' => $normRole];
+    $dataSesiSaatIni = $_SESSION['user'] ?? ['role' => $peranStandar];
 
-    if ($normRole === 'mahasiswa') {
-        $nama = trim((string)($_POST['nama_lengkap'] ?? $curr['nama_lengkap'] ?? ''));
-        $thn  = trim((string)($_POST['tahun_akademik'] ?? $curr['tahun_akademik'] ?? ''));
-        $hp   = trim((string)($_POST['no_hp'] ?? $curr['no_hp'] ?? ''));
-        $curr = array_merge($curr, [
+    if ($peranStandar === 'mahasiswa') {
+        $namaLengkap   = trim((string)($_POST['nama_lengkap'] ?? $dataSesiSaatIni['nama_lengkap'] ?? ''));
+        $tahunAkademik = trim((string)($_POST['tahun_akademik'] ?? $dataSesiSaatIni['tahun_akademik'] ?? ''));
+        $nomorTelepon  = trim((string)($_POST['no_hp'] ?? $dataSesiSaatIni['no_hp'] ?? ''));
+        $dataSesiSaatIni = array_merge($dataSesiSaatIni, [
             'role'           => 'mahasiswa',
-            'nama_lengkap'   => $nama,
-            'email'          => trim((string)($_POST['email'] ?? $curr['email'] ?? '')),
-            'no_hp'          => $hp,
-            'tempat_lahir'   => trim((string)($_POST['tempat_lahir'] ?? $curr['tempat_lahir'] ?? '')),
-            'tanggal_lahir'  => trim((string)($_POST['tanggal_lahir'] ?? $curr['tanggal_lahir'] ?? '')),
-            'jenis_kelamin'  => trim((string)($_POST['jenis_kelamin'] ?? $curr['jenis_kelamin'] ?? '')),
-            'jurusan'        => trim((string)($_POST['jurusan'] ?? $curr['jurusan'] ?? '')),
-            'prodi'          => trim((string)($_POST['prodi'] ?? $curr['prodi'] ?? '')),
-            'angkatan'       => $_POST['angkatan'] ?? ($curr['angkatan'] ?? null),
-            'tahun_akademik' => $thn,
-            'ipk'            => trim((string)($_POST['ipk'] ?? $curr['ipk'] ?? '')),
-            'no_paspor'      => trim((string)($_POST['no_paspor'] ?? $curr['no_paspor'] ?? '')),
-            'alamat'         => trim((string)($_POST['alamat'] ?? $curr['alamat'] ?? ''))
+            'nama_lengkap'   => $namaLengkap,
+            'email'          => trim((string)($_POST['email'] ?? $dataSesiSaatIni['email'] ?? '')),
+            'no_hp'          => $nomorTelepon,
+            'tempat_lahir'   => trim((string)($_POST['tempat_lahir'] ?? $dataSesiSaatIni['tempat_lahir'] ?? '')),
+            'tanggal_lahir'  => trim((string)($_POST['tanggal_lahir'] ?? $dataSesiSaatIni['tanggal_lahir'] ?? '')),
+            'jenis_kelamin'  => trim((string)($_POST['jenis_kelamin'] ?? $dataSesiSaatIni['jenis_kelamin'] ?? '')),
+            'jurusan'        => trim((string)($_POST['jurusan'] ?? $dataSesiSaatIni['jurusan'] ?? '')),
+            'prodi'          => trim((string)($_POST['prodi'] ?? $dataSesiSaatIni['prodi'] ?? '')),
+            'angkatan'       => $_POST['angkatan'] ?? ($dataSesiSaatIni['angkatan'] ?? null),
+            'tahun_akademik' => $tahunAkademik,
+            'ipk'            => trim((string)($_POST['ipk'] ?? $dataSesiSaatIni['ipk'] ?? '')),
+            'no_paspor'      => trim((string)($_POST['no_paspor'] ?? $dataSesiSaatIni['no_paspor'] ?? '')),
+            'alamat'         => trim((string)($_POST['alamat'] ?? $dataSesiSaatIni['alamat'] ?? ''))
         ]);
-    } elseif ($normRole === 'sivitas') {
-        $namaAsli = trim((string)($_POST['nama_lengkap'] ?? $curr['nama_asli'] ?? ''));
-        $gd       = trim((string)($_POST['gelar_depan'] ?? $curr['gelar_depan'] ?? ''));
-        $gb       = trim((string)($_POST['gelar_belakang'] ?? $curr['gelar_belakang'] ?? ''));
-        $fullName = trim(($gd ? $gd . ' ' : '') . $namaAsli) . ($gb ? ', ' . $gb : '');
-        $hp       = trim((string)($_POST['no_hp'] ?? $curr['no_hp'] ?? ''));
-        $em       = trim((string)($_POST['email_pnj'] ?? $_POST['email'] ?? $curr['email'] ?? ''));
-        $curr = array_merge($curr, [
+    } elseif ($peranStandar === 'sivitas') {
+        $namaAsli               = trim((string)($_POST['nama_lengkap'] ?? $dataSesiSaatIni['nama_asli'] ?? ''));
+        $gelarDepan             = trim((string)($_POST['gelar_depan'] ?? $dataSesiSaatIni['gelar_depan'] ?? ''));
+        $gelarBelakang          = trim((string)($_POST['gelar_belakang'] ?? $dataSesiSaatIni['gelar_belakang'] ?? ''));
+        $namaLengkapDenganGelar = trim(($gelarDepan ? $gelarDepan . ' ' : '') . $namaAsli) . ($gelarBelakang ? ', ' . $gelarBelakang : '');
+        $nomorTelepon           = trim((string)($_POST['no_hp'] ?? $dataSesiSaatIni['no_hp'] ?? ''));
+        $alamatEmail            = trim((string)($_POST['email_pnj'] ?? $_POST['email'] ?? $dataSesiSaatIni['email'] ?? ''));
+        $dataSesiSaatIni = array_merge($dataSesiSaatIni, [
             'role'             => 'sivitas',
-            'nama_lengkap'     => $fullName,
+            'nama_lengkap'     => $namaLengkapDenganGelar,
             'nama_asli'        => $namaAsli,
-            'gelar_depan'      => $gd,
-            'gelar_belakang'   => $gb,
-            'nidn'             => trim((string)($_POST['nidn'] ?? $curr['nidn'] ?? '')),
-            'jabatan'          => trim((string)($_POST['jabatan'] ?? $curr['jabatan'] ?? '')),
-            'pangkat_golongan' => trim((string)($_POST['pangkat_golongan'] ?? $curr['pangkat_golongan'] ?? '')),
-            'unit_kerja'       => trim((string)($_POST['unit_kerja'] ?? $curr['unit_kerja'] ?? '')),
-            'no_paspor'        => trim((string)($_POST['no_paspor'] ?? $curr['no_paspor'] ?? '')),
-            'no_hp'            => $hp,
-            'email'            => $em,
-            'email_pnj'        => $em,
-            'alamat'           => trim((string)($_POST['alamat'] ?? $curr['alamat'] ?? ''))
+            'gelar_depan'      => $gelarDepan,
+            'gelar_belakang'   => $gelarBelakang,
+            'nidn'             => trim((string)($_POST['nidn'] ?? $dataSesiSaatIni['nidn'] ?? '')),
+            'jabatan'          => trim((string)($_POST['jabatan'] ?? $dataSesiSaatIni['jabatan'] ?? '')),
+            'pangkat_golongan' => trim((string)($_POST['pangkat_golongan'] ?? $dataSesiSaatIni['pangkat_golongan'] ?? '')),
+            'unit_kerja'       => trim((string)($_POST['unit_kerja'] ?? $dataSesiSaatIni['unit_kerja'] ?? '')),
+            'no_paspor'        => trim((string)($_POST['no_paspor'] ?? $dataSesiSaatIni['no_paspor'] ?? '')),
+            'no_hp'            => $nomorTelepon,
+            'email'            => $alamatEmail,
+            'email_pnj'        => $alamatEmail,
+            'alamat'           => trim((string)($_POST['alamat'] ?? $dataSesiSaatIni['alamat'] ?? ''))
         ]);
     } else {
-        $fullName = trim((string)($_POST['full_name'] ?? $_POST['nama_lengkap'] ?? $curr['nama_lengkap'] ?? ''));
-        $hp       = trim((string)($_POST['phone_number'] ?? $_POST['no_hp'] ?? $curr['no_hp'] ?? ''));
-        $inst     = trim((string)($_POST['home_institution'] ?? $curr['home_institution'] ?? ''));
-        $neg      = trim((string)($_POST['country_origin'] ?? $_POST['nationality'] ?? $curr['country_origin'] ?? ''));
-        $curr = array_merge($curr, [
+        $namaLengkapTamu = trim((string)($_POST['full_name'] ?? $_POST['nama_lengkap'] ?? $dataSesiSaatIni['nama_lengkap'] ?? ''));
+        $nomorTelepon    = trim((string)($_POST['phone_number'] ?? $_POST['no_hp'] ?? $dataSesiSaatIni['no_hp'] ?? ''));
+        $institusiAsal   = trim((string)($_POST['home_institution'] ?? $dataSesiSaatIni['home_institution'] ?? ''));
+        $negaraAsal      = trim((string)($_POST['country_origin'] ?? $_POST['nationality'] ?? $dataSesiSaatIni['country_origin'] ?? ''));
+        $dataSesiSaatIni = array_merge($dataSesiSaatIni, [
             'role'             => 'eksternal',
-            'full_name'        => $fullName,
-            'nama_lengkap'     => $fullName,
-            'email'            => trim((string)($_POST['email'] ?? $curr['email'] ?? '')),
-            'no_hp'            => $hp,
-            'phone_number'     => $hp,
-            'home_institution' => $inst,
-            'country_origin'   => $neg,
-            'nationality'      => trim((string)($_POST['nationality'] ?? $neg))
+            'full_name'        => $namaLengkapTamu,
+            'nama_lengkap'     => $namaLengkapTamu,
+            'email'            => trim((string)($_POST['email'] ?? $dataSesiSaatIni['email'] ?? '')),
+            'no_hp'            => $nomorTelepon,
+            'phone_number'     => $nomorTelepon,
+            'home_institution' => $institusiAsal,
+            'country_origin'   => $negaraAsal,
+            'nationality'      => trim((string)($_POST['nationality'] ?? $negaraAsal))
         ]);
     }
 
-    $curr['kontak_darurat_nama']     = trim((string)($_POST['kontak_darurat_nama'] ?? ''));
-    $curr['kontak_darurat_hubungan'] = trim((string)($_POST['kontak_darurat_hubungan'] ?? ''));
-    $curr['kontak_darurat_telepon']  = trim((string)($_POST['kontak_darurat_telepon'] ?? ''));
+    $dataSesiSaatIni['kontak_darurat_nama']     = trim((string)($_POST['kontak_darurat_nama'] ?? ''));
+    $dataSesiSaatIni['kontak_darurat_hubungan'] = trim((string)($_POST['kontak_darurat_hubungan'] ?? ''));
+    $dataSesiSaatIni['kontak_darurat_telepon']  = trim((string)($_POST['kontak_darurat_telepon'] ?? ''));
 
-    $_SESSION['user']    = $curr;
+    $_SESSION['user']    = $dataSesiSaatIni;
     $_SESSION['success'] = 'Perubahan data profil berhasil disimpan!';
 }
 

@@ -136,6 +136,7 @@ Halaman `preview-surat.php` secara otomatis menyesuaikan judul dokumen berdasark
 Jika pada Langkah 3 tidak ada penambahan kolom baru di luar 16 kolom bawaan Outbound, tidak ada kode yang perlu diubah di `preview-surat.php`. Namun jika ada penambahan kolom input baru seperti `alamat_rumah`, tambahkan juga input yang sama pada formulir edit di kolom kiri `preview-surat.php` dengan nilai awal diambil dari `$dataFormulir['alamat_rumah'] ?? ''` supaya pemohon tetap bisa mengedit kolom tersebut dari halaman pratinjau.
 
 
+
 ## Bagian 2. Penambahan Layanan Surat Inbound
 
 Pembuatan dokumen otomatis untuk modul Inbound memiliki alur kerja pemrosesan `.docx` dan `.pdf` yang sama dengan Outbound. Perbedaannya terletak pada tabel database dan nama kolom formulir yang digunakan: data profil pemohon Inbound diambil dari tabel `mahasiswa_luar` dengan kunci utama `no_paspor`, sedangkan data pengajuan disimpan ke tabel `inbound` dengan kunci utama `id_inbound` dan kolom status `status_inbound`.

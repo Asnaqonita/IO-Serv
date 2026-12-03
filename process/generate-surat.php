@@ -46,6 +46,40 @@ function formatEnglishDate(string $tanggalMentah): string
     return $waktuUnix !== false ? date('F jS, Y', $waktuUnix) : $tanggalMentah;
 }
 
+function formatIndonesianDate(string $tanggalMentah): string
+{
+    $tanggalMentah = trim($tanggalMentah);
+    if ($tanggalMentah === '') {
+        return '-';
+    }
+
+    $waktuUnix = strtotime($tanggalMentah);
+    if ($waktuUnix === false) {
+        return $tanggalMentah;
+    }
+
+    $daftarBulan = [
+        1  => 'Januari',
+        2  => 'Februari',
+        3  => 'Maret',
+        4  => 'April',
+        5  => 'Mei',
+        6  => 'Juni',
+        7  => 'Juli',
+        8  => 'Agustus',
+        9  => 'September',
+        10 => 'Oktober',
+        11 => 'November',
+        12 => 'Desember',
+    ];
+
+    $hari  = date('j', $waktuUnix);
+    $bulan = $daftarBulan[(int)date('n', $waktuUnix)];
+    $tahun = date('Y', $waktuUnix);
+
+    return $hari . ' ' . $bulan . ' ' . $tahun;
+}
+
 // ============================================================================
 // FUNGSI PEMBANTU: KONVERSI LANGSUNG FILE .DOCX HASIL PHPWORD KE .PDF
 // (Murni dari file .docx yang sudah diisi TemplateProcessor, BUKAN buat HTML manual)
@@ -125,6 +159,8 @@ $petaNamaLayanan = [
     'rekomendasi_visa'                           => 'rekomendasi_visa',
     'Recommendation Letter for Visa Application' => 'rekomendasi_visa',
     'Surat Pengantar Visa'                       => 'rekomendasi_visa',
+    'izin_belajar'                               => 'surat_izin_belajar',
+    'surat_izin_belajar'                         => 'surat_izin_belajar',
 ];
 $kunciJenisLayanan = $petaNamaLayanan[$jenisLayananMentah] ?? $jenisLayananMentah;
 
@@ -135,11 +171,14 @@ if (!isset($daftarKonfigurasiTemplate[$kunciJenisLayanan])) {
 }
 
 $konfigurasiLayanan = $daftarKonfigurasiTemplate[$kunciJenisLayanan];
+$kategoriLayanan    = strtoupper((string)($konfigurasiLayanan['kategori'] ?? 'OUTBOUND'));
+$apakahInbound      = ($kategoriLayanan === 'INBOUND');
+$halamanFormAsal    = $apakahInbound ? '../inbound-user.php' : '../outbound-user.php';
 $lokasiFileTemplate = $konfigurasiLayanan['file'] ?? '';
 
 if (empty($lokasiFileTemplate) || !file_exists($lokasiFileTemplate)) {
     $_SESSION['error'] = 'Master file template .docx tidak ditemukan di server.';
-    header('Location: ../outbound-user.php');
+    header('Location: ' . $halamanFormAsal);
     exit;
 }
 
@@ -193,42 +232,54 @@ foreach ($konfigurasiLayanan['fields'] as $kunciKolom => $informasiKolom) {
     $dataFormulirBersih[$kunciKolom] = $nilaiInput;
 }
 
-$dataFormulirBersih['prodi']              = $dataFormulirBersih['program_studi'] ?? '';
-$dataFormulirBersih['nama_program']       = $dataFormulirBersih['kategori_program'] ?? '';
-$dataFormulirBersih['universitas_tujuan'] = $dataFormulirBersih['institusi_tujuan'] ?? '';
-$dataFormulirBersih['tgl_mulai']          = $dataFormulirBersih['tanggal_mulai'] ?? '';
-$dataFormulirBersih['tgl_selesai']        = $dataFormulirBersih['tanggal_selesai'] ?? '';
-$dataFormulirBersih['jenis_layanan']      = $kunciJenisLayanan;
+if (!$apakahInbound) {
+    $dataFormulirBersih['prodi']              = $dataFormulirBersih['program_studi'] ?? '';
+    $dataFormulirBersih['nama_program']       = $dataFormulirBersih['kategori_program'] ?? '';
+    $dataFormulirBersih['universitas_tujuan'] = $dataFormulirBersih['institusi_tujuan'] ?? '';
+    $dataFormulirBersih['tgl_mulai']          = $dataFormulirBersih['tanggal_mulai'] ?? '';
+    $dataFormulirBersih['tgl_selesai']        = $dataFormulirBersih['tanggal_selesai'] ?? '';
+}
+$dataFormulirBersih['jenis_layanan'] = $kunciJenisLayanan;
 
-$daftarKolomWajib = ['nama_lengkap', 'program_studi', 'no_paspor', 'kategori_program', 'institusi_tujuan', 'negara_tujuan', 'tanggal_mulai', 'tanggal_selesai'];
-foreach ($daftarKolomWajib as $kunciKolomWajib) {
-    if (empty($dataFormulirBersih[$kunciKolomWajib])) {
+// ============================================================================
+// 3. VALIDASI & PETAKAN DATA KE PLACEHOLDER .DOCX SECARA DINAMIS
+// ============================================================================
+$nilaiPlaceholderDocx = [];
+foreach ($konfigurasiLayanan['fields'] as $kunciKolom => $infoKolom) {
+    $docxVar = $infoKolom['docx_var'] ?? null;
+    if (empty($docxVar)) {
+        continue;
+    }
+
+    if (!empty($infoKolom['required']) && empty($dataFormulirBersih[$kunciKolom])) {
         $_SESSION['error'] = 'Mohon lengkapi seluruh kolom wajib pada formulir sebelum membuat surat.';
-        if (!empty($_POST['id_outbound']) && ctype_digit((string)$_POST['id_outbound'])) {
+        if (!$apakahInbound && !empty($_POST['id_outbound']) && ctype_digit((string)$_POST['id_outbound'])) {
             header('Location: ../preview-surat.php?type=outbound&id=' . (int)$_POST['id_outbound']);
+        } elseif ($apakahInbound && !empty($_POST['id_inbound']) && ctype_digit((string)$_POST['id_inbound'])) {
+            header('Location: ../preview-surat.php?type=inbound&id=' . (int)$_POST['id_inbound']);
         } else {
-            header('Location: ../outbound-user.php');
+            header('Location: ' . $halamanFormAsal);
         }
         exit;
     }
+
+    $nilai  = $dataFormulirBersih[$kunciKolom] ?? '';
+    $format = $infoKolom['format_docx'] ?? null;
+    if ($format === 'date_en') {
+        $nilai = formatEnglishDate($nilai);
+    } elseif ($format === 'date_id') {
+        $nilai = formatIndonesianDate($nilai);
+    }
+
+    $nilaiPlaceholderDocx[$docxVar] = $nilai;
 }
 
-// ============================================================================
-// 3.TEMPELKAN DATA KE MASTER TEMPLATE .DOCX MENGGUNAKAN PHPWORD TEMPLATEPROCESSOR
-// ============================================================================
-$nilaiPlaceholderDocx = [
-    'nama_lengkap'     => $dataFormulirBersih['nama_lengkap'],
-    'program_studi'    => $dataFormulirBersih['program_studi'],
-    'no_paspor'        => $dataFormulirBersih['no_paspor'],
-    'kategori_program' => $dataFormulirBersih['kategori_program'],
-    'institusi_tujuan' => $dataFormulirBersih['institusi_tujuan'],
-    'negara_tujuan'    => $dataFormulirBersih['negara_tujuan'],
-    'tanggal_mulai'    => formatEnglishDate($dataFormulirBersih['tanggal_mulai']),
-    'tanggal_selesai'  => formatEnglishDate($dataFormulirBersih['tanggal_selesai']),
-];
-
-$dataFormulirBersih['tanggal_mulai_formatted']   = $nilaiPlaceholderDocx['tanggal_mulai'];
-$dataFormulirBersih['tanggal_selesai_formatted'] = $nilaiPlaceholderDocx['tanggal_selesai'];
+if (isset($nilaiPlaceholderDocx['tanggal_mulai'])) {
+    $dataFormulirBersih['tanggal_mulai_formatted'] = $nilaiPlaceholderDocx['tanggal_mulai'];
+}
+if (isset($nilaiPlaceholderDocx['tanggal_selesai'])) {
+    $dataFormulirBersih['tanggal_selesai_formatted'] = $nilaiPlaceholderDocx['tanggal_selesai'];
+}
 
 try {
     $pemrosesTemplate = new TemplateProcessor($lokasiFileTemplate);
@@ -273,6 +324,209 @@ try {
         $lokasiRelatifPdf = null;
     }
 
+        $jsonDataFormulir = json_encode($dataFormulirBersih, JSON_UNESCAPED_UNICODE);
+
+    if ($apakahInbound) {
+        $pernyataanEksternal = $koneksiDatabase->prepare(
+            "SELECT no_paspor, id_user, country_origin, nationality
+             FROM mahasiswa_luar
+             WHERE id_user = :id_user
+             LIMIT 1"
+        );
+        $pernyataanEksternal->execute([':id_user' => (int)$idPengguna]);
+        $barisEksternal = $pernyataanEksternal->fetch(PDO::FETCH_ASSOC);
+
+        if (!$barisEksternal || empty($barisEksternal['no_paspor'])) {
+            throw new Exception('Data profil Mahasiswa Luar / Eksternal untuk akun Anda belum ditemukan di database.');
+        }
+
+        $noPasporPemilik = (string)$barisEksternal['no_paspor'];
+        $negaraAsalInb   = ($dataFormulirBersih['country_origin'] ?? '')
+            ?: (($dataFormulirBersih['nationality'] ?? '') ?: ($barisEksternal['country_origin'] ?? $barisEksternal['nationality'] ?? 'International'));
+        $tglDefaultInb   = date('Y-m-d');
+
+        $idEditInbound = (!empty($_POST['id_inbound']) && ctype_digit((string)$_POST['id_inbound']))
+            ? (int)$_POST['id_inbound']
+            : null;
+
+        if ($idEditInbound !== null && $idEditInbound > 0) {
+            // MODE EDIT INBOUND (Anti-IDOR)
+            $pernyataanCekInb = $koneksiDatabase->prepare(
+                "SELECT i.id_inbound, i.jenis_kegiatan, i.nama_program, i.unit_host_pnj, i.data_form, i.file_docx, i.file_pdf
+                 FROM inbound i
+                 INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+                 WHERE i.id_inbound = :id_inbound AND ml.id_user = :id_user
+                 LIMIT 1"
+            );
+            $pernyataanCekInb->execute([
+                ':id_inbound' => $idEditInbound,
+                ':id_user'    => (int)$idPengguna,
+            ]);
+            $dataInboundLama = $pernyataanCekInb->fetch(PDO::FETCH_ASSOC);
+
+            if (!$dataInboundLama) {
+                @unlink($lokasiAbsolutDocx);
+                if ($lokasiRelatifPdf) {
+                    @unlink($lokasiAbsolutPdf);
+                }
+                $_SESSION['error'] = 'Akses ditolak: Dokumen pengajuan tidak ditemukan atau bukan milik akun Anda.';
+                header('Location: ../profil-user/index.php?tab=pengajuan');
+                exit;
+            }
+
+            $dataFormInboundLama = !empty($dataInboundLama['data_form']) && is_string($dataInboundLama['data_form'])
+                ? (json_decode($dataInboundLama['data_form'], true) ?: [])
+                : [];
+            $jsonDataFormulirGabungan = json_encode(array_merge($dataFormInboundLama, $dataFormulirBersih), JSON_UNESCAPED_UNICODE);
+
+            $pernyataanUpdateInb = $koneksiDatabase->prepare(
+                "UPDATE inbound
+                 SET jenis_layanan     = :jenis_layanan,
+                     judul_surat       = :judul_surat,
+                     jenis_kegiatan    = :jenis_kegiatan,
+                     nama_program      = :nama_program,
+                     unit_host_pnj     = :unit_host_pnj,
+                     negara_asal       = :negara_asal,
+                     data_form         = CAST(:data_form AS jsonb),
+                     file_docx         = :file_docx,
+                     file_pdf          = :file_pdf,
+                     hasil_convert_pdf = :hasil_convert_pdf
+                 WHERE id_inbound = :id_inbound AND no_paspor = :no_paspor"
+            );
+            $pernyataanUpdateInb->execute([
+                ':jenis_layanan'     => $kunciJenisLayanan,
+                ':judul_surat'       => $konfigurasiLayanan['judul'],
+                ':jenis_kegiatan'    => ($dataFormulirBersih['jenis_kegiatan'] ?? '') ?: (trim((string)($_POST['jenis_kegiatan'] ?? '')) ?: ($dataInboundLama['jenis_kegiatan'] ?? 'Inbound Program')),
+                ':nama_program'      => ($dataFormulirBersih['nama_program'] ?? '') ?: ($dataInboundLama['nama_program'] ?? '-'),
+                ':unit_host_pnj'     => ($dataFormulirBersih['unit_host_pnj'] ?? '') ?: ($dataInboundLama['unit_host_pnj'] ?? '-'),
+                ':negara_asal'       => $negaraAsalInb,
+                ':data_form'         => $jsonDataFormulirGabungan,
+                ':file_docx'         => $lokasiRelatifDocx,
+                ':file_pdf'          => $lokasiRelatifPdf,
+                ':hasil_convert_pdf' => $lokasiRelatifPdf,
+                ':id_inbound'        => $idEditInbound,
+                ':no_paspor'         => $noPasporPemilik,
+            ]);
+
+            foreach (['file_docx', 'file_pdf'] as $namaKolomFileLama) {
+                if (!empty($dataInboundLama[$namaKolomFileLama])) {
+                    $lokasiAbsolutLama       = realpath(__DIR__ . '/../' . ltrim($dataInboundLama[$namaKolomFileLama], '/\\'));
+                    $direktoriDasarDiizinkan = realpath($direktoriHasilSurat);
+                    if ($lokasiAbsolutLama && $direktoriDasarDiizinkan && strpos($lokasiAbsolutLama, $direktoriDasarDiizinkan) === 0 && file_exists($lokasiAbsolutLama)) {
+                        @unlink($lokasiAbsolutLama);
+                    }
+                }
+            }
+
+            header('Location: ../preview-surat.php?type=inbound&id=' . $idEditInbound . '&updated=1');
+            exit;
+        }
+
+        // MODE CREATE BARU INBOUND
+        $kodePengajuanInb = 'INB-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+
+        $pernyataanInsertInb = $koneksiDatabase->prepare(
+            "INSERT INTO inbound (
+                kode_pengajuan,
+                no_paspor,
+                jenis_kegiatan,
+                nama_program,
+                unit_host_pnj,
+                negara_asal,
+                tgl_kedatangan,
+                tgl_kepulangan,
+                status_inbound,
+                jenis_layanan,
+                judul_surat,
+                data_form,
+                file_docx,
+                file_pdf,
+                hasil_convert_pdf,
+                progress
+            ) VALUES (
+                :kode_pengajuan,
+                :no_paspor,
+                :jenis_kegiatan,
+                :nama_program,
+                :unit_host_pnj,
+                :negara_asal,
+                :tgl_kedatangan,
+                :tgl_kepulangan,
+                :status_inbound,
+                :jenis_layanan,
+                :judul_surat,
+                CAST(:data_form AS jsonb),
+                :file_docx,
+                :file_pdf,
+                :hasil_convert_pdf,
+                :progress
+            ) RETURNING id_inbound"
+        );
+        $pernyataanInsertInb->execute([
+            ':kode_pengajuan'    => $kodePengajuanInb,
+            ':no_paspor'         => $noPasporPemilik,
+            ':jenis_kegiatan'    => ($dataFormulirBersih['jenis_kegiatan'] ?? '') ?: (trim((string)($_POST['jenis_kegiatan'] ?? '')) ?: 'Inbound Program'),
+            ':nama_program'      => ($dataFormulirBersih['nama_program'] ?? '') ?: (trim((string)($_POST['nama_program'] ?? '')) ?: '-'),
+            ':unit_host_pnj'     => ($dataFormulirBersih['unit_host_pnj'] ?? '') ?: (trim((string)($_POST['unit_host_pnj'] ?? '')) ?: '-'),
+            ':negara_asal'       => $negaraAsalInb,
+            ':tgl_kedatangan'    => $tglDefaultInb,
+            ':tgl_kepulangan'    => $tglDefaultInb,
+            ':status_inbound'    => 'Draft - Menunggu Konfirmasi User',
+            ':jenis_layanan'     => $kunciJenisLayanan,
+            ':judul_surat'       => $konfigurasiLayanan['judul'],
+            ':data_form'         => $jsonDataFormulir,
+            ':file_docx'         => $lokasiRelatifDocx,
+            ':file_pdf'          => $lokasiRelatifPdf,
+            ':hasil_convert_pdf' => $lokasiRelatifPdf,
+            ':progress'          => 40,
+        ]);
+
+        $idInboundBaru = (int)$pernyataanInsertInb->fetchColumn();
+
+        // Upload 4 dokumen lampiran Inbound ke uploads/inbound & tabel dokumen_inbound
+        $direktoriLampiranInbound = __DIR__ . '/../uploads/inbound';
+        $daftarFileInbound = [
+            'file_scan_paspor'    => null,
+            'file_proposal_tor'   => null,
+            'file_surat_instansi' => null,
+            'file_cv'             => null,
+        ];
+        $adaLampiranInbound = false;
+        foreach (array_keys($daftarFileInbound) as $namaInputFile) {
+            if (!empty($_FILES[$namaInputFile]['tmp_name']) && $_FILES[$namaInputFile]['error'] === UPLOAD_ERR_OK) {
+                if (!is_dir($direktoriLampiranInbound)) {
+                    mkdir($direktoriLampiranInbound, 0775, true);
+                }
+                $ekstensiFile = strtolower(pathinfo($_FILES[$namaInputFile]['name'], PATHINFO_EXTENSION));
+                if (in_array($ekstensiFile, ['pdf', 'jpg', 'jpeg', 'png'], true) && $_FILES[$namaInputFile]['size'] <= 5 * 1048576) {
+                    $namaFileTujuan   = 'dok_' . $idInboundBaru . '_' . $namaInputFile . '_' . $waktuPembuatan . '.' . $ekstensiFile;
+                    $lokasiFileTujuan = $direktoriLampiranInbound . DIRECTORY_SEPARATOR . $namaFileTujuan;
+                    if (@move_uploaded_file($_FILES[$namaInputFile]['tmp_name'], $lokasiFileTujuan)) {
+                        $daftarFileInbound[$namaInputFile] = 'uploads/inbound/' . $namaFileTujuan;
+                        $adaLampiranInbound = true;
+                    }
+                }
+            }
+        }
+
+        if ($adaLampiranInbound) {
+            $pernyataanDokInb = $koneksiDatabase->prepare(
+                "INSERT INTO dokumen_inbound (id_inbound, file_scan_paspor, file_proposal_tor, file_surat_instansi, file_cv)
+                 VALUES (:id_inbound, :file_scan_paspor, :file_proposal_tor, :file_surat_instansi, :file_cv)"
+            );
+            $pernyataanDokInb->execute([
+                ':id_inbound'          => $idInboundBaru,
+                ':file_scan_paspor'    => $daftarFileInbound['file_scan_paspor'],
+                ':file_proposal_tor'   => $daftarFileInbound['file_proposal_tor'],
+                ':file_surat_instansi' => $daftarFileInbound['file_surat_instansi'],
+                ':file_cv'             => $daftarFileInbound['file_cv'],
+            ]);
+        }
+
+        header('Location: ../preview-surat.php?type=inbound&id=' . $idInboundBaru . '&created=1');
+        exit;
+    }
+
     // ========================================================================
     // 4. PENYIMPANAN DATABASE DUAL-MODE (CREATE BARU VS EDIT/UPDATE)
     // ========================================================================
@@ -304,7 +558,7 @@ try {
     if ($idEditOutbound !== null && $idEditOutbound > 0) {
         // MODE EDIT: Verifikasi kepemilikan (Anti-IDOR) & Update baris eksisting
         $pernyataanCekKepemilikan = $koneksiDatabase->prepare(
-            "SELECT o.id_outbound, o.file_docx, o.file_pdf
+            "SELECT o.id_outbound, o.nama_program, o.universitas_tujuan, o.negara_tujuan, o.tgl_mulai, o.tgl_selesai, o.data_form, o.file_docx, o.file_pdf
              FROM outbound o
              INNER JOIN mahasiswa m ON o.nim = m.nim
              WHERE o.id_outbound = :id_outbound AND m.id_user = :id_user
@@ -326,6 +580,11 @@ try {
             exit;
         }
 
+        $dataFormOutboundLama = !empty($dataOutboundLama['data_form']) && is_string($dataOutboundLama['data_form'])
+            ? (json_decode($dataOutboundLama['data_form'], true) ?: [])
+            : [];
+        $jsonDataOutboundGabungan = json_encode(array_merge($dataFormOutboundLama, $dataFormulirBersih), JSON_UNESCAPED_UNICODE);
+
         $pernyataanPerbaruiOutbound = $koneksiDatabase->prepare(
             "UPDATE outbound
              SET jenis_layanan      = :jenis_layanan,
@@ -344,12 +603,12 @@ try {
         $pernyataanPerbaruiOutbound->execute([
             ':jenis_layanan'      => $kunciJenisLayanan,
             ':judul_surat'        => $konfigurasiLayanan['judul'],
-            ':nama_program'       => $dataFormulirBersih['kategori_program'],
-            ':universitas_tujuan' => $dataFormulirBersih['institusi_tujuan'],
-            ':negara_tujuan'      => $dataFormulirBersih['negara_tujuan'],
-            ':tgl_mulai'          => $dataFormulirBersih['tanggal_mulai'],
-            ':tgl_selesai'        => $dataFormulirBersih['tanggal_selesai'],
-            ':data_form'          => $jsonDataFormulir,
+            ':nama_program'       => ($dataFormulirBersih['kategori_program'] ?? '') ?: ($dataOutboundLama['nama_program'] ?? '-'),
+            ':universitas_tujuan' => ($dataFormulirBersih['institusi_tujuan'] ?? '') ?: ($dataOutboundLama['universitas_tujuan'] ?? '-'),
+            ':negara_tujuan'      => ($dataFormulirBersih['negara_tujuan'] ?? '') ?: ($dataOutboundLama['negara_tujuan'] ?? '-'),
+            ':tgl_mulai'          => ($dataFormulirBersih['tanggal_mulai'] ?? '') ?: ($dataOutboundLama['tgl_mulai'] ?? date('Y-m-d')),
+            ':tgl_selesai'        => ($dataFormulirBersih['tanggal_selesai'] ?? '') ?: ($dataOutboundLama['tgl_selesai'] ?? date('Y-m-d')),
+            ':data_form'          => $jsonDataOutboundGabungan,
             ':file_docx'          => $lokasiRelatifDocx,
             ':file_pdf'           => $lokasiRelatifPdf,
             ':hasil_convert_pdf'  => $lokasiRelatifPdf,
@@ -415,11 +674,11 @@ try {
         ':nim'                => $nimPemilik,
         ':jenis_layanan'      => $kunciJenisLayanan,
         ':judul_surat'        => $konfigurasiLayanan['judul'],
-        ':nama_program'       => $dataFormulirBersih['kategori_program'],
-        ':negara_tujuan'      => $dataFormulirBersih['negara_tujuan'],
-        ':universitas_tujuan' => $dataFormulirBersih['institusi_tujuan'],
-        ':tgl_mulai'          => $dataFormulirBersih['tanggal_mulai'],
-        ':tgl_selesai'        => $dataFormulirBersih['tanggal_selesai'],
+        ':nama_program'       => ($dataFormulirBersih['kategori_program'] ?? '') ?: (trim((string)($_POST['kategori_program'] ?? $_POST['nama_program'] ?? '')) ?: '-'),
+        ':negara_tujuan'      => ($dataFormulirBersih['negara_tujuan'] ?? '') ?: (trim((string)($_POST['negara_tujuan'] ?? '')) ?: '-'),
+        ':universitas_tujuan' => ($dataFormulirBersih['institusi_tujuan'] ?? '') ?: (trim((string)($_POST['institusi_tujuan'] ?? $_POST['universitas_tujuan'] ?? '')) ?: '-'),
+        ':tgl_mulai'          => ($dataFormulirBersih['tanggal_mulai'] ?? '') ?: (trim((string)($_POST['tanggal_mulai'] ?? $_POST['tgl_mulai'] ?? '')) ?: date('Y-m-d')),
+        ':tgl_selesai'        => ($dataFormulirBersih['tanggal_selesai'] ?? '') ?: (trim((string)($_POST['tanggal_selesai'] ?? $_POST['tgl_selesai'] ?? '')) ?: date('Y-m-d')),
         ':status_outbound'    => 'Draft - Menunggu Konfirmasi User',
         ':data_form'          => $jsonDataFormulir,
         ':file_docx'          => $lokasiRelatifDocx,
@@ -474,10 +733,12 @@ try {
 
 } catch (Throwable $kesalahanSistem) {
     $_SESSION['error'] = 'Gagal memproses dokumen surat: ' . $kesalahanSistem->getMessage();
-    if (!empty($_POST['id_outbound']) && ctype_digit((string)$_POST['id_outbound'])) {
+    if (!$apakahInbound && !empty($_POST['id_outbound']) && ctype_digit((string)$_POST['id_outbound'])) {
         header('Location: ../preview-surat.php?type=outbound&id=' . (int)$_POST['id_outbound']);
+    } elseif ($apakahInbound && !empty($_POST['id_inbound']) && ctype_digit((string)$_POST['id_inbound'])) {
+        header('Location: ../preview-surat.php?type=inbound&id=' . (int)$_POST['id_inbound']);
     } else {
-        header('Location: ../outbound-user.php');
+        header('Location: ' . $halamanFormAsal);
     }
     exit;
 }

@@ -6,6 +6,10 @@
  * File konfigurasi terpusat untuk pendaftaran seluruh master template .docx
  * Outbound & Inbound pada sistem pembuatan surat otomatis KUI PNJ.
  *
+ * Setiap layanan cukup mendaftarkan kolom di dalam `'fields'` yang benar-benar
+ * dipakai untuk mengisi `${placeholder}` pada template `.docx` (sehingga panel
+ * kiri halaman Split-Preview hanya menampilkan isian yang mengubah isi surat).
+ *
  * CATATAN PROTEKSI MUTLAK KUI OFFICE:
  * Placeholder berikut adalah milik sistem penomoran & tanda tangan elektronik KUI:
  *   - ${nomor_naskah}
@@ -21,13 +25,12 @@
 
 return [
     // ========================================================================
-    // 1. RECOMMENDATION LETTER FOR VISA APPLICATION (OUTBOUND) — AKTIF
+    // 1. RECOMMENDATION LETTER FOR VISA APPLICATION (OUTBOUND)
     // ========================================================================
     'rekomendasi_visa' => [
         'kategori' => 'OUTBOUND',
         'judul'    => 'Recommendation Letter for Visa Application',
         'file'     => __DIR__ . '/../template/Recommendation Letter for Visa Application - outbound.docx',
-        // Daftar 8 placeholder eksak di dalam file .docx yang diisi dari data user:
         'docx_placeholders' => [
             'nama_lengkap',
             'program_studi',
@@ -38,62 +41,15 @@ return [
             'tanggal_mulai',
             'tanggal_selesai',
         ],
-        // Metadata lengkap field formulir Outbound untuk sinkronisasi form & halaman Split-Screen Preview:
         'fields' => [
             'nama_lengkap' => [
                 'section'     => '01',
-                'label'       => 'Nama Lengkap',
+                'label'       => 'Nama Lengkap (Name)',
                 'i18n'        => 'o_nama',
                 'type'        => 'text',
                 'placeholder' => 'Nama lengkap sesuai paspor / KTM',
                 'required'    => true,
                 'docx_var'    => 'nama_lengkap',
-            ],
-            'nim' => [
-                'section'     => '01',
-                'label'       => 'NIM',
-                'i18n'        => 'o_nim',
-                'type'        => 'text',
-                'inputmode'   => 'numeric',
-                'placeholder' => 'Nomor Induk Mahasiswa',
-                'required'    => true,
-                'docx_var'    => null,
-            ],
-            'tempat_lahir' => [
-                'section'     => '01',
-                'label'       => 'Tempat Lahir',
-                'i18n'        => 'o_tmp_lahir',
-                'type'        => 'text',
-                'placeholder' => 'Cth. Jakarta',
-                'required'    => true,
-                'docx_var'    => null,
-            ],
-            'tanggal_lahir' => [
-                'section'     => '01',
-                'label'       => 'Tanggal Lahir',
-                'i18n'        => 'o_tgl_lahir',
-                'type'        => 'date',
-                'placeholder' => '',
-                'required'    => true,
-                'docx_var'    => null,
-            ],
-            'jurusan' => [
-                'section'     => '01',
-                'label'       => 'Jurusan',
-                'i18n'        => 'o_jur',
-                'type'        => 'select',
-                'options'     => [
-                    'Teknik Sipil'                    => 'Teknik Sipil',
-                    'Teknik Mesin'                    => 'Teknik Mesin',
-                    'Teknik Elektro'                  => 'Teknik Elektro',
-                    'Teknik Informatika dan Komputer' => 'Teknik Informatika dan Komputer',
-                    'Akuntansi'                       => 'Akuntansi',
-                    'Administrasi Niaga'              => 'Administrasi Niaga',
-                    'Teknik Grafika dan Penerbitan'   => 'Teknik Grafika dan Penerbitan',
-                    'Pascasarjana'                    => 'Pascasarjana',
-                ],
-                'required'    => true,
-                'docx_var'    => null,
             ],
             'program_studi' => [
                 'section'     => '01',
@@ -113,44 +69,6 @@ return [
                 'placeholder' => 'Contoh: C1234567',
                 'required'    => true,
                 'docx_var'    => 'no_paspor',
-            ],
-            'semester' => [
-                'section'     => '01',
-                'label'       => 'Semester',
-                'i18n'        => 'o_semester',
-                'type'        => 'text',
-                'inputmode'   => 'numeric',
-                'placeholder' => 'Cth. 5',
-                'required'    => true,
-                'docx_var'    => null,
-            ],
-            'tahun_akademik' => [
-                'section'     => '01',
-                'label'       => 'Tahun Akademik',
-                'i18n'        => 'o_thn_akademik',
-                'type'        => 'text',
-                'placeholder' => 'Cth. 2026/2027',
-                'required'    => true,
-                'docx_var'    => null,
-            ],
-            'no_hp' => [
-                'section'     => '01',
-                'label'       => 'Nomor HP',
-                'i18n'        => 'o_wa',
-                'type'        => 'tel',
-                'inputmode'   => 'tel',
-                'placeholder' => 'Cth. 08123456789',
-                'required'    => true,
-                'docx_var'    => null,
-            ],
-            'email' => [
-                'section'     => '01',
-                'label'       => 'Email PNJ',
-                'i18n'        => 'o_email',
-                'type'        => 'email',
-                'placeholder' => 'nama@pnj.ac.id',
-                'required'    => true,
-                'docx_var'    => null,
             ],
             'kategori_program' => [
                 'section'     => '02',
@@ -195,7 +113,7 @@ return [
             ],
             'tanggal_mulai' => [
                 'section'     => '02',
-                'label'       => 'Durasi Program: Tanggal Mulai',
+                'label'       => 'Tanggal Mulai',
                 'i18n'        => 'o_mulai',
                 'type'        => 'date',
                 'role'        => 'start',
@@ -206,7 +124,7 @@ return [
             ],
             'tanggal_selesai' => [
                 'section'     => '02',
-                'label'       => 'Durasi Program: Tanggal Selesai',
+                'label'       => 'Tanggal Selesai',
                 'i18n'        => 'o_selesai',
                 'type'        => 'date',
                 'role'        => 'end',
@@ -219,51 +137,298 @@ return [
     ],
 
     // ========================================================================
-    // 2. TEMPLATE STRUKTUR 5 LAYANAN LAINNYA (UNTUK TAHAP BERIKUTNYA)
+    // 2. SURAT IZIN BELAJAR MAHASISWA ASING (INBOUND)
     // ========================================================================
-    /*
-    'rekomendasi_paspor' => [
-        'kategori' => 'OUTBOUND',
-        'judul'    => 'Surat Rekomendasi Pembuatan Paspor',
-        'file'     => __DIR__ . '/../template/Surat Rekomendasi Pembuatan Paspor - outbound.docx',
+    'surat_izin_belajar' => [
+        'kategori' => 'INBOUND',
+        'judul'    => 'Surat Izin Belajar Mahasiswa Asing',
+        'file'     => __DIR__ . '/../template/Izin_Belajar_Inbound_Template_DB.docx',
         'docx_placeholders' => [
-            // Daftarkan hasil TemplateProcessor::getVariables() di sini
+            'full_name',
+            'birth_place',
+            'birth_date',
+            'gender',
+            'nationality',
+            'no_paspor',
+            'passport_expiry',
+            'address',
+            'alamat_indonesia',
+            'nama_program',
+            'unit_host_pnj',
+            'lama_izin_belajar',
+            'pembiayaan',
         ],
         'fields' => [
-            // Daftarkan mapping field form di sini
+            'full_name' => [
+                'section'     => '01',
+                'label'       => 'Nama Lengkap',
+                'i18n'        => 'i_nama',
+                'type'        => 'text',
+                'placeholder' => 'Nama lengkap sesuai paspor',
+                'required'    => true,
+                'docx_var'    => 'full_name',
+            ],
+            'nationality' => [
+                'section'     => '01',
+                'label'       => 'Kewarganegaraan',
+                'i18n'        => 'i_nat',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: Jepang / Japanese',
+                'required'    => true,
+                'docx_var'    => 'nationality',
+            ],
+            'gender' => [
+                'section'     => '01',
+                'label'       => 'Jenis Kelamin',
+                'i18n'        => 'i_gender',
+                'type'        => 'select',
+                'options'     => [
+                    'Laki-laki' => 'Laki-laki',
+                    'Perempuan' => 'Perempuan',
+                ],
+                'required'    => true,
+                'docx_var'    => 'gender',
+            ],
+            'birth_place' => [
+                'section'     => '01',
+                'label'       => 'Tempat Lahir',
+                'i18n'        => 'i_birth_place',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: Tokyo',
+                'required'    => true,
+                'docx_var'    => 'birth_place',
+            ],
+            'birth_date' => [
+                'section'     => '01',
+                'label'       => 'Tanggal Lahir',
+                'i18n'        => 'i_dob',
+                'type'        => 'date',
+                'placeholder' => '',
+                'required'    => true,
+                'docx_var'    => 'birth_date',
+                'format_docx' => 'date_id',
+            ],
+            'no_paspor' => [
+                'section'     => '01',
+                'label'       => 'Nomor Paspor',
+                'i18n'        => 'p_paspor',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: C1234567',
+                'required'    => true,
+                'docx_var'    => 'no_paspor',
+            ],
+            'passport_expiry' => [
+                'section'     => '01',
+                'label'       => 'Masa Berlaku Paspor',
+                'i18n'        => 'i_exp',
+                'type'        => 'date',
+                'placeholder' => '',
+                'required'    => true,
+                'docx_var'    => 'passport_expiry',
+                'format_docx' => 'date_id',
+            ],
+            'address' => [
+                'section'     => '01',
+                'label'       => 'Alamat di Luar Negeri',
+                'i18n'        => 'i_addr',
+                'type'        => 'text',
+                'placeholder' => 'Alamat lengkap di negara asal',
+                'required'    => true,
+                'docx_var'    => 'address',
+            ],
+            'alamat_indonesia' => [
+                'section'     => '01',
+                'label'       => 'Alamat di Indonesia',
+                'i18n'        => 'i_addr_id',
+                'type'        => 'text',
+                'placeholder' => 'Alamat domisili selama di Indonesia',
+                'required'    => true,
+                'aliases'     => ['address_in_indo'],
+                'docx_var'    => 'alamat_indonesia',
+            ],
+            'unit_host_pnj' => [
+                'section'     => '02',
+                'label'       => 'Jurusan Tujuan di PNJ',
+                'i18n'        => 'i_host',
+                'type'        => 'select',
+                'options'     => [
+                    'Teknik Sipil'                    => 'Teknik Sipil',
+                    'Teknik Mesin'                    => 'Teknik Mesin',
+                    'Teknik Elektro'                  => 'Teknik Elektro',
+                    'Teknik Informatika dan Komputer' => 'Teknik Informatika dan Komputer',
+                    'Akuntansi'                       => 'Akuntansi',
+                    'Administrasi Niaga'              => 'Administrasi Niaga',
+                    'Teknik Grafika dan Penerbitan'   => 'Teknik Grafika dan Penerbitan',
+                    'Pascasarjana'                    => 'Pascasarjana',
+                ],
+                'required'    => true,
+                'docx_var'    => 'unit_host_pnj',
+            ],
+            'nama_program' => [
+                'section'     => '02',
+                'label'       => 'Periode Studi / Nama Program',
+                'i18n'        => 'i_period',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: Semester Ganjil 2026/2027',
+                'required'    => true,
+                'docx_var'    => 'nama_program',
+            ],
+            'lama_izin_belajar' => [
+                'section'     => '02',
+                'label'       => 'Lama Izin Belajar',
+                'i18n'        => 'i_lama_izin',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: 6 Bulan / 1 Tahun',
+                'required'    => true,
+                'docx_var'    => 'lama_izin_belajar',
+            ],
+            'pembiayaan' => [
+                'section'     => '02',
+                'label'       => 'Pembiayaan',
+                'i18n'        => 'i_biaya',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: Mandiri / Beasiswa',
+                'required'    => true,
+                'docx_var'    => 'pembiayaan',
+            ],
         ],
     ],
 
-    'statement_enrollment' => [
-        'kategori' => 'OUTBOUND',
-        'judul'    => 'Statement of Enrollment (Active Student Certificate)',
-        'file'     => __DIR__ . '/../template/Statement of Enrollment - outbound.docx',
-        'docx_placeholders' => [],
-        'fields' => [],
-    ],
-
-    'director_recommendation' => [
-        'kategori' => 'OUTBOUND',
-        'judul'    => 'Director Recommendation Letter for Student Mobility',
-        'file'     => __DIR__ . '/../template/Director Recommendation Letter - outbound.docx',
-        'docx_placeholders' => [],
-        'fields' => [],
-    ],
-
+    // ========================================================================
+    // 3. SURAT PERNYATAAN DAN JAMINAN / SP PENJAMIN (INBOUND)
+    // ========================================================================
     'sp_penjamin' => [
         'kategori' => 'INBOUND',
-        'judul'    => 'Surat Pernyataan dan Jaminan (SP Penjamin Visa Inbound)',
-        'file'     => __DIR__ . '/../template/Surat Pernyataan dan Jaminan - inbound.docx',
-        'docx_placeholders' => [],
-        'fields' => [],
+        'judul'    => 'Surat Pernyataan dan Jaminan (SP Penjamin Inbound)',
+        'file'     => __DIR__ . '/../template/SP_Penjamin_Inbound_Template_DB.docx',
+        'docx_placeholders' => [
+            'full_name',
+            'birth_place',
+            'birth_date',
+            'gender',
+            'nationality',
+            'no_paspor',
+            'passport_expiry',
+            'address',
+            'alamat_indonesia',
+            'nama_program',
+            'unit_host_pnj',
+        ],
+        'fields' => [
+            'full_name' => [
+                'section'     => '01',
+                'label'       => 'Nama Lengkap',
+                'i18n'        => 'i_nama',
+                'type'        => 'text',
+                'placeholder' => 'Nama lengkap sesuai paspor',
+                'required'    => true,
+                'docx_var'    => 'full_name',
+            ],
+            'nationality' => [
+                'section'     => '01',
+                'label'       => 'Kewarganegaraan',
+                'i18n'        => 'i_nat',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: Jepang / Japanese',
+                'required'    => true,
+                'docx_var'    => 'nationality',
+            ],
+            'gender' => [
+                'section'     => '01',
+                'label'       => 'Jenis Kelamin',
+                'i18n'        => 'i_gender',
+                'type'        => 'select',
+                'options'     => [
+                    'Laki-laki' => 'Laki-laki',
+                    'Perempuan' => 'Perempuan',
+                ],
+                'required'    => true,
+                'docx_var'    => 'gender',
+            ],
+            'birth_place' => [
+                'section'     => '01',
+                'label'       => 'Tempat Lahir',
+                'i18n'        => 'i_birth_place',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: Tokyo',
+                'required'    => true,
+                'docx_var'    => 'birth_place',
+            ],
+            'birth_date' => [
+                'section'     => '01',
+                'label'       => 'Tanggal Lahir',
+                'i18n'        => 'i_dob',
+                'type'        => 'date',
+                'placeholder' => '',
+                'required'    => true,
+                'docx_var'    => 'birth_date',
+                'format_docx' => 'date_id',
+            ],
+            'no_paspor' => [
+                'section'     => '01',
+                'label'       => 'Nomor Paspor',
+                'i18n'        => 'p_paspor',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: C1234567',
+                'required'    => true,
+                'docx_var'    => 'no_paspor',
+            ],
+            'passport_expiry' => [
+                'section'     => '01',
+                'label'       => 'Masa Berlaku Paspor',
+                'i18n'        => 'i_exp',
+                'type'        => 'date',
+                'placeholder' => '',
+                'required'    => true,
+                'docx_var'    => 'passport_expiry',
+                'format_docx' => 'date_id',
+            ],
+            'address' => [
+                'section'     => '01',
+                'label'       => 'Alamat di Luar Negeri',
+                'i18n'        => 'i_addr',
+                'type'        => 'text',
+                'placeholder' => 'Alamat lengkap di negara asal',
+                'required'    => true,
+                'docx_var'    => 'address',
+            ],
+            'alamat_indonesia' => [
+                'section'     => '01',
+                'label'       => 'Alamat di Indonesia',
+                'i18n'        => 'i_addr_id',
+                'type'        => 'text',
+                'placeholder' => 'Alamat domisili selama di Indonesia',
+                'required'    => true,
+                'aliases'     => ['address_in_indo'],
+                'docx_var'    => 'alamat_indonesia',
+            ],
+            'unit_host_pnj' => [
+                'section'     => '02',
+                'label'       => 'Jurusan Tujuan di PNJ',
+                'i18n'        => 'i_host',
+                'type'        => 'select',
+                'options'     => [
+                    'Teknik Sipil'                    => 'Teknik Sipil',
+                    'Teknik Mesin'                    => 'Teknik Mesin',
+                    'Teknik Elektro'                  => 'Teknik Elektro',
+                    'Teknik Informatika dan Komputer' => 'Teknik Informatika dan Komputer',
+                    'Akuntansi'                       => 'Akuntansi',
+                    'Administrasi Niaga'              => 'Administrasi Niaga',
+                    'Teknik Grafika dan Penerbitan'   => 'Teknik Grafika dan Penerbitan',
+                    'Pascasarjana'                    => 'Pascasarjana',
+                ],
+                'required'    => true,
+                'docx_var'    => 'unit_host_pnj',
+            ],
+            'nama_program' => [
+                'section'     => '02',
+                'label'       => 'Periode Studi / Nama Program',
+                'i18n'        => 'i_period',
+                'type'        => 'text',
+                'placeholder' => 'Contoh: Semester Ganjil 2026/2027',
+                'required'    => true,
+                'docx_var'    => 'nama_program',
+            ],
+        ],
     ],
-
-    'izin_belajar' => [
-        'kategori' => 'INBOUND',
-        'judul'    => 'Surat Pengantar Permohonan Izin Belajar Mahasiswa Asing',
-        'file'     => __DIR__ . '/../template/Surat Pengantar Izin Belajar - inbound.docx',
-        'docx_placeholders' => [],
-        'fields' => [],
-    ],
-    */
 ];

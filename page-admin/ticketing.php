@@ -1,94 +1,182 @@
 <?php
 /**
  * ============================================================================
- * HALAMAN LOKET PENGAMBILAN DOKUMEN FISIK — ADMIN KUI (page-admin/ticketing.php)
+ * HALAMAN TIKET PERTANYAAN PENGGUNA — ADMIN KUI (page-admin/ticketing.php)
  * ============================================================================
- * Halo Tim! File ini digunakan oleh petugas di meja Loket KUI untuk mencatat
- * dokumen fisik (surat rekomendasi, pengantar visa, surat tugas Setneg) yang
- * sudah dicetak & ditandatangani dan siap diambil oleh pemohon.
+ * Menampilkan daftar pertanyaan yang dikirim pengguna melalui formulir bantuan
+ * pada halaman FAQ (`faq-user.php` dan `index.php`).
  *
- * ALUR KERJA FILE INI:
- * 1. Menampilkan tabel daftar surat yang sudah selesai beserta status ambilnya
- *    ("Belum Diambil" berwarna kuning atau "Sudah Diambil ✓" berwarna hijau).
- * 2. Tombol di kolom kanan memanggil fungsi `toggleAmbil(this)` di `admin-footer.php`
- *    untuk mengubah status antara "Belum Diambil" <-> "Sudah Diambil ✓".
+ * Saat Admin mengklik tombol "Kirim Jawaban", browser langsung membuka aplikasi
+ * email (`mailto:`) menuju alamat email penanya dengan subjek dan kutipan
+ * pertanyaan yang sudah terisi otomatis, sekaligus menandai status tiket
+ * menjadi "Sudah Dibalas" di database PostgreSQL.
  * ============================================================================
  */
-$daftarLoket = $daftarLoket ?? [];
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../config/database.php';
+
+if (!function_exists('ensureTiketBantuanSchema')) {
+    function ensureTiketBantuanSchema(PDO $koneksiDatabase): void
+    {
+        $koneksiDatabase->exec(
+            "CREATE TABLE IF NOT EXISTS public.tiket_bantuan (
+                id_tiket SERIAL PRIMARY KEY,
+                kode_tiket VARCHAR(30) NOT NULL UNIQUE,
+                id_user INTEGER REFERENCES public.users(id_user) ON DELETE SET NULL,
+                nama_lengkap VARCHAR(100) NOT NULL,
+                email VARCHAR(100) NOT NULL,
+                subjek VARCHAR(80) NOT NULL,
+                pesan TEXT NOT NULL,
+                status_tiket VARCHAR(30) NOT NULL DEFAULT 'Belum Dibalas',
+                tgl_kirim TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+                tgl_dibalas TIMESTAMP WITHOUT TIME ZONE
+            )"
+        );
+    }
+}
+
+$daftarTiketBantuan = [];
+$jumlahSemuaTiket   = 0;
+$jumlahBelumDibalas = 0;
+$jumlahSudahDibalas = 0;
+
+try {
+    ensureTiketBantuanSchema($koneksiDatabase);
+
+    $pernyataanDaftarTiket = $koneksiDatabase->query(
+        "SELECT id_tiket,
+                kode_tiket,
+                nama_lengkap,
+                email,
+                subjek,
+                pesan,
+                status_tiket,
+                tgl_kirim,
+                tgl_dibalas
+         FROM tiket_bantuan
+         ORDER BY
+            CASE WHEN status_tiket = 'Belum Dibalas' THEN 0 ELSE 1 END ASC,
+            tgl_kirim DESC,
+            id_tiket DESC"
+    );
+    $daftarTiketBantuan = $pernyataanDaftarTiket->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($daftarTiketBantuan as $barisHitung) {
+        $jumlahSemuaTiket++;
+        if (($barisHitung['status_tiket'] ?? '') === 'Sudah Dibalas') {
+            $jumlahSudahDibalas++;
+        } else {
+            $jumlahBelumDibalas++;
+        }
+    }
+} catch (Throwable $abaikanKesalahan) {
+}
+
 include '../includes/admin-header.php';
 include '../includes/admin-sidebar.php';
 ?>
-<!-- ===================================================================== -->
-<!-- 7. TAB LOKET (FITUR LOKET PENGAMBILAN DOKUMEN FISIK)                   -->
-<!-- ===================================================================== -->
-<section class="page active" id="tab-loket">
+<section class="page active" id="tab-ticketing">
   <div class="wrap">
-    <div class="crumb"><a href="dashboard.php" onclick="switchTab('dashboard'); return false;">Beranda</a> / <b>Loket</b></div>
+    <div class="crumb"><a href="dashboard.php" onclick="switchTab('dashboard'); return false;">Beranda</a> / <b>Ticketing</b></div>
+
     <div class="fhead">
       <div>
-        <h2 class="ftitle">Loket<em>Pengambilan Dokumen</em></h2>
-        <p class="fsub">Manajemen pengambilan dokumen fisik yang telah dicetak, ditandatangani, dan siap diambil di loket KUI.</p>
+        <h2 class="ftitle">Tiket<em>Pertanyaan</em></h2>
+        <p class="fsub">Daftar pertanyaan dari halaman FAQ pengguna untuk dijawab langsung melalui email.</p>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn main" style="padding:8px 16px;font-size:11.5px">Semua (2)</button>
-        <button type="button" class="btn ghost" style="padding:8px 16px;font-size:11.5px">Siap Diambil</button>
-        <button type="button" class="btn ghost" style="padding:8px 16px;font-size:11.5px">Sudah Diambil</button>
+      <div class="tkt-filters">
+        <button type="button" class="btn main filter-tiket-btn" data-filter="semua" onclick="filterTiket('semua')">
+          Semua (<span id="cntTiketSemua"><?= (int)$jumlahSemuaTiket ?></span>)
+        </button>
+        <button type="button" class="btn ghost filter-tiket-btn" data-filter="belum" onclick="filterTiket('belum')">
+          Belum Dibalas (<span id="cntTiketBelum"><?= (int)$jumlahBelumDibalas ?></span>)
+        </button>
+        <button type="button" class="btn ghost filter-tiket-btn" data-filter="sudah" onclick="filterTiket('sudah')">
+          Sudah Dibalas (<span id="cntTiketSudah"><?= (int)$jumlahSudahDibalas ?></span>)
+        </button>
       </div>
     </div>
 
     <div class="tbox">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px dashed var(--t300)">
-        <div style="display:flex;align-items:center;gap:12px">
-          <div class="sec" style="margin:0"><span class="num">&#10003;</span></div>
-          <h3 style="font:700 19px var(--serif);color:var(--t900)">Daftar Dokumen Fisik di Meja Loket</h3>
+      <div class="tkt-box-head">
+        <div class="sec" style="margin:0">
+          <span class="num">01</span>
+          <h3>Daftar Pertanyaan Masuk</h3>
         </div>
       </div>
+
       <div class="twrap">
-        <table class="ptbl">
+        <table class="ptbl tkt-table">
           <thead>
             <tr>
-              <th>Nama Pemohon</th>
-              <th>Surat yang Selesai</th>
-              <th>Status Ambil Fisik</th>
-              <th style="text-align:right">Aksi Petugas Loket</th>
+              <th>Tiket</th>
+              <th>Pengirim</th>
+              <th>Topik &amp; Pertanyaan</th>
+              <th>Status</th>
+              <th style="text-align:right">Aksi</th>
             </tr>
           </thead>
           <tbody>
-            <?php if (!empty($daftarLoket)): ?>
-              <?php foreach ($daftarLoket as $itemLoket): ?>
-                <tr>
-                  <td>
-                    <b style="color:var(--t900)"><?= htmlspecialchars($itemLoket['nama_pemohon'] ?? '-') ?></b>
-                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($itemLoket['identitas'] ?? '-') ?></small>
+            <?php if (!empty($daftarTiketBantuan)): ?>
+              <?php foreach ($daftarTiketBantuan as $itemTiket):
+                $idTiket       = (int)($itemTiket['id_tiket'] ?? 0);
+                $kodeTiket     = trim((string)($itemTiket['kode_tiket'] ?? '-'));
+                $namaPengirim  = trim((string)($itemTiket['nama_lengkap'] ?? '-'));
+                $emailPengirim = trim((string)($itemTiket['email'] ?? ''));
+                $topikTiket    = trim((string)($itemTiket['subjek'] ?? 'Umum'));
+                $isiPesanTiket = trim((string)($itemTiket['pesan'] ?? ''));
+                $statusTiket   = trim((string)($itemTiket['status_tiket'] ?? 'Belum Dibalas'));
+                $sudahDibalas  = ($statusTiket === 'Sudah Dibalas');
+
+                $waktuMentah   = (string)($itemTiket['tgl_kirim'] ?? '');
+                $teksWaktu     = $waktuMentah !== '' ? date('d M Y, H:i', strtotime($waktuMentah)) : '-';
+
+                $alamatTujuanAman   = str_replace(["\r", "\n", ' '], '', $emailPengirim);
+                $subjekBalasanEmail = 'Balasan Tiket KUI PNJ [' . $kodeTiket . '] - ' . $topikTiket;
+                $isiAwalBalasanEmail = "Yth. " . $namaPengirim . ",\r\n\r\n"
+                    . "Terima kasih telah menghubungi Kantor Urusan Internasional (KUI) Politeknik Negeri Jakarta.\r\n"
+                    . "Menanggapi pertanyaan Anda pada tiket " . $kodeTiket . " (" . $topikTiket . "):\r\n"
+                    . "\"" . $isiPesanTiket . "\"\r\n\r\n"
+                    . "Berikut penjelasan kami:\r\n";
+
+                $tautanBalasEmail = 'mailto:' . $alamatTujuanAman
+                    . '?subject=' . rawurlencode($subjekBalasanEmail)
+                    . '&body=' . rawurlencode($isiAwalBalasanEmail);
+              ?>
+                <tr class="tkt-row" data-status="<?= $sudahDibalas ? 'sudah' : 'belum' ?>">
+                  <td class="tkt-col-code">
+                    <span class="tkt-code"><?= htmlspecialchars($kodeTiket) ?></span>
+                    <small class="tkt-meta"><?= htmlspecialchars($teksWaktu) ?></small>
                   </td>
-                  <td><b><?= htmlspecialchars($itemLoket['nama_surat'] ?? '-') ?></b></td>
-                  <td><span class="st g-proses status-ambil" data-status="pending"><?= htmlspecialchars($itemLoket['status_ambil'] ?? 'Belum Diambil') ?></span></td>
-                  <td style="text-align:right">
-                    <button type="button" onclick="toggleAmbil(this)" class="btn main" style="padding:6px 14px;font-size:11.5px">Tandai Sudah Diambil</button>
+                  <td class="tkt-col-sender">
+                    <b class="tkt-sender"><?= htmlspecialchars($namaPengirim) ?></b>
+                    <small class="tkt-meta"><?= htmlspecialchars($emailPengirim) ?></small>
+                  </td>
+                  <td class="tkt-col-question">
+                    <span class="tkt-topic"><?= htmlspecialchars($topikTiket) ?></span>
+                    <p class="tkt-msg"><?= nl2br(htmlspecialchars($isiPesanTiket)) ?></p>
+                  </td>
+                  <td class="tkt-col-status">
+                    <span class="st <?= $sudahDibalas ? 'g-disetujui' : 'g-proses' ?> status-tiket">
+                      <?= $sudahDibalas ? 'Sudah Dibalas' : 'Belum Dibalas' ?>
+                    </span>
+                  </td>
+                  <td class="tkt-col-action">
+                    <a
+                      href="<?= htmlspecialchars($tautanBalasEmail, ENT_QUOTES, 'UTF-8') ?>"
+                      onclick="balasTiketEmail(<?= $idTiket ?>, this)"
+                      class="btn <?= $sudahDibalas ? 'ghost' : 'main' ?> tkt-reply-btn"
+                    >Kirim Jawaban</a>
                   </td>
                 </tr>
               <?php endforeach; ?>
             <?php else: ?>
               <tr>
-                <td>
-                  <b style="color:var(--t900)">Annisa Azzahra</b>
-                  <small style="display:block;color:var(--muted);font-size:12.5px">NIM: 2507411004 (TIK)</small>
-                </td>
-                <td><b>Surat Pengantar Visa Studi (Korea Selatan)</b></td>
-                <td><span class="st g-proses status-ambil" data-status="pending">Belum Diambil</span></td>
-                <td style="text-align:right">
-                  <button type="button" onclick="toggleAmbil(this)" class="btn main" style="padding:6px 14px;font-size:11.5px">Tandai Sudah Diambil</button>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <b style="color:var(--t900)">Dr. Ir. Hendra Wijaya</b>
-                  <small style="display:block;color:var(--muted);font-size:12.5px">NIP: 197804122005011002</small>
-                </td>
-                <td><b>Surat Tugas &amp; Izin Setneg PDLN Jerman</b></td>
-                <td><span class="st g-disetujui status-ambil" data-status="done">Sudah Diambil ✓</span></td>
-                <td style="text-align:right">
-                  <button type="button" onclick="toggleAmbil(this)" class="btn ghost" style="padding:6px 14px;font-size:11.5px">Batal Ambil</button>
+                <td colspan="5" class="tkt-empty">
+                  Belum ada tiket pertanyaan yang masuk dari halaman FAQ.
                 </td>
               </tr>
             <?php endif; ?>

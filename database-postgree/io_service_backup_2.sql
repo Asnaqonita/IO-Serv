@@ -1584,6 +1584,24 @@ ALTER TABLE ONLY public.template_surat
     ADD CONSTRAINT template_surat_updated_by_admin_fkey FOREIGN KEY (updated_by_admin) REFERENCES public.admin(id_admin) ON DELETE SET NULL;
 
 
+--
+-- Name: tiket_bantuan; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE IF NOT EXISTS public.tiket_bantuan (
+    id_tiket SERIAL PRIMARY KEY,
+    kode_tiket character varying(30) NOT NULL UNIQUE,
+    id_user integer REFERENCES public.users(id_user) ON DELETE SET NULL,
+    nama_lengkap character varying(100) NOT NULL,
+    email character varying(100) NOT NULL,
+    subjek character varying(80) NOT NULL,
+    pesan text NOT NULL,
+    status_tiket character varying(30) NOT NULL DEFAULT 'Belum Dibalas'::character varying,
+    tgl_kirim timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    tgl_dibalas timestamp without time zone
+);
+
+
 -- Completed on 2026-12-01 21:45:19
 
 --

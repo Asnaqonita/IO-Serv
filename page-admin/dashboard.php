@@ -48,6 +48,7 @@ $jumlahStatusRevisi      = 0;
 $jumlahAkunMahasiswa = 0;
 $jumlahAkunSivitas   = 0;
 $jumlahAkunEksternal = 0;
+$jumlahTiketMasuk    = 0;
 
 $pengajuanTerbaru = null;
 
@@ -184,6 +185,14 @@ try {
         } elseif (in_array($kunciPeran, ['eksternal', 'mhl', 'mahasiswa_luar'], true)) {
             $jumlahAkunEksternal += $jumlahPerPeran;
         }
+    }
+
+    // 5. Jumlah tiket pertanyaan FAQ pengguna yang belum dibalas
+    try {
+        $jumlahTiketMasuk = (int)$koneksiDatabase->query(
+            "SELECT COUNT(*) FROM tiket_bantuan WHERE status_tiket = 'Belum Dibalas'"
+        )->fetchColumn();
+    } catch (Throwable $abaikanKesalahanTiket) {
     }
 } catch (Throwable $abaikanKesalahan) {
 }
@@ -427,12 +436,12 @@ include '../includes/admin-sidebar.php';
 
     <!-- SHORTCUTS -->
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:60px">
-      <div onclick="switchTab('loket')" style="background:#fff;border:1.5px solid var(--t200);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.25s" onmouseover="this.style.borderColor='var(--t600)';this.style.boxShadow='4px 4px 0 var(--t200)'" onmouseout="this.style.borderColor='var(--t200)';this.style.boxShadow='none'">
+      <div onclick="switchTab('ticketing')" style="background:#fff;border:1.5px solid var(--t200);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.25s" onmouseover="this.style.borderColor='var(--t600)';this.style.boxShadow='4px 4px 0 var(--t200)'" onmouseout="this.style.borderColor='var(--t200)';this.style.boxShadow='none'">
         <div style="display:flex;align-items:center;gap:14px">
           <span style="width:32px;height:32px;background:var(--t600);color:#fff;display:grid;place-items:center;font-weight:700">&gt;</span>
           <div>
-            <h4 style="font:700 17px var(--serif);color:var(--t800)">Loket Pengambilan Surat Fisik</h4>
-            <span style="font-size:13px;color:var(--muted)"><?= (int)$jumlahStatusSelesai ?> Surat selesai siap diambil pemohon</span>
+            <h4 style="font:700 17px var(--serif);color:var(--t800)">Tiket Pertanyaan Pengguna</h4>
+            <span style="font-size:13px;color:var(--muted)"><?= (int)$jumlahTiketMasuk ?> Pertanyaan belum dibalas</span>
           </div>
         </div>
         <span class="btn ghost" style="padding:6px 14px;font-size:11px">Buka &rarr;</span>

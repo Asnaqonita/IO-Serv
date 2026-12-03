@@ -194,11 +194,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
             } else {
+                ensureProfilSchema($koneksiDatabase);
+
                 $namaLengkapTamu = trim($_POST['full_name'] ?? '');
-                $negaraAsal      = trim($_POST['country_origin'] ?? '');
                 $kewarganegaraan = trim($_POST['nationality'] ?? '');
+                $negaraAsal      = trim($_POST['country_origin'] ?? '') ?: $kewarganegaraan;
                 $institusiAsal   = trim($_POST['home_institution'] ?? '');
                 $nomorTelepon    = trim($_POST['phone_number'] ?? '');
+                $jenisKelamin    = !empty($_POST['gender']) ? trim($_POST['gender']) : null;
+                $tempatLahir     = !empty($_POST['birth_place']) ? trim($_POST['birth_place']) : null;
+                $tanggalLahir    = !empty($_POST['birth_date']) ? trim($_POST['birth_date']) : null;
+                $kedaluwarsaPasp = !empty($_POST['passport_expiry']) ? trim($_POST['passport_expiry']) : null;
+                $alamatLuar      = !empty($_POST['address']) ? trim($_POST['address']) : null;
+                $programStudi    = !empty($_POST['prodi']) ? trim($_POST['prodi']) : null;
+                $jurusanAsal     = !empty($_POST['department']) ? trim($_POST['department']) : null;
 
                 if (empty($namaLengkapTamu) || empty($negaraAsal) || empty($institusiAsal) || empty($nomorTelepon)) {
                     throw new Exception('Please complete all required external profile fields.');
@@ -208,7 +217,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "UPDATE mahasiswa_luar
                      SET full_name = :full_name, nationality = :nationality,
                          home_institution = :home_institution, country_origin = :country_origin,
-                         phone_number = :phone_number
+                         phone_number = :phone_number, gender = :gender,
+                         birth_place = :birth_place, birth_date = :birth_date,
+                         passport_expiry = :passport_expiry, address = :address,
+                         prodi = :prodi, department = :department
                      WHERE id_user = :id_user"
                 );
                 $pernyataanEksternal->execute([
@@ -217,6 +229,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':home_institution' => $institusiAsal,
                     ':country_origin'   => $negaraAsal,
                     ':phone_number'     => $nomorTelepon,
+                    ':gender'           => $jenisKelamin,
+                    ':birth_place'      => $tempatLahir,
+                    ':birth_date'       => $tanggalLahir,
+                    ':passport_expiry'  => $kedaluwarsaPasp,
+                    ':address'          => $alamatLuar,
+                    ':prodi'            => $programStudi,
+                    ':department'       => $jurusanAsal,
                     ':id_user'          => (int)$idPengguna
                 ]);
             }
@@ -346,6 +365,59 @@ if ($idDatabaseValid) {
             ];
         }
     } catch (Throwable $abaikanKesalahan) {
+    }
+
+    // Tarik seluruh riwayat pengajuan Inbound milik user dari tabel `inbound`
+    try {
+        $pernyataanRiwayatInbound = $koneksiDatabase->prepare(
+            "SELECT i.id_inbound,
+                    i.kode_pengajuan,
+                    i.jenis_layanan,
+                    i.judul_surat,
+                    i.jenis_kegiatan,
+                    i.nama_program,
+                    i.unit_host_pnj,
+                    i.status_inbound,
+                    i.file_docx,
+                    i.file_pdf,
+                    i.progress,
+                    i.tgl_pengajuan
+             FROM inbound i
+             INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+             WHERE ml.id_user = :id_user
+             ORDER BY i.tgl_pengajuan DESC, i.id_inbound DESC"
+        );
+        $pernyataanRiwayatInbound->execute([':id_user' => (int)$idPengguna]);
+        $daftarBarisInbound = $pernyataanRiwayatInbound->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($daftarBarisInbound as $barisInbound) {
+            $waktuMentahInbound = (string)($barisInbound['tgl_pengajuan'] ?? '');
+            $teksTanggalInbound = $waktuMentahInbound !== ''
+                ? date('d M Y, H:i', strtotime($waktuMentahInbound))
+                : date('d M Y');
+            $teksHostPnj        = trim((string)($barisInbound['unit_host_pnj'] ?? '-'));
+            $teksProgramInb     = trim((string)($barisInbound['nama_program'] ?? '-'));
+            $judulInbound       = trim((string)($barisInbound['judul_surat'] ?? ''));
+            if ($judulInbound === '') {
+                $judulInbound = ($barisInbound['jenis_layanan'] === 'surat_izin_belajar')
+                    ? 'Surat Izin Belajar Mahasiswa Asing'
+                    : (string)($barisInbound['jenis_layanan'] ?? 'Pengajuan Inbound');
+            }
+
+            $riwayatPengajuan[] = [
+                'id_inbound'     => (int)$barisInbound['id_inbound'],
+                'kode_pengajuan' => (string)($barisInbound['kode_pengajuan'] ?? ('INB-' . $barisInbound['id_inbound'])),
+                'kategori'       => 'INBOUND',
+                'status'         => (string)($barisInbound['status_inbound'] ?? 'Draft - Menunggu Konfirmasi User'),
+                'judul'          => $judulInbound,
+                'deskripsi'      => 'Host PNJ: ' . $teksHostPnj . ' · Program: ' . $teksProgramInb . ' · Tanggal Pengajuan: ' . $teksTanggalInbound,
+                'progress'       => (int)($barisInbound['progress'] ?? 40),
+                'file_pdf'       => (string)($barisInbound['file_pdf'] ?? ''),
+                'file_docx'      => (string)($barisInbound['file_docx'] ?? ''),
+                'sort_ts'        => $waktuMentahInbound !== '' ? (strtotime($waktuMentahInbound) ?: 0) : 0,
+            ];
+        }
+    } catch (PDOException $abaikanKesalahan) {
     }
 
     if (count($riwayatPengajuan) > 1) {

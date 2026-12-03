@@ -885,9 +885,9 @@ include __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="f">
-              <label for="extCountry">Negara Asal (Country of Origin)</label>
+              <label for="extCountry">Kewarganegaraan</label>
               <input type="text" name="country_origin" id="extCountry" required placeholder="Contoh: Japan / Malaysia / Indonesia">
-              <span class="err">Negara asal wajib diisi.</span>
+              <span class="err">Kewarganegaraan wajib diisi.</span>
             </div>
 
             <div class="f">
@@ -916,6 +916,12 @@ include __DIR__ . '/../includes/header.php';
           </div>
 
           <div class="grid">
+            <div class="f full">
+              <label for="extUsername">Username Akun (Account Username)</label>
+              <input type="text" name="username" id="extUsername" maxlength="50" required placeholder="Contoh: haruto_tanaka" autocomplete="username">
+              <span class="err">Username wajib diisi.</span>
+            </div>
+
             <div class="f">
               <label for="extPass">Kata Sandi (Password)</label>
               <div class="input-with-icon pass-field">

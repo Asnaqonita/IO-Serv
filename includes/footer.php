@@ -72,6 +72,31 @@ $opsiFormatJson = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     </div>
   </div>
 </div>
+
+<!-- Modal Notifikasi Akses Role Dibatasi: Muncul ketika user yang sudah login mencoba mengisi form yang bukan hak aksesnya -->
+<div class="modal" id="roleAccessModal" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
+  <div class="mbox login-notice-box">
+    <button type="button" class="x" data-close aria-label="Tutup">✕</button>
+
+    <!-- Judul dengan Ikon Tanda Seru -->
+    <div class="login-notice-head">
+      <span class="login-notice-ico" aria-hidden="true">!</span>
+      <h2 id="roleModalTitle" class="login-notice-title">Pemberitahuan: Akses Dibatasi</h2>
+    </div>
+
+    <!-- Pesan Peringatan -->
+    <h1 id="roleModalMsg" class="login-notice-msg">
+      Maaf, akun Anda tidak memiliki akses untuk mengisi formulir ini.
+    </h1>
+
+    <!-- Tombol Tutup -->
+    <div class="login-notice-act">
+      <button type="button" class="btn main login-notice-btn" data-close data-i18n="btn_mengerti">
+        MENGERTI
+      </button>
+    </div>
+  </div>
+</div>
 <!-- Wadah tempat munculnya pesan notifikasi melayang (toast) dan tooltip grafik -->
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>

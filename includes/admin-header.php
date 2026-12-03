@@ -56,7 +56,7 @@ $halamanAdminSaatIni = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
       <li><a href="pdln.php" onclick="switchTab('pdln'); return false;" id="nav-pdln" class="<?= $halamanAdminSaatIni === 'pdln.php' ? 'active' : '' ?>">PDLN</a></li>
       <li><a href="akun.php" onclick="switchTab('akun'); return false;" id="nav-akun" class="<?= $halamanAdminSaatIni === 'akun.php' ? 'active' : '' ?>">Data Akun</a></li>
       <li><a href="faq.php" onclick="switchTab('faq'); return false;" id="nav-faq" class="<?= $halamanAdminSaatIni === 'faq.php' ? 'active' : '' ?>">FAQ</a></li>
-      <li><a href="ticketing.php" onclick="switchTab('loket'); return false;" id="nav-loket" class="<?= $halamanAdminSaatIni === 'ticketing.php' ? 'active' : '' ?>">Loket</a></li>
+      <li><a href="ticketing.php" onclick="switchTab('ticketing'); return false;" id="nav-ticketing" class="<?= $halamanAdminSaatIni === 'ticketing.php' ? 'active' : '' ?>">Ticketing</a></li>
     </ul>
   </nav>
   <div class="tools">

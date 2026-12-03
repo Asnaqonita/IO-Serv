@@ -4,18 +4,22 @@
  * ============================================================================
  * Halo Tim! File CSS ini mengatur seluruh tampilan halaman di folder `page-admin/`
  * (Login Admin, Dashboard Utama, Tabel Outbound/Inbound/PDLN, Data Akun,
- * Kelola FAQ, Loket Pengambilan, Profil Admin, dan Notifikasi Broadcast).
+ * Kelola FAQ, Ticketing Pertanyaan User, Profil Admin, dan Notifikasi Broadcast).
  *
  * DAFTAR ISI / PETA BAGIAN DI FILE INI:
  * 1. ADMIN TOKENS (:root) : Variabel warna hijau toska (--t50 s/d --t900), kuning (--y),
- *                           status warna (--c-ok, --c-wait, --c-no), dan font.
- * 2. TOP BAR & DRAWER     : Bar navigasi atas admin (.top) dan menu laci kanan (.drawer).
- * 3. DASHBOARD & CHARTS   : Hero banner admin, kartu KPI (.kpis), grafik Donut SVG (.donut),
- *                           peringkat layanan (.rank), dan kartu highlight berkas baru (.hl).
- * 4. TABLES & STATUS      : Tabel data pengajuan (.tbox & .ptbl) serta badge status (.st).
- * 5. FORMS, FAQ & MODAL   : Kotak form (.shell), akordeon FAQ (.qa), dan pop-up
- *                           pemeriksaan berkas pemohon (.modal & .mbox).
- * 6. ADMIN LOGIN CARD     : Tata letak kartu login khusus administrator (.admin-login-card).
+ *                           status warna (--c-ok, --c-wait, --c-no), dan jenis font.
+ * 2. TOP BAR & DRAWER     : Bar navigasi atas admin (includes/admin-header.php) dan
+ *                           laci samping kanan akun admin (includes/admin-sidebar.php).
+ * 3. DASHBOARD & CHARTS   : Hero banner, kartu KPI (.kpis), grafik Donut SVG (.donut),
+ *                           peringkat layanan (.rank), & sorotan berkas baru (page-admin/dashboard.php).
+ * 4. TABLES & STATUS      : Tabel daftar pengajuan & akun (page-admin/outbound.php, inbound.php,
+ *                           pdln.php, akun.php) serta badge status berwarna (.st).
+ * 5. FORMS, FAQ & MODAL   : Kotak form (.shell), akordeon Kelola FAQ (page-admin/faq.php),
+ *                           dan pop-up verifikasi berkas pemohon (page-admin/modal-check.php).
+ * 6. ADMIN LOGIN CARD     : Kartu autentikasi masuk administrator (page-admin/login.php).
+ * 7. ADMIN TICKETING      : Tabel daftar pertanyaan FAQ dari user & tombol Kirim Jawaban
+ *                           ke email (page-admin/ticketing.php).
  * ============================================================================
  */
 
@@ -46,7 +50,8 @@ a { color:inherit; text-decoration:none; }
 :focus-visible { outline:2px solid var(--y); outline-offset:2px; }
 .mono { font-family:var(--sans); }
 
-/* ============ TOP BAR ============ */
+/* ============ 2A. TOP BAR / NAVBAR ATAS ADMIN (includes/admin-header.php) ============
+   Mengatur bar menu atas di seluruh halaman admin, tombol ganti bahasa ID/EN, dan tombol burger. */
 .top {
   position:sticky; top:0; z-index:50; display:flex; align-items:stretch;
   min-height:84px; background:rgba(255,255,255,.94); backdrop-filter:blur(8px);
@@ -98,7 +103,8 @@ a { color:inherit; text-decoration:none; }
 .burger:hover span:nth-child(2) { width:22px; }
 .burger.dot::after { content:""; position:absolute; top:22px; right:20px; width:11px; height:11px; background:var(--y); border:2px solid #fff; }
 
-/* ============ DRAWER ============ */
+/* ============ 2B. DRAWER MENU SAMPING KANAN ADMIN (includes/admin-sidebar.php) ============
+   Mengatur panel laci kanan berisi identitas petugas KUI, 9 pintasan menu beserta badge jumlah berkas, dan tombol Logout. */
 .scrim { position:fixed; inset:0; background:rgba(5,47,50,.5); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:.3s; z-index:80; }
 .scrim.on { opacity:1; pointer-events:auto; }
 .drawer {
@@ -159,7 +165,9 @@ a { color:inherit; text-decoration:none; }
 @keyframes pageIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
 .wrap { max-width:1120px; margin:0 auto; padding:44px 28px 80px; }
 
-/* ---- Hero & Slides ---- */
+/* ============ 3. DASHBOARD UTAMA, SLIDER GALERI, & GRAFIK STATISTIK (page-admin/dashboard.php) ============
+   Mengatur tampilan ringkasan utama Admin: banner atas (.hero), slider galeri kegiatan (.track & .slide),
+   pita teks berjalan (.ticker), 3 kartu menu layanan (.cards), kartu KPI (.kpis), dan grafik Donut (.donut). */
 .hero { display:grid; grid-template-columns:minmax(300px,390px) minmax(0,1fr); align-items:center; gap:0; padding:56px 0 40px clamp(28px,7vw,112px); position:relative; overflow:hidden; }
 .hero-l { position:relative; z-index:2; padding-right:20px; }
 .hero h1 { font:700 60px/1 var(--serif); color:#0A1E20; position:relative; display:inline-block; margin-bottom:22px; }
@@ -274,7 +282,9 @@ a { color:inherit; text-decoration:none; }
 .nw p { display:flex; align-items:center; gap:8px; font:500 14px var(--sans); color:var(--t800); margin-bottom:4px; }
 .nw p svg { width:15px; height:15px; color:var(--t500); }
 
-/* Status Chip */
+/* ============ 4. TABEL DATA PENGAJUAN, STATUS CHIP, & KOTAK FORM (outbound.php, inbound.php, pdln.php, akun.php) ============
+   Mengatur label warna status pengajuan (.st), judul halaman (.fhead), tabel rekap berkas (.tbox & .ptbl),
+   serta kotak formulir input admin (.shell & .f). */
 .st { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; font:600 13px var(--sans); white-space:nowrap; }
 .st.g-proses { background:#FFF1C7; color:#5E4200; }
 .st.g-disetujui { background:#D7F1F2; color:#07474B; }
@@ -316,7 +326,8 @@ a { color:inherit; text-decoration:none; }
 .f input:hover, .f select:hover, .f textarea:hover { border-color:var(--t400); }
 .f input:focus, .f select:focus, .f textarea:focus { border-color:var(--t600); background:#fff; box-shadow:4px 4px 0 var(--t200); }
 
-/* FAQ */
+/* ============ 5A. AKORDEON KELOLA FAQ (page-admin/faq.php) ============
+   Mengatur kartu buka-tutup daftar tanya jawab yang ditampilkan ke halaman user. */
 .qa { border:1.5px solid var(--t200); background:#fff; margin-bottom:14px; transition:.25s; }
 .qa[open] { border-color:var(--t500); box-shadow:6px 6px 0 var(--t200); }
 .qa summary { list-style:none; cursor:pointer; padding:18px 22px; font:600 19px/1.3 var(--serif); color:var(--t800); display:flex; justify-content:space-between; align-items:center; gap:14px; }
@@ -325,7 +336,8 @@ a { color:inherit; text-decoration:none; }
 .qa[open] summary::after { transform:rotate(45deg); color:#D9A91F; }
 .qa p { padding:0 22px 20px; color:var(--muted); font-size:15px; line-height:1.6; }
 
-/* Modal */
+/* ============ 5B. POP-UP MODAL VERIFIKASI BERKAS PEMOHON (page-admin/modal-check.php) ============
+   Mengatur jendela pop-up saat Admin menekan tombol "Periksa" pada tabel Outbound/Inbound/PDLN. */
 .modal { position:fixed; inset:0; display:none; place-items:center; background:rgba(5,47,50,.55); backdrop-filter:blur(3px); z-index:100; padding:20px; }
 .modal.open { display:grid; animation:fade .25s; }
 @keyframes fade { from { opacity:0; } }
@@ -349,7 +361,7 @@ a { color:inherit; text-decoration:none; }
 footer { border-top:1px dashed var(--t300); padding:26px 28px; text-align:center; font:400 13px var(--sans); color:var(--muted); background:#fff; }
 footer b { color:var(--t600); }
 
-/* Extra Profile & Notification styling */
+/* ============ 5C. PROFIL PETUGAS & PUSAT NOTIFIKASI BROADCAST (page-admin/profil.php & notifikasi.php) ============ */
 .profile-grid { display:grid; grid-template-columns:300px minmax(0,1fr); gap:24px; }
 .badge-count { background:var(--y); color:var(--ink); font:700 11px var(--sans); padding:2px 8px; border-radius:12px; }
 .notif-item { display:flex; gap:16px; align-items:flex-start; padding:16px 20px; border-bottom:1px dashed var(--t200); transition:background .2s; }
@@ -366,7 +378,8 @@ footer b { color:var(--t600); }
   .profile-grid { grid-template-columns:1fr; }
 }
 
-/* ============ ADMIN AUTH & LOGIN ============ */
+/* ============ 6. HALAMAN LOGIN ADMINISTRATOR KUI (page-admin/login.php) ============
+   Mengatur kartu form login khusus petugas Admin KUI, pesan peringatan error/sukses, dan kotak akun demo. */
 .admin-auth-wrap {
   min-height: calc(100vh - 84px);
   display: flex;
@@ -510,4 +523,96 @@ footer b { color:var(--t600); }
   color: #fff;
   border-color: var(--t600);
 }
+
+/* ============ 7. HALAMAN TICKETING PERTANYAAN USER (page-admin/ticketing.php) ============
+   Mengatur tampilan tabel pertanyaan yang masuk dari halaman FAQ pengguna (process/ticket-submit.php):
+   tombol filter status (.tkt-filters), label kode tiket (.tkt-code), badge topik (.tkt-topic),
+   teks isi pertanyaan (.tkt-msg), dan tombol Kirim Jawaban ke email (.tkt-reply-btn). */
+.tkt-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tkt-filters .btn {
+  padding: 9px 16px;
+  font-size: 11.5px;
+}
+.tkt-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px dashed var(--t300);
+}
+.tkt-table td {
+  vertical-align: top;
+  padding: 18px 18px;
+}
+.tkt-table th {
+  padding: 16px 18px 14px;
+}
+.tkt-col-code {
+  width: 165px;
+  white-space: nowrap;
+}
+.tkt-col-sender {
+  width: 220px;
+}
+.tkt-col-status {
+  width: 145px;
+  white-space: nowrap;
+}
+.tkt-col-action {
+  width: 170px;
+  text-align: right;
+  white-space: nowrap;
+}
+.tkt-code {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--t100);
+  color: var(--t800);
+  font: 700 12.5px var(--sans);
+  letter-spacing: .04em;
+}
+.tkt-sender {
+  display: block;
+  color: var(--t900);
+  font: 600 15.5px/1.3 var(--sans);
+}
+.tkt-meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font: 400 13px/1.35 var(--sans);
+  word-break: break-word;
+}
+.tkt-topic {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--t300);
+  background: var(--t50);
+  color: var(--t700);
+  font: 600 11.5px var(--sans);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.tkt-msg {
+  color: var(--ink);
+  font: 400 15px/1.55 var(--sans);
+  max-width: 52ch;
+  word-break: break-word;
+}
+.tkt-reply-btn {
+  padding: 8px 16px;
+  font-size: 11.5px;
+}
+.tkt-empty {
+  padding: 44px 24px !important;
+  text-align: center;
+  color: var(--muted) !important;
+  font: 400 15px/1.6 var(--sans) !important;
+}
+
 

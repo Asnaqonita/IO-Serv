@@ -9,9 +9,10 @@
  * 2. `toggleDrawer(open)`      : Membuka/menutup panel menu akun admin di sisi kanan.
  * 3. `openCheckModal(...)`     : Memunculkan pop-up pemeriksaan berkas pemohon beserta datanya.
  * 4. `initGallery()`           : Menggerakkan slider foto kegiatan di beranda admin.
- * 5. `filterUser(role)`        : Menyaring baris tabel Data Akun berdasarkan role (Mahasiswa/Sivitas/Eksternal).
- * 6. `handleFaqSubmit(e)`      : Menambahkan item pertanyaan & jawaban baru ke daftar FAQ secara dinamis.
- * 7. `toggleAmbil(btn)`        : Mengubah status pengambilan surat fisik di menu Loket.
+ * 5. `filterUser(role)`        : Menyaring baris tabel Data Akun berdasarkan role (page-admin/akun.php).
+ * 6. `handleFaqSubmit(e)`      : Menambahkan item pertanyaan & jawaban baru ke daftar FAQ (page-admin/faq.php).
+ * 7. `filterTiket` & `balasTiketEmail` : Menyaring tiket bantuan & membuka balasan email langsung sambil
+ *                                memperbarui status ke process/admin-ticket.php (page-admin/ticketing.php).
  * 8. `setAdminLang(l)`         : Mengubah bahasa antarmuka panel admin secara penuh (ID <-> EN).
  */
 if (session_status() === PHP_SESSION_NONE) {
@@ -45,6 +46,7 @@ const ADMIN_I18N = {
   'PDLN': 'PDLN',
   'Data Akun': 'User Accounts',
   'FAQ': 'FAQ',
+  'Ticketing': 'Ticketing',
   'Loket': 'Counter',
   'Akun Admin KUI': 'KUI Admin Account',
   '<i>01</i> Dashboard Utama': '<i>01</i> Main Dashboard',
@@ -53,7 +55,7 @@ const ADMIN_I18N = {
   '<i>04</i> Pengajuan PDLN <span class="badge">2</span>': '<i>04</i> PDLN Requests <span class="badge">2</span>',
   '<i>05</i> Data Akun Pengguna': '<i>05</i> User Account Data',
   '<i>06</i> Kelola FAQ': '<i>06</i> Manage FAQ',
-  '<i>07</i> Loket Pengambilan <span class="badge">4</span>': '<i>07</i> Document Pickup Counter <span class="badge">4</span>',
+  '<i>07</i> Tiket Pertanyaan': '<i>07</i> Question Tickets',
   '<i>08</i> Profil Admin KUI': '<i>08</i> KUI Admin Profile',
   '<i>09</i> Notifikasi & Broadcast <span class="badge">3</span>': '<i>09</i> Notifications & Broadcast <span class="badge">3</span>',
   '<i>09</i> Notifikasi &amp; Broadcast <span class="badge">3</span>': '<i>09</i> Notifications &amp; Broadcast <span class="badge">3</span>',
@@ -244,23 +246,19 @@ const ADMIN_I18N = {
   'Jawaban Lengkap': 'Full Answer',
   'Simpan FAQ Baru': 'Save New FAQ',
 
-  // === 7. TAB LOKET ===
-  'Loket<em>Pengambilan Dokumen</em>': 'Document<em>Pickup Counter</em>',
-  'Manajemen pengambilan dokumen fisik yang telah dicetak, ditandatangani, dan siap diambil di loket KUI.': 'Management of physical documents that have been printed, signed, and are ready for pickup at the KUI counter.',
-  'Siap Diambil': 'Ready for Pickup',
-  'Sudah Diambil': 'Picked Up',
-  'Daftar Dokumen Fisik di Meja Loket': 'Physical Documents at the Counter Desk',
-  'Nama Pemohon': 'Applicant Name',
-  'Surat yang Selesai': 'Completed Document',
-  'Status Ambil Fisik': 'Physical Pickup Status',
-  'Aksi Petugas Loket': 'Counter Staff Action',
-  'Surat Pengantar Visa Studi (Korea Selatan)': 'Study Visa Cover Letter (South Korea)',
-  'Belum Diambil': 'Not Picked Up',
-  'Tandai Sudah Diambil': 'Mark as Picked Up',
-  'Surat Tugas & Izin Setneg PDLN Jerman': 'Assignment Letter & Setneg Permit for Germany PDLN',
-  'Surat Tugas &amp; Izin Setneg PDLN Jerman': 'Assignment Letter &amp; Setneg Permit for Germany PDLN',
-  'Sudah Diambil ✓': 'Picked Up ✓',
-  'Batal Ambil': 'Undo Pickup',
+  // === 7. TAB TICKETING ===
+  'Tiket<em>Pertanyaan</em>': 'Question<em>Tickets</em>',
+  'Daftar pertanyaan dari halaman FAQ pengguna untuk dijawab langsung melalui email.': 'List of questions from the user FAQ page to be answered directly via email.',
+  'Daftar Pertanyaan Masuk': 'Incoming Questions List',
+  'Tiket': 'Ticket',
+  'Pengirim': 'Sender',
+  'Topik & Pertanyaan': 'Topic & Question',
+  'Topik &amp; Pertanyaan': 'Topic &amp; Question',
+  'Belum Dibalas': 'Unanswered',
+  'Sudah Dibalas': 'Answered',
+  'Kirim Jawaban': 'Send Reply',
+  'Belum ada tiket pertanyaan yang masuk dari halaman FAQ.': 'No question tickets have arrived from the FAQ page yet.',
+  'Tiket Pertanyaan Pengguna': 'User Question Tickets',
 
   // === 8. TAB PROFIL ADMIN ===
   'Profil Admin': 'Admin Profile',
@@ -439,10 +437,10 @@ function switchTab(key) {
     document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
     target.classList.add('active');
 
-    ['dashboard', 'outbound', 'inbound', 'pdln', 'akun', 'faq', 'loket', 'profil', 'notifikasi'].forEach(k => {
+    ['dashboard', 'outbound', 'inbound', 'pdln', 'akun', 'faq', 'ticketing', 'loket', 'profil', 'notifikasi'].forEach(k => {
       const btn = document.getElementById('nav-' + k);
       if (!btn) return;
-      if (k === key) {
+      if (k === key || (key === 'loket' && k === 'ticketing')) {
         btn.classList.add('active');
       } else {
         btn.classList.remove('active');
@@ -614,34 +612,61 @@ function escapeHtml(str) {
 }
 
 /**
- * TOGGLE STATUS PENGAMBILAN SURAT FISIK DI MENU LOKET (toggleAmbil)
+ * FILTER DAFTAR TIKET PERTANYAAN BERDASARKAN STATUS (filterTiket)
  */
-function toggleAmbil(btn) {
-  const row = btn.closest('tr');
-  const badge = row.querySelector('.status-ambil');
-  if (badge.dataset.status === 'done') {
-    badge.className = 'st g-proses status-ambil';
-    badge.dataset.autoId = 'Belum Diambil';
-    badge.dataset.autoKey = 'Belum Diambil';
-    badge.textContent = adminLang === 'en' ? 'Not Picked Up' : 'Belum Diambil';
-    badge.dataset.status = 'pending';
-    btn.className = 'btn main';
-    btn.dataset.autoId = 'Tandai Sudah Diambil';
-    btn.dataset.autoKey = 'Tandai Sudah Diambil';
-    btn.textContent = adminLang === 'en' ? 'Mark as Picked Up' : 'Tandai Sudah Diambil';
-    toast('Status diubah: Belum Diambil', true);
-  } else {
-    badge.className = 'st g-disetujui status-ambil';
-    badge.dataset.autoId = 'Sudah Diambil ✓';
-    badge.dataset.autoKey = 'Sudah Diambil ✓';
-    badge.textContent = adminLang === 'en' ? 'Picked Up ✓' : 'Sudah Diambil ✓';
-    badge.dataset.status = 'done';
-    btn.className = 'btn ghost';
-    btn.dataset.autoId = 'Batal Ambil';
-    btn.dataset.autoKey = 'Batal Ambil';
-    btn.textContent = adminLang === 'en' ? 'Undo Pickup' : 'Batal Ambil';
-    toast('Dokumen ditandai telah diambil ✓');
-  }
+function filterTiket(filterKey) {
+  document.querySelectorAll('.tkt-row').forEach(row => {
+    row.style.display = (filterKey === 'semua' || row.dataset.status === filterKey) ? '' : 'none';
+  });
+  document.querySelectorAll('.filter-tiket-btn').forEach(btn => {
+    btn.className = (btn.getAttribute('data-filter') === filterKey)
+      ? 'btn main filter-tiket-btn'
+      : 'btn ghost filter-tiket-btn';
+  });
+}
+
+/**
+ * BALAS TIKET LANGSUNG KE EMAIL & TANDAI STATUS SUDAH DIBALAS (balasTiketEmail)
+ * Tidak memanggil preventDefault() sehingga link mailto: tetap langsung membuka email.
+ */
+function balasTiketEmail(idTiket, btnEl) {
+  if (!idTiket || !btnEl) return;
+
+  const dataForm = new FormData();
+  dataForm.append('id_tiket', String(idTiket));
+  dataForm.append('status_tiket', 'Sudah Dibalas');
+
+  fetch((window.APP_PREFIX || '../') + 'process/admin-ticket.php', {
+    method: 'POST',
+    body: dataForm,
+    keepalive: true
+  })
+    .then(res => res.json().catch(() => null))
+    .then(hasil => {
+      const row = btnEl.closest('tr');
+      if (row) {
+        row.dataset.status = 'sudah';
+        const statusEl = row.querySelector('.status-tiket');
+        if (statusEl) {
+          statusEl.className = 'st g-disetujui status-tiket';
+          statusEl.textContent = adminLang === 'en' ? 'Answered' : 'Sudah Dibalas';
+        }
+      }
+      btnEl.className = 'btn ghost tkt-reply-btn';
+
+      if (hasil && hasil.berhasil) {
+        const elSemua = document.getElementById('cntTiketSemua');
+        const elBelum = document.getElementById('cntTiketBelum');
+        const elSudah = document.getElementById('cntTiketSudah');
+        const elBadgeSidebar = document.getElementById('badgeTiketSidebar');
+
+        if (elSemua) elSemua.textContent = String(hasil.jumlah_semua);
+        if (elBelum) elBelum.textContent = String(hasil.jumlah_belum_dibalas);
+        if (elSudah) elSudah.textContent = String(hasil.jumlah_sudah_dibalas);
+        if (elBadgeSidebar) elBadgeSidebar.textContent = String(hasil.jumlah_belum_dibalas);
+      }
+    })
+    .catch(() => {});
 }
 
 function toast(msg, warn = false) {

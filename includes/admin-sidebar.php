@@ -20,16 +20,22 @@ if (session_status() === PHP_SESSION_NONE) {
 $awalanJalur         = $awalanJalur ?? '../';
 $halamanAdminSaatIni = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
 
-$jumlahPdlnSidebar = 2;
+$jumlahPdlnSidebar  = 2;
+$jumlahTiketSidebar = 0;
 if (isset($koneksiDatabase) && $koneksiDatabase instanceof PDO) {
     try {
         $jumlahPdlnSidebar = (int)$koneksiDatabase->query("SELECT COUNT(*) FROM pdln")->fetchColumn();
     } catch (Throwable $abaikanKesalahan) {
     }
+    try {
+        $jumlahTiketSidebar = (int)$koneksiDatabase->query("SELECT COUNT(*) FROM tiket_bantuan WHERE status_tiket = 'Belum Dibalas'")->fetchColumn();
+    } catch (Throwable $abaikanKesalahan) {
+    }
 } elseif (file_exists(__DIR__ . '/../config/database.php')) {
     try {
         require_once __DIR__ . '/../config/database.php';
-        $jumlahPdlnSidebar = (int)$koneksiDatabase->query("SELECT COUNT(*) FROM pdln")->fetchColumn();
+        $jumlahPdlnSidebar  = (int)$koneksiDatabase->query("SELECT COUNT(*) FROM pdln")->fetchColumn();
+        $jumlahTiketSidebar = (int)$koneksiDatabase->query("SELECT COUNT(*) FROM tiket_bantuan WHERE status_tiket = 'Belum Dibalas'")->fetchColumn();
     } catch (Throwable $abaikanKesalahan) {
     }
 }
@@ -67,8 +73,8 @@ if (isset($koneksiDatabase) && $koneksiDatabase instanceof PDO) {
     <button type="button" class="<?= $halamanAdminSaatIni === 'faq.php' ? 'active' : '' ?>" onclick="switchTab('faq'); toggleDrawer(false);">
       <i>06</i> Kelola FAQ
     </button>
-    <button type="button" class="<?= $halamanAdminSaatIni === 'ticketing.php' ? 'active' : '' ?>" onclick="switchTab('loket'); toggleDrawer(false);">
-      <i>07</i> Loket Pengambilan <span class="badge">4</span>
+    <button type="button" class="<?= $halamanAdminSaatIni === 'ticketing.php' ? 'active' : '' ?>" onclick="switchTab('ticketing'); toggleDrawer(false);">
+      <i>07</i> Tiket Pertanyaan <span class="badge" id="badgeTiketSidebar"><?= (int)$jumlahTiketSidebar ?></span>
     </button>
     <button type="button" class="<?= $halamanAdminSaatIni === 'profil.php' ? 'active' : '' ?>" onclick="switchTab('profil'); toggleDrawer(false);">
       <i>08</i> Profil Admin KUI

@@ -149,15 +149,15 @@ $daftarPilihanJabatanStandar = [
         <div class="grid">
           <div class="f">
             <label id="lbl-emg-name" for="profEmergencyName">Nama Kontak Darurat</label>
-            <input type="text" name="kontak_darurat_nama" id="profEmergencyName" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_nama'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="text" name="kontak_darurat_nama" id="profEmergencyName" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_nama'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
           <div class="f">
             <label id="lbl-emg-rel" for="profEmergencyRel">Hubungan</label>
-            <input type="text" name="kontak_darurat_hubungan" id="profEmergencyRel" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_hubungan'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="text" name="kontak_darurat_hubungan" id="profEmergencyRel" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_hubungan'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
           <div class="f full">
             <label id="lbl-emg-phone" for="profEmergencyPhone">Nomor Telepon Darurat</label>
-            <input type="tel" name="kontak_darurat_telepon" id="profEmergencyPhone" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_telepon'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="tel" name="kontak_darurat_telepon" id="profEmergencyPhone" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_telepon'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
         </div>
 
@@ -261,15 +261,15 @@ $daftarPilihanJabatanStandar = [
         <div class="grid">
           <div class="f">
             <label id="lbl-emg-name" for="profEmergencyName">Nama Kontak Darurat</label>
-            <input type="text" name="kontak_darurat_nama" id="profEmergencyName" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_nama'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="text" name="kontak_darurat_nama" id="profEmergencyName" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_nama'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
           <div class="f">
             <label id="lbl-emg-rel" for="profEmergencyRel">Hubungan</label>
-            <input type="text" name="kontak_darurat_hubungan" id="profEmergencyRel" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_hubungan'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="text" name="kontak_darurat_hubungan" id="profEmergencyRel" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_hubungan'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
           <div class="f full">
             <label id="lbl-emg-phone" for="profEmergencyPhone">Nomor Telepon Darurat</label>
-            <input type="tel" name="kontak_darurat_telepon" id="profEmergencyPhone" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_telepon'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="tel" name="kontak_darurat_telepon" id="profEmergencyPhone" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_telepon'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
         </div>
 
@@ -293,6 +293,7 @@ $daftarPilihanJabatanStandar = [
         <input type="hidden" name="role" id="profActiveRoleInput" value="eksternal">
 
         <div id="form-fields-eksternal" class="grid role-form-section">
+          <?php $extGenderVal = trim((string)($profilPengguna['gender'] ?? $profilPengguna['jenis_kelamin'] ?? '')); ?>
           <div class="f">
             <div class="lrow">
               <label for="profExtPaspor">Passport Number / ID Resmi</label>
@@ -301,33 +302,72 @@ $daftarPilihanJabatanStandar = [
           </div>
 
           <div class="f">
-            <label for="profExtNama">Full Name (as in Passport)</label>
+            <label for="profExtNama">Nama Lengkap</label>
             <input type="text" name="full_name" id="profExtNama" value="<?= htmlspecialchars((string)($profilPengguna['full_name'] ?? $profilPengguna['nama_lengkap'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
           </div>
 
           <div class="f">
-            <label for="profExtNegara">Country of Origin (Negara Asal)</label>
-            <input type="text" name="country_origin" id="profExtNegara" value="<?= htmlspecialchars((string)($profilPengguna['country_origin'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <label for="profExtCountry">Negara Asal</label>
+            <input type="text" name="country_origin" id="profExtCountry" value="<?= htmlspecialchars((string)($profilPengguna['country_origin'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
           </div>
 
           <div class="f">
-            <label for="profExtNationality">Nationality (Kewarganegaraan)</label>
+            <label for="profExtNationality">Kewarganegaraan</label>
             <input type="text" name="nationality" id="profExtNationality" value="<?= htmlspecialchars((string)($profilPengguna['nationality'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
           </div>
 
           <div class="f">
-            <label for="profExtInstansi">Home Institution / University (Asal Instansi)</label>
+            <label for="profExtGender" data-i18n="i_gender">Jenis Kelamin</label>
+            <select name="gender" id="profExtGender">
+              <option value="" data-i18n="sel_pilih">Pilih…</option>
+              <option value="Laki-laki" data-i18n="i_male" <?= strcasecmp($extGenderVal, 'Laki-laki') === 0 ? 'selected' : '' ?>>Laki-laki</option>
+              <option value="Perempuan" data-i18n="i_female" <?= strcasecmp($extGenderVal, 'Perempuan') === 0 ? 'selected' : '' ?>>Perempuan</option>
+            </select>
+          </div>
+
+          <div class="f">
+            <label for="profExtBirthPlace" data-i18n="i_birth_place">Tempat Lahir</label>
+            <input type="text" name="birth_place" id="profExtBirthPlace" placeholder="Contoh: Tokyo" data-i18n-ph="i_ph_birth_place" value="<?= htmlspecialchars((string)($profilPengguna['birth_place'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+          </div>
+
+          <div class="f">
+            <label for="profExtBirthDate" data-i18n="i_dob">Tanggal Lahir</label>
+            <input type="date" name="birth_date" id="profExtBirthDate" value="<?= htmlspecialchars((string)($profilPengguna['birth_date'] ?? $profilPengguna['tanggal_lahir'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+          </div>
+
+          <div class="f">
+            <label for="profExtPassportExp" data-i18n="i_exp">Tanggal Kedaluwarsa Paspor</label>
+            <input type="date" name="passport_expiry" id="profExtPassportExp" value="<?= htmlspecialchars((string)($profilPengguna['passport_expiry'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+          </div>
+
+          <div class="f">
+            <label for="profExtEmail" data-i18n="i_email">Email Pribadi</label>
+            <input type="email" name="email" id="profExtEmail" required placeholder="name@email.com" data-auto="email" value="<?= htmlspecialchars((string)($profilPengguna['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+          </div>
+
+          <div class="f">
+            <label for="profExtPhone" data-i18n="i_wa">Nomor Telepon / HP</label>
+            <input type="tel" name="phone_number" id="profExtPhone" required placeholder="+62 8xx xxxx xxxx" inputmode="tel" value="<?= htmlspecialchars((string)($profilPengguna['phone_number'] ?? $profilPengguna['no_hp'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+          </div>
+
+          <div class="f full">
+            <label for="profExtAddress" data-i18n="i_addr">Alamat di Luar Negeri</label>
+            <input type="text" name="address" id="profExtAddress" placeholder="Alamat lengkap di negara asal" data-i18n-ph="i_ph_addr" value="<?= htmlspecialchars((string)($profilPengguna['address'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+          </div>
+
+          <div class="f">
+            <label for="profExtInstansi" data-i18n="i_univ">Nama Universitas Asal</label>
             <input type="text" name="home_institution" id="profExtInstansi" value="<?= htmlspecialchars((string)($profilPengguna['home_institution'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
           </div>
 
           <div class="f">
-            <label for="profExtEmail">Active Email Address</label>
-            <input type="email" name="email" id="profExtEmail" value="<?= htmlspecialchars((string)($profilPengguna['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <label for="profExtProdi" data-i18n="i_major">Program Studi (Major)</label>
+            <input type="text" name="prodi" id="profExtProdi" value="<?= htmlspecialchars((string)($profilPengguna['prodi'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
 
           <div class="f full">
-            <label for="profExtPhone">Contact Number (Phone with Country Code)</label>
-            <input type="tel" name="phone_number" id="profExtPhone" value="<?= htmlspecialchars((string)($profilPengguna['phone_number'] ?? $profilPengguna['no_hp'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <label for="profExtDept" data-i18n="i_dept">Jurusan</label>
+            <input type="text" name="department" id="profExtDept" value="<?= htmlspecialchars((string)($profilPengguna['department'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
         </div>
 
@@ -340,15 +380,15 @@ $daftarPilihanJabatanStandar = [
         <div class="grid">
           <div class="f">
             <label id="lbl-emg-name" for="profEmergencyName">Emergency Contact Name</label>
-            <input type="text" name="kontak_darurat_nama" id="profEmergencyName" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_nama'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="text" name="kontak_darurat_nama" id="profEmergencyName" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_nama'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
           <div class="f">
             <label id="lbl-emg-rel" for="profEmergencyRel">Relationship / Position</label>
-            <input type="text" name="kontak_darurat_hubungan" id="profEmergencyRel" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_hubungan'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="text" name="kontak_darurat_hubungan" id="profEmergencyRel" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_hubungan'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
           <div class="f full">
             <label id="lbl-emg-phone" for="profEmergencyPhone">Emergency Phone Number</label>
-            <input type="tel" name="kontak_darurat_telepon" id="profEmergencyPhone" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_telepon'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="tel" name="kontak_darurat_telepon" id="profEmergencyPhone" value="<?= htmlspecialchars((string)($profilPengguna['kontak_darurat_telepon'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
           </div>
         </div>
 

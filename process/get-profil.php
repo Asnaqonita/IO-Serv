@@ -38,6 +38,13 @@ function ensureProfilSchema(PDO $koneksiDatabase): void
 {
     try {
         $koneksiDatabase->exec("ALTER TABLE mahasiswa ADD COLUMN IF NOT EXISTS tahun_akademik VARCHAR(30)");
+        $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS gender VARCHAR(20)");
+        $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS birth_place VARCHAR(100)");
+        $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS birth_date DATE");
+        $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS passport_expiry DATE");
+        $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS address TEXT");
+        $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS prodi VARCHAR(100)");
+        $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS department VARCHAR(100)");
     } catch (Exception $abaikanKesalahan) {}
 }
 
@@ -45,8 +52,9 @@ function ensureProfilSchema(PDO $koneksiDatabase): void
 // Tanda "?array" di ujung fungsi artinya: fungsi ini akan mengembalikan data berbentuk Array (jika ketemu) atau null (jika kosong).
 function getFreshUserProfile(PDO $koneksiDatabase, $idPengguna): ?array
 {
-    // Kalau ID user kosong atau bukan angka (misal akun simulasi SSO), cukup kembalikan data yang sudah ada di session
-    if (empty($idPengguna) || !is_numeric($idPengguna)) {
+    // Kalau ID user kosong, bukan angka bulat, atau melebihi batas INTEGER 32-bit PostgreSQL
+    // (misal NIP 18 digit dari akun simulasi SSO '197804122005011002'), cukup kembalikan data dari session
+    if (empty($idPengguna) || !ctype_digit((string)$idPengguna) || (int)$idPengguna <= 0 || (int)$idPengguna > 2147483647) {
         return $_SESSION['user'] ?? null;
     }
 
@@ -68,7 +76,9 @@ function getFreshUserProfile(PDO $koneksiDatabase, $idPengguna): ?array
                    m.tempat_lahir, m.tanggal_lahir, m.jenis_kelamin, m.angkatan, m.tahun_akademik, m.ipk, m.alamat AS mhs_alamat,
                    c.nip, c.nidn, c.nama_lengkap AS civ_nama, c.gelar_depan, c.gelar_belakang, c.jabatan,
                    c.pangkat_golongan, c.unit_kerja, c.no_hp AS civ_hp, c.no_paspor AS civ_paspor, c.email_pnj, c.alamat AS civ_alamat,
-                   ml.no_paspor AS ext_paspor, ml.full_name AS ext_nama, ml.nationality, ml.home_institution, ml.country_origin, ml.phone_number AS ext_hp
+                   ml.no_paspor AS ext_paspor, ml.full_name AS ext_nama, ml.nationality, ml.home_institution, ml.country_origin, ml.phone_number AS ext_hp,
+                   ml.gender AS ext_gender, ml.birth_place AS ext_birth_place, ml.birth_date AS ext_birth_date,
+                   ml.passport_expiry AS ext_passport_expiry, ml.address AS ext_address, ml.prodi AS ext_prodi, ml.department AS ext_department
             FROM users u
             LEFT JOIN mahasiswa m ON u.id_user = m.id_user
             LEFT JOIN civitas c ON u.id_user = c.id_user
@@ -148,7 +158,16 @@ function getFreshUserProfile(PDO $koneksiDatabase, $idPengguna): ?array
             'no_hp'            => $barisData['ext_hp'],
             'home_institution' => $barisData['home_institution'],
             'country_origin'   => $barisData['country_origin'] ?: $barisData['nationality'],
-            'nationality'      => $barisData['nationality']
+            'nationality'      => $barisData['nationality'],
+            'gender'           => $barisData['ext_gender'],
+            'jenis_kelamin'    => $barisData['ext_gender'],
+            'birth_place'      => $barisData['ext_birth_place'],
+            'birth_date'       => $barisData['ext_birth_date'],
+            'tanggal_lahir'    => $barisData['ext_birth_date'],
+            'passport_expiry'  => $barisData['ext_passport_expiry'],
+            'address'          => $barisData['ext_address'],
+            'prodi'            => $barisData['ext_prodi'],
+            'department'       => $barisData['ext_department']
         ];
     }
 

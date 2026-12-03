@@ -165,25 +165,46 @@ if (!empty($idPengguna) && is_numeric($idPengguna)) {
             ]);
         } else {
             $namaLengkapTamu = trim((string)($_POST['full_name'] ?? $_POST['nama_lengkap'] ?? $profilSaatIni['nama_lengkap'] ?? ''));
-            $negaraAsal      = trim((string)($_POST['country_origin'] ?? $_POST['nationality'] ?? $profilSaatIni['country_origin'] ?? 'International'));
-            $kewarganegaraan = trim((string)($_POST['nationality'] ?? $negaraAsal));
+            $kewarganegaraan = trim((string)($_POST['nationality'] ?? $profilSaatIni['nationality'] ?? ''));
+            $negaraAsal      = trim((string)($_POST['country_origin'] ?? '')) ?: ($kewarganegaraan ?: ($profilSaatIni['country_origin'] ?? 'International'));
             $institusiAsal   = trim((string)($_POST['home_institution'] ?? $profilSaatIni['home_institution'] ?? '-'));
             $nomorTelepon    = trim((string)($_POST['phone_number'] ?? $_POST['no_hp'] ?? $profilSaatIni['no_hp'] ?? '-'));
+            $jenisKelamin    = isset($_POST['gender']) ? (trim((string)$_POST['gender']) !== '' ? trim((string)$_POST['gender']) : null) : ($profilSaatIni['gender'] ?? null);
+            $tempatLahir     = isset($_POST['birth_place']) ? (trim((string)$_POST['birth_place']) !== '' ? trim((string)$_POST['birth_place']) : null) : ($profilSaatIni['birth_place'] ?? null);
+            $tanggalLahir    = isset($_POST['birth_date']) ? (trim((string)$_POST['birth_date']) !== '' ? trim((string)$_POST['birth_date']) : null) : ($profilSaatIni['birth_date'] ?? null);
+            $kedaluwarsaPasp = isset($_POST['passport_expiry']) ? (trim((string)$_POST['passport_expiry']) !== '' ? trim((string)$_POST['passport_expiry']) : null) : ($profilSaatIni['passport_expiry'] ?? null);
+            $alamatLuar      = isset($_POST['address']) ? (trim((string)$_POST['address']) !== '' ? trim((string)$_POST['address']) : null) : ($profilSaatIni['address'] ?? null);
+            $programStudi    = isset($_POST['prodi']) ? (trim((string)$_POST['prodi']) !== '' ? trim((string)$_POST['prodi']) : null) : ($profilSaatIni['prodi'] ?? null);
+            $jurusanAsal     = isset($_POST['department']) ? (trim((string)$_POST['department']) !== '' ? trim((string)$_POST['department']) : null) : ($profilSaatIni['department'] ?? null);
 
             $sqlPerbaruiEksternal = "UPDATE mahasiswa_luar
                           SET full_name        = :full_name,
                               nationality      = :nationality,
                               home_institution = :home_institution,
                               country_origin   = :country_origin,
-                              phone_number     = :phone_number
+                              phone_number     = :phone_number,
+                              gender           = :gender,
+                              birth_place      = :birth_place,
+                              birth_date       = :birth_date,
+                              passport_expiry  = :passport_expiry,
+                              address          = :address,
+                              prodi            = :prodi,
+                              department       = :department
                           WHERE id_user = :id_user";
             $pernyataanEksternal = $koneksiDatabase->prepare($sqlPerbaruiEksternal);
             $pernyataanEksternal->execute([
                 ':full_name'        => $namaLengkapTamu,
-                ':nationality'      => $kewarganegaraan ?: 'International',
+                ':nationality'      => $kewarganegaraan ?: $negaraAsal,
                 ':home_institution' => $institusiAsal ?: '-',
                 ':country_origin'   => $negaraAsal ?: 'International',
                 ':phone_number'     => $nomorTelepon ?: '-',
+                ':gender'           => $jenisKelamin,
+                ':birth_place'      => $tempatLahir,
+                ':birth_date'       => $tanggalLahir,
+                ':passport_expiry'  => $kedaluwarsaPasp,
+                ':address'          => $alamatLuar,
+                ':prodi'            => $programStudi,
+                ':department'       => $jurusanAsal,
                 ':id_user'          => $idPengguna
             ]);
         }
@@ -263,7 +284,16 @@ if (!empty($idPengguna) && is_numeric($idPengguna)) {
             'phone_number'     => $nomorTelepon,
             'home_institution' => $institusiAsal,
             'country_origin'   => $negaraAsal,
-            'nationality'      => trim((string)($_POST['nationality'] ?? $negaraAsal))
+            'nationality'      => trim((string)($_POST['nationality'] ?? $negaraAsal)),
+            'gender'           => trim((string)($_POST['gender'] ?? $dataSesiSaatIni['gender'] ?? '')),
+            'jenis_kelamin'    => trim((string)($_POST['gender'] ?? $dataSesiSaatIni['jenis_kelamin'] ?? '')),
+            'birth_place'      => trim((string)($_POST['birth_place'] ?? $dataSesiSaatIni['birth_place'] ?? '')),
+            'birth_date'       => trim((string)($_POST['birth_date'] ?? $dataSesiSaatIni['birth_date'] ?? '')),
+            'tanggal_lahir'    => trim((string)($_POST['birth_date'] ?? $dataSesiSaatIni['tanggal_lahir'] ?? '')),
+            'passport_expiry'  => trim((string)($_POST['passport_expiry'] ?? $dataSesiSaatIni['passport_expiry'] ?? '')),
+            'address'          => trim((string)($_POST['address'] ?? $dataSesiSaatIni['address'] ?? '')),
+            'prodi'            => trim((string)($_POST['prodi'] ?? $dataSesiSaatIni['prodi'] ?? '')),
+            'department'       => trim((string)($_POST['department'] ?? $dataSesiSaatIni['department'] ?? ''))
         ]);
     }
 

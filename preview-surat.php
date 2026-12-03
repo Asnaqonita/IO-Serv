@@ -33,36 +33,56 @@ if (empty($idPengguna) || !ctype_digit((string)$idPengguna)) {
     exit;
 }
 
-// 2. Validasi Parameter & Kepemilikan Dokumen (`mahasiswa.id_user === $idPengguna`)
-$jenisDokumen       = strtolower(trim((string)($_GET['type'] ?? 'outbound')));
-$idPengajuanOutbound = isset($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
+// 2. Validasi Parameter & Kepemilikan Dokumen
+$jenisDokumen = strtolower(trim((string)($_GET['type'] ?? 'outbound')));
+$idPengajuan  = isset($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
+$apakahInbound = ($jenisDokumen === 'inbound');
 
-if ($jenisDokumen !== 'outbound' || $idPengajuanOutbound <= 0) {
+if (!in_array($jenisDokumen, ['outbound', 'inbound'], true) || $idPengajuan <= 0) {
     $_SESSION['error'] = 'Parameter dokumen pengajuan tidak valid.';
     header('Location: profil-user/index.php?tab=pengajuan');
     exit;
 }
 
-$pernyataanDokumen = $koneksiDatabase->prepare(
-    "SELECT o.*,
-            m.id_user AS owner_user_id,
-            m.nama_lengkap AS mhs_nama,
-            m.nim AS mhs_nim,
-            m.tempat_lahir AS mhs_tempat_lahir,
-            m.tanggal_lahir AS mhs_tanggal_lahir,
-            m.jurusan AS mhs_jurusan,
-            m.prodi AS mhs_prodi,
-            m.tahun_akademik AS mhs_tahun_akademik,
-            m.no_hp AS mhs_no_hp,
-            m.no_paspor AS mhs_no_paspor,
-            u.email AS user_email
-     FROM outbound o
-     INNER JOIN mahasiswa m ON o.nim = m.nim
-     INNER JOIN users u ON m.id_user = u.id_user
-     WHERE o.id_outbound = :id_outbound
-     LIMIT 1"
-);
-$pernyataanDokumen->execute([':id_outbound' => $idPengajuanOutbound]);
+if ($apakahInbound) {
+    $pernyataanDokumen = $koneksiDatabase->prepare(
+        "SELECT i.*,
+                ml.id_user AS owner_user_id,
+                ml.full_name AS ext_nama,
+                ml.no_paspor AS ext_paspor,
+                ml.nationality AS ext_nationality,
+                ml.country_origin AS ext_country_origin,
+                ml.home_institution AS ext_home_institution,
+                ml.phone_number AS ext_phone,
+                u.email AS user_email
+         FROM inbound i
+         INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+         INNER JOIN users u ON ml.id_user = u.id_user
+         WHERE i.id_inbound = :id_dok
+         LIMIT 1"
+    );
+} else {
+    $pernyataanDokumen = $koneksiDatabase->prepare(
+        "SELECT o.*,
+                m.id_user AS owner_user_id,
+                m.nama_lengkap AS mhs_nama,
+                m.nim AS mhs_nim,
+                m.tempat_lahir AS mhs_tempat_lahir,
+                m.tanggal_lahir AS mhs_tanggal_lahir,
+                m.jurusan AS mhs_jurusan,
+                m.prodi AS mhs_prodi,
+                m.tahun_akademik AS mhs_tahun_akademik,
+                m.no_hp AS mhs_no_hp,
+                m.no_paspor AS mhs_no_paspor,
+                u.email AS user_email
+         FROM outbound o
+         INNER JOIN mahasiswa m ON o.nim = m.nim
+         INNER JOIN users u ON m.id_user = u.id_user
+         WHERE o.id_outbound = :id_dok
+         LIMIT 1"
+    );
+}
+$pernyataanDokumen->execute([':id_dok' => $idPengajuan]);
 $barisDokumen = $pernyataanDokumen->fetch(PDO::FETCH_ASSOC);
 
 // Tolak akses jika dokumen tidak ditemukan atau bukan milik user yang sedang login (Anti-IDOR)
@@ -74,9 +94,10 @@ if (!$barisDokumen || (int)$barisDokumen['owner_user_id'] !== (int)$idPengguna) 
 
 // 3. Muat Konfigurasi Template & Data Formulir JSONB
 $daftarKonfigurasiTemplate = require __DIR__ . '/config/docx-templates.php';
-$kunciJenisLayanan = $barisDokumen['jenis_layanan'] ?? 'rekomendasi_visa';
+$kunciDefaultLayanan = $apakahInbound ? 'surat_izin_belajar' : 'rekomendasi_visa';
+$kunciJenisLayanan   = $barisDokumen['jenis_layanan'] ?? $kunciDefaultLayanan;
 if (!isset($daftarKonfigurasiTemplate[$kunciJenisLayanan])) {
-    $kunciJenisLayanan = 'rekomendasi_visa';
+    $kunciJenisLayanan = $kunciDefaultLayanan;
 }
 $konfigurasiTemplate = $daftarKonfigurasiTemplate[$kunciJenisLayanan];
 
@@ -154,7 +175,11 @@ $amankanTeksHtml = static function ($teksMentah): string {
     <div class="crumb">
       <a href="<?= $awalanJalur ?>index.php" data-go="home" data-i18n="n_home">Beranda</a>
       /
-      <a href="<?= $awalanJalur ?>outbound-user.php" data-go="outbound">Outbound</a>
+      <?php if ($apakahInbound): ?>
+        <a href="<?= $awalanJalur ?>inbound-user.php" data-go="inbound">Inbound</a>
+      <?php else: ?>
+        <a href="<?= $awalanJalur ?>outbound-user.php" data-go="outbound">Outbound</a>
+      <?php endif; ?>
       /
       <b>Preview &amp; Edit Dokumen</b>
     </div>
@@ -219,134 +244,117 @@ $amankanTeksHtml = static function ($teksMentah): string {
       <!-- ==================================================================
            KOLOM KIRI: FORMULIR EDIT DATA OUTBOUND (.shell)
            ================================================================== -->
-      <form class="shell doc-editor-pane" id="f-outbound-edit" action="<?= $awalanJalur ?>process/generate-surat.php" method="POST" data-mod="OUTBOUND" novalidate>
-        <input type="hidden" name="id_outbound" value="<?= (int)$idPengajuanOutbound ?>">
+      <form class="shell doc-editor-pane" id="f-outbound-edit" action="<?= $awalanJalur ?>process/generate-surat.php" method="POST" data-mod="<?= $apakahInbound ? 'INBOUND' : 'OUTBOUND' ?>" novalidate>
+        <?php if ($apakahInbound): ?>
+          <input type="hidden" name="id_inbound" value="<?= (int)$idPengajuan ?>">
+        <?php else: ?>
+          <input type="hidden" name="id_outbound" value="<?= (int)$idPengajuan ?>">
+        <?php endif; ?>
         <input type="hidden" name="jenis_layanan" value="<?= $amankanTeksHtml($kunciJenisLayanan) ?>">
 
-        <div class="sec">
-          <span class="num">01</span>
-          <h3>Periksa &amp; Edit Data Formulir</h3>
-          <i class="dash"></i>
-        </div>
+        <?php
+        $judulBagianForm = $apakahInbound
+            ? [
+                '01' => 'Periksa & Edit Data Pemohon',
+                '02' => 'Data Program di PNJ',
+                '03' => 'Informasi Tambahan Surat',
+            ]
+            : [
+                '01' => 'Periksa & Edit Data Pemohon',
+                '02' => 'Data Program & Tujuan',
+                '03' => 'Informasi Tambahan Surat',
+            ];
 
-        <div class="grid">
-          <div class="f full">
-            <label data-i18n="o_nama">Nama Lengkap (Name)</label>
-            <input type="text" name="nama_lengkap" required value="<?= $amankanTeksHtml($nilaiNamaLengkap) ?>" placeholder="Nama lengkap sesuai paspor">
+        $nilaiCadanganProfil = [
+            'nama_lengkap'     => $nilaiNamaLengkap,
+            'program_studi'    => $nilaiProgramStudi,
+            'no_paspor'        => $apakahInbound ? (string)($barisDokumen['ext_paspor'] ?? '') : $nilaiNomorPaspor,
+            'kategori_program' => $nilaiKategoriProgram,
+            'institusi_tujuan' => $nilaiInstitusiTujuan,
+            'negara_tujuan'    => $nilaiNegaraTujuan,
+            'tanggal_mulai'    => $nilaiTanggalMulai,
+            'tanggal_selesai'  => $nilaiTanggalSelesai,
+            'full_name'        => (string)($barisDokumen['ext_nama'] ?? ''),
+            'nationality'      => (string)($barisDokumen['ext_nationality'] ?? $barisDokumen['negara_asal'] ?? ''),
+            'unit_host_pnj'    => (string)($barisDokumen['unit_host_pnj'] ?? ''),
+            'nama_program'     => (string)($barisDokumen['nama_program'] ?? ''),
+        ];
+
+        $daftarFieldPerBagian = [];
+        foreach (($konfigurasiTemplate['fields'] ?? []) as $kunciField => $metaField) {
+            if (empty($metaField['docx_var'])) {
+                continue;
+            }
+            $kodeBagian = $metaField['section'] ?? '01';
+            $daftarFieldPerBagian[$kodeBagian][$kunciField] = $metaField;
+        }
+
+        $nomorUrutBagian = 1;
+        foreach ($daftarFieldPerBagian as $kodeBagian => $daftarField):
+            $labelNomorBagian = str_pad((string)$nomorUrutBagian, 2, '0', STR_PAD_LEFT);
+            $nomorUrutBagian++;
+        ?>
+          <div class="sec">
+            <span class="num"><?= $amankanTeksHtml($labelNomorBagian) ?></span>
+            <h3><?= $amankanTeksHtml($judulBagianForm[$kodeBagian] ?? ('Bagian ' . $labelNomorBagian)) ?></h3>
+            <i class="dash"></i>
           </div>
 
-          <div class="f">
-            <label data-i18n="o_nim">NIM</label>
-            <input type="text" name="nim" required inputmode="numeric" value="<?= $amankanTeksHtml($nilaiNim) ?>">
-          </div>
-
-          <div class="f">
-            <label data-i18n="p_paspor">Nomor Paspor (Passport No)</label>
-            <input type="text" name="no_paspor" required value="<?= $amankanTeksHtml($nilaiNomorPaspor) ?>" placeholder="Contoh: C1234567">
-          </div>
-
-          <div class="f">
-            <label data-i18n="o_tmp_lahir">Tempat Lahir</label>
-            <input type="text" name="tempat_lahir" required value="<?= $amankanTeksHtml($nilaiTempatLahir) ?>" placeholder="Cth. Jakarta">
-          </div>
-
-          <div class="f">
-            <label data-i18n="o_tgl_lahir">Tanggal Lahir</label>
-            <input type="date" name="tanggal_lahir" required value="<?= $amankanTeksHtml($nilaiTanggalLahir) ?>">
-          </div>
-
-          <div class="f full">
-            <label data-i18n="o_jur">Jurusan</label>
-            <select name="jurusan" required>
-              <option value="">Pilih…</option>
-              <option value="Teknik Sipil" <?= strcasecmp($nilaiJurusan, 'Teknik Sipil') === 0 ? 'selected' : '' ?>>Teknik Sipil</option>
-              <option value="Teknik Mesin" <?= strcasecmp($nilaiJurusan, 'Teknik Mesin') === 0 ? 'selected' : '' ?>>Teknik Mesin</option>
-              <option value="Teknik Elektro" <?= strcasecmp($nilaiJurusan, 'Teknik Elektro') === 0 ? 'selected' : '' ?>>Teknik Elektro</option>
-              <option value="Teknik Informatika dan Komputer" <?= strcasecmp($nilaiJurusan, 'Teknik Informatika dan Komputer') === 0 ? 'selected' : '' ?>>Teknik Informatika dan Komputer</option>
-              <option value="Akuntansi" <?= strcasecmp($nilaiJurusan, 'Akuntansi') === 0 ? 'selected' : '' ?>>Akuntansi</option>
-              <option value="Administrasi Niaga" <?= strcasecmp($nilaiJurusan, 'Administrasi Niaga') === 0 ? 'selected' : '' ?>>Administrasi Niaga</option>
-              <option value="Teknik Grafika dan Penerbitan" <?= strcasecmp($nilaiJurusan, 'Teknik Grafika dan Penerbitan') === 0 ? 'selected' : '' ?>>Teknik Grafika dan Penerbitan</option>
-              <option value="Pascasarjana" <?= strcasecmp($nilaiJurusan, 'Pascasarjana') === 0 ? 'selected' : '' ?>>Pascasarjana</option>
-            </select>
-          </div>
-
-          <div class="f full">
-            <label data-i18n="o_prodi">Program Studi (Field of Study Origin)</label>
-            <input type="text" name="program_studi" required value="<?= $amankanTeksHtml($nilaiProgramStudi) ?>" placeholder="Contoh: Teknik Informatika">
-          </div>
-
-          <div class="f">
-            <label data-i18n="o_semester">Semester</label>
-            <input type="text" name="semester" required inputmode="numeric" value="<?= $amankanTeksHtml($nilaiSemester) ?>">
-          </div>
-
-          <div class="f">
-            <label data-i18n="o_thn_akademik">Tahun Akademik</label>
-            <input type="text" name="tahun_akademik" required value="<?= $amankanTeksHtml($nilaiTahunAkademik) ?>">
-          </div>
-
-          <div class="f">
-            <label data-i18n="o_wa">Nomor HP</label>
-            <input type="tel" name="no_hp" required inputmode="tel" value="<?= $amankanTeksHtml($nilaiNomorTelepon) ?>">
-          </div>
-
-          <div class="f">
-            <label data-i18n="o_email">Email PNJ</label>
-            <input type="email" name="email" required value="<?= $amankanTeksHtml($nilaiEmail) ?>">
-          </div>
-        </div>
-
-        <div class="sec">
-          <span class="num">02</span>
-          <h3>Data Program &amp; Tujuan</h3>
-          <i class="dash"></i>
-        </div>
-
-        <div class="grid">
-          <div class="f full">
-            <label data-i18n="o_kat">Kategori Program</label>
-            <select name="kategori_program" required>
-              <option value="">Pilih kategori program</option>
-              <?php
-              $daftarPilihanProgram = $konfigurasiTemplate['fields']['kategori_program']['options'] ?? [];
-              $programSudahCocok    = false;
-              foreach ($daftarPilihanProgram as $nilaiPilihan => $labelPilihan):
-                  $apakahTerpilih = strcasecmp($nilaiKategoriProgram, $nilaiPilihan) === 0;
-                  if ($apakahTerpilih) {
-                      $programSudahCocok = true;
+          <div class="grid">
+            <?php foreach ($daftarField as $kunciField => $metaField):
+              $nilaiSaatIni = (string)($dataFormulir[$kunciField] ?? '');
+              if ($nilaiSaatIni === '' && !empty($metaField['aliases']) && is_array($metaField['aliases'])) {
+                  foreach ($metaField['aliases'] as $kunciAlias) {
+                      if (!empty($dataFormulir[$kunciAlias])) {
+                          $nilaiSaatIni = (string)$dataFormulir[$kunciAlias];
+                          break;
+                      }
                   }
-              ?>
-                <option value="<?= $amankanTeksHtml($nilaiPilihan) ?>" <?= $apakahTerpilih ? 'selected' : '' ?>><?= $amankanTeksHtml($labelPilihan) ?></option>
-              <?php endforeach; ?>
-              <?php if (!$programSudahCocok && $nilaiKategoriProgram !== ''): ?>
-                <option value="<?= $amankanTeksHtml($nilaiKategoriProgram) ?>" selected><?= $amankanTeksHtml($nilaiKategoriProgram) ?></option>
-              <?php endif; ?>
-            </select>
+              }
+              if ($nilaiSaatIni === '' && isset($nilaiCadanganProfil[$kunciField])) {
+                  $nilaiSaatIni = (string)$nilaiCadanganProfil[$kunciField];
+              }
+              $tipeInput  = $metaField['type'] ?? 'text';
+              $wajibIsi   = !empty($metaField['required']) ? 'required' : '';
+              $peranInput = !empty($metaField['role']) ? ' data-role="' . $amankanTeksHtml($metaField['role']) . '"' : '';
+              $kelasKolom = ($tipeInput === 'date') ? 'f' : 'f full';
+            ?>
+              <div class="<?= $kelasKolom ?>">
+                <label<?= !empty($metaField['i18n']) ? ' data-i18n="' . $amankanTeksHtml($metaField['i18n']) . '"' : '' ?>><?= $amankanTeksHtml($metaField['label'] ?? $kunciField) ?></label>
+                <?php if ($tipeInput === 'select'):
+                  $opsiSudahCocok = false;
+                ?>
+                  <select name="<?= $amankanTeksHtml($kunciField) ?>" <?= $wajibIsi ?>>
+                    <option value="" data-i18n="sel_pilih">Pilih…</option>
+                    <?php foreach (($metaField['options'] ?? []) as $nilaiOpsi => $labelOpsi):
+                      $apakahOpsiTerpilih = strcasecmp($nilaiSaatIni, (string)$nilaiOpsi) === 0;
+                      if ($apakahOpsiTerpilih) {
+                          $opsiSudahCocok = true;
+                      }
+                    ?>
+                      <option value="<?= $amankanTeksHtml($nilaiOpsi) ?>" <?= $apakahOpsiTerpilih ? 'selected' : '' ?>><?= $amankanTeksHtml($labelOpsi) ?></option>
+                    <?php endforeach; ?>
+                    <?php if (!$opsiSudahCocok && $nilaiSaatIni !== ''): ?>
+                      <option value="<?= $amankanTeksHtml($nilaiSaatIni) ?>" selected><?= $amankanTeksHtml($nilaiSaatIni) ?></option>
+                    <?php endif; ?>
+                  </select>
+                <?php else: ?>
+                  <input
+                    type="<?= $amankanTeksHtml($tipeInput) ?>"
+                    name="<?= $amankanTeksHtml($kunciField) ?>"
+                    value="<?= $amankanTeksHtml($nilaiSaatIni) ?>"
+                    placeholder="<?= $amankanTeksHtml($metaField['placeholder'] ?? '') ?>"
+                    <?= $peranInput ?>
+                    <?= $wajibIsi ?>
+                  >
+                <?php endif; ?>
+              </div>
+            <?php endforeach; ?>
           </div>
-
-          <div class="f full">
-            <label data-i18n="o_univ">Universitas / Perusahaan Tujuan</label>
-            <input type="text" name="institusi_tujuan" required value="<?= $amankanTeksHtml($nilaiInstitusiTujuan) ?>" placeholder="Nama universitas atau institusi tujuan">
-          </div>
-
-          <div class="f full">
-            <label data-i18n="l_negara">Negara Tujuan</label>
-            <input type="text" name="negara_tujuan" required value="<?= $amankanTeksHtml($nilaiNegaraTujuan) ?>" placeholder="Contoh: Jepang / South Korea">
-          </div>
-
-          <div class="f">
-            <label data-i18n="o_mulai">Tanggal Mulai</label>
-            <input type="date" name="tanggal_mulai" required data-role="start" value="<?= $amankanTeksHtml($nilaiTanggalMulai) ?>">
-          </div>
-
-          <div class="f">
-            <label data-i18n="o_selesai">Tanggal Selesai</label>
-            <input type="date" name="tanggal_selesai" required data-role="end" value="<?= $amankanTeksHtml($nilaiTanggalSelesai) ?>">
-          </div>
-        </div>
+        <?php endforeach; ?>
 
         <div class="actions">
-          <button type="submit" class="btn main">Simpan Surat</button>
+          <button type="submit" class="btn main" data-i18n="pv_save">Simpan Surat</button>
         </div>
       </form>
 

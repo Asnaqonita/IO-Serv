@@ -46,17 +46,22 @@ if ($idDatabaseValid) {
 $profilPengguna    = !empty($profilPengguna) ? $profilPengguna : ($_SESSION['user'] ?? []);
 $dataPemohonAktif  = (!empty($profilPengguna['id_user'])) ? $profilPengguna : [];
 
-// Proteksi role: tolak akun tamu luar negeri (eksternal) sesuai aturan PdlnController
-if (!empty($dataPemohonAktif['role']) && in_array(strtolower(trim((string)$dataPemohonAktif['role'])), ['eksternal', 'mhl', 'mahasiswa_luar'], true)) {
-    $_SESSION['error'] = 'Layanan PDLN hanya tersedia untuk Mahasiswa dan Sivitas (Dosen & Tendik) PNJ.';
-    header('Location: index.php');
-    exit;
+// Akun tamu luar negeri (eksternal) atau pengunjung belum login tetap bisa masuk ke halaman
+// Dashboard PDLN; seluruh sub-menu, akordeon, dan form PDLN dikunci lewat JS + pop-up modal.
+$adalahEksternalPdln = !empty($dataPemohonAktif['role'])
+    && in_array(strtolower(trim((string)$dataPemohonAktif['role'])), ['eksternal', 'mhl', 'mahasiswa_luar'], true);
+if ($adalahEksternalPdln) {
+    $dataPemohonAktif = [];
 }
 
-// Tarik daftar pengajuan & statistik PDLN asli milik user dari PostgreSQL
-$statistikPdlnPengguna = $idDatabaseValid
-    ? getPdlnDashboardStats($koneksiDatabase, (int)$idPenggunaSesi)
-    : ['total_sp_setneg' => 0, 'total_paspor' => 0, 'total_laporan' => 0, 'items' => []];
+// Tarik daftar pengajuan & statistik PDLN dari PostgreSQL:
+// - Pengunjung belum login, akun simulasi SSO, maupun akun eksternal menerima statistik global PDLN PNJ (read-only).
+// - Akun Mahasiswa / Sivitas PNJ terdaftar menerima statistik miliknya sendiri.
+$pakaiStatistikGlobalPdln = !$idDatabaseValid || $adalahEksternalPdln;
+$statistikPdlnPengguna    = getPdlnDashboardStats(
+    $koneksiDatabase,
+    $pakaiStatistikGlobalPdln ? null : (int)$idPenggunaSesi
+);
 $daftarPengajuanPdln = $statistikPdlnPengguna['items'] ?? [];
 
 // Simpan salinan flash message untuk alert banner (toast tetap diproses otomatis oleh includes/footer.php)

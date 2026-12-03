@@ -34,6 +34,7 @@ if (session_status() === PHP_SESSION_NONE) {
 //   gunanya supaya menu navbar tahu tombol mana yang harus diberi warna aktif (class="active").
 $awalanJalur    = $awalanJalur ?? '';
 $halamanSaatIni = basename($_SERVER['PHP_SELF'] ?? 'index.php');
+$tipePratinjau  = strtolower(trim((string)($_GET['type'] ?? 'outbound')));
 
 // 3. Sinkronkan session user dengan biodata profil terbaru dari database agar auto-fill selalu akurat:
 // - Cari ID user yang sedang login dari $_SESSION['user']['id_user'] atau $_SESSION['user_id'].
@@ -109,8 +110,8 @@ $versiFileCss   = file_exists($lokasiFileCss) ? filemtime($lokasiFileCss) : time
   <nav class="nav" aria-label="Menu utama">
     <ul>
       <li><a href="<?= $awalanJalur ?>index.php" data-go="home" data-page="home" data-i18n="n_home" class="<?= ($halamanSaatIni === 'index.php' && $awalanJalur === '') ? 'active' : '' ?>">Beranda</a></li>
-      <li><a href="<?= $awalanJalur ?>outbound-user.php" data-go="outbound" data-page="outbound" class="<?= in_array($halamanSaatIni, ['outbound-user.php', 'preview-surat.php'], true) ? 'active' : '' ?>">Outbound</a></li>
-      <li><a href="<?= $awalanJalur ?>inbound-user.php" data-go="inbound" data-page="inbound" class="<?= $halamanSaatIni === 'inbound-user.php' ? 'active' : '' ?>">Inbound</a></li>
+      <li><a href="<?= $awalanJalur ?>outbound-user.php" data-go="outbound" data-page="outbound" class="<?= ($halamanSaatIni === 'outbound-user.php' || ($halamanSaatIni === 'preview-surat.php' && $tipePratinjau !== 'inbound')) ? 'active' : '' ?>">Outbound</a></li>
+      <li><a href="<?= $awalanJalur ?>inbound-user.php" data-go="inbound" data-page="inbound" class="<?= ($halamanSaatIni === 'inbound-user.php' || ($halamanSaatIni === 'preview-surat.php' && $tipePratinjau === 'inbound')) ? 'active' : '' ?>">Inbound</a></li>
       <li><a href="<?= $awalanJalur ?>pdln-user.php" data-go="pdln" data-page="pdln" class="<?= $halamanSaatIni === 'pdln-user.php' ? 'active' : '' ?>">PDLN</a></li>
       <li><a href="<?= $awalanJalur ?>faq-user.php" data-go="faq" data-page="faq" class="<?= $halamanSaatIni === 'faq-user.php' ? 'active' : '' ?>">FAQ</a></li>
     </ul>

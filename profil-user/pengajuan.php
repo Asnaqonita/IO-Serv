@@ -134,9 +134,13 @@ if ($peranKartuProfil === 'sivitas') {
               <?php endif; ?>
             </div>
           </div>
-        <?php else: ?>
+          <?php else: ?>
           <?php
-          $idItemOutbound    = (int)($itemPengajuan['id_outbound'] ?? 0);
+          $apakahItemInbound = (($itemPengajuan['kategori'] ?? '') === 'INBOUND');
+          $tipePreviewItem   = $apakahItemInbound ? 'inbound' : 'outbound';
+          $idItemSurat       = $apakahItemInbound
+              ? (int)($itemPengajuan['id_inbound'] ?? 0)
+              : (int)($itemPengajuan['id_outbound'] ?? 0);
           $lokasiRelatifPdf  = trim((string)($itemPengajuan['file_pdf'] ?? ''));
           $lokasiRelatifDocx = trim((string)($itemPengajuan['file_docx'] ?? ''));
           $tersediaFilePdf   = $lokasiRelatifPdf !== '' && file_exists(__DIR__ . '/../' . $lokasiRelatifPdf);
@@ -148,8 +152,8 @@ if ($peranKartuProfil === 'sivitas') {
               <p><?= htmlspecialchars($itemPengajuan['deskripsi'] ?? '-', ENT_QUOTES, 'UTF-8') ?></p>
             </div>
             <div class="profile-sub-act wrap-act">
-              <?php if ($idItemOutbound > 0): ?>
-                <a href="../preview-surat.php?type=outbound&amp;id=<?= $idItemOutbound ?>" class="btn main btn-sm-act">
+              <?php if ($idItemSurat > 0): ?>
+                <a href="../preview-surat.php?type=<?= $tipePreviewItem ?>&amp;id=<?= $idItemSurat ?>" class="btn main btn-sm-act">
                   Preview &amp; Edit
                 </a>
               <?php endif; ?>

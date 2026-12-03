@@ -35,8 +35,8 @@ if (!empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi)) {
     $profilPengguna = getFreshUserProfile($koneksiDatabase, (int)$idPenggunaSesi);
 }
 $profilPengguna = !empty($profilPengguna) ? $profilPengguna : ($_SESSION['user'] ?? []);
-// Jika user sudah login (punya id_user), simpan datanya ke $dataMahasiswaAktif; jika belum login, isi dengan array kosong []
-$dataMahasiswaAktif = (!empty($profilPengguna['id_user'])) ? $profilPengguna : [];
+// Auto-fill hanya untuk akun mahasiswa PNJ agar akun eksternal/sivitas tetap kosong (progress 0%)
+$dataMahasiswaAktif = (strtolower(trim((string)($profilPengguna['role'] ?? ''))) === 'mahasiswa') ? $profilPengguna : [];
 
 // Siapkan variabel auto-fill biodata mahasiswa untuk diisikan otomatis ke kotak input (value="..."):
 // Kenapa dibungkus htmlspecialchars(..., ENT_QUOTES, 'UTF-8')?
@@ -169,7 +169,7 @@ include 'includes/header.php';
           <label data-i18n="o_jl">Jenis Layanan</label>
           <select name="jenis_layanan" id="outboundJenisLayanan" required>
             <option value="" data-i18n="o_jl_pilih">Pilih Jenis Layanan</option>
-            <option value="rekomendasi_visa" selected>Recommendation Letter for Visa Application (Surat Pengantar Visa)</option>
+            <option value="rekomendasi_visa">Recommendation Letter for Visa Application (Surat Pengantar Visa)</option>
             <option value="Surat Rekomendasi Mobilitas">Surat Rekomendasi Mobilitas</option>
             <option value="Clearance Letter">Clearance Letter</option>
             <option value="Lainnya">Lainnya</option>

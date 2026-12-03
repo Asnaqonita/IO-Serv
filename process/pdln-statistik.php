@@ -477,28 +477,17 @@ if (!function_exists('getPdlnDashboardStats')) {
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'pdln-statistik.php') {
     header('Content-Type: application/json; charset=utf-8');
     try {
-        $cakupanData    = strtolower(trim((string)($_GET['scope'] ?? 'user')));
-        $idPenggunaSesi = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
-        $adalahAdmin    = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['admin_user']);
+        $cakupanData     = strtolower(trim((string)($_GET['scope'] ?? 'user')));
+        $idPenggunaSesi  = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
+        $peranSesi       = strtolower(trim((string)($_SESSION['user']['role'] ?? $_SESSION['role'] ?? '')));
+        $adalahEksternal = in_array($peranSesi, ['eksternal', 'mhl', 'mahasiswa_luar'], true);
+        $adalahAdmin     = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['admin_user']);
+        $idValidDb       = !empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi) && (int)$idPenggunaSesi > 0 && (int)$idPenggunaSesi <= 2147483647;
 
-        if ($cakupanData === 'all' && $adalahAdmin) {
+        if (($cakupanData === 'all' && $adalahAdmin) || !$idValidDb || $adalahEksternal) {
             $dataStatistik = getPdlnDashboardStats($koneksiDatabase, null);
-        } elseif (!empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi) && (int)$idPenggunaSesi > 0) {
-            $dataStatistik = getPdlnDashboardStats($koneksiDatabase, (int)$idPenggunaSesi);
         } else {
-            $dataStatistik = [
-                'total_pengajuan' => 0,
-                'total_sp_setneg' => 0,
-                'total_paspor'    => 0,
-                'total_laporan'   => 0,
-                'bulan_ini'       => 0,
-                'per_stage'       => [],
-                'per_group'       => ['proses' => 0, 'disetujui' => 0, 'ditolak' => 0],
-                'per_kategori'    => ['mahasiswa' => 0, 'sivitas' => 0],
-                'top_negara'      => [],
-                'terbaru'         => null,
-                'items'           => [],
-            ];
+            $dataStatistik = getPdlnDashboardStats($koneksiDatabase, (int)$idPenggunaSesi);
         }
 
         echo json_encode([

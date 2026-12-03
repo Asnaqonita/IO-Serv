@@ -208,6 +208,8 @@ const EN = {
   rm: 'Remove',
   batal: 'Cancel',
   kirim: 'Submit Request',
+  pv_save: 'Save Letter',
+  btn_mengerti: 'UNDERSTOOD',
   hint_req: '* required',
   err_req: 'Required, or the format is not valid',
   ob_s1: 'Applicant Details',
@@ -349,6 +351,10 @@ const EN = {
   i_sA: 'Applicant Personal Information',
   i_nama: 'Full Name (as in passport)',
   i_warga: 'Nationality / Country of Origin',
+  i_nat: 'Nationality',
+  i_ph_nat: 'e.g. Japanese',
+  i_birth_place: 'Place of Birth',
+  i_ph_birth_place: 'e.g. Tokyo',
   i_exp: 'Passport Expiry Date',
   i_male: 'Male',
   i_female: 'Female',
@@ -356,7 +362,16 @@ const EN = {
   i_dob: 'Date of Birth',
   i_email: 'Personal Email',
   i_wa: 'WhatsApp / Phone Number',
+  i_addr: 'Overseas Address',
+  i_ph_addr: 'Full address in home country',
+  i_addr_id: 'Address in Indonesia',
+  i_ph_addr_id: 'Residential address while in Indonesia',
   i_sB: 'Academic Background (Home Institution)',
+  i_jl: 'Service Type',
+  i_jl_pilih: 'Select Service Type',
+  i_jl1: 'Study Permit (Izin Belajar)',
+  i_jl2: 'Guarantor Statement Letter (SP Penjamin)',
+  i_jl3: 'Other',
   i_univ: 'Home University Name',
   i_major: 'Major',
   i_dept: 'Department',
@@ -373,12 +388,16 @@ const EN = {
   i_host: 'Host Department at PNJ',
   i_ph_period: 'e.g. Odd Semester 2026/2027',
   i_period: 'Intended Study Period',
+  i_lama_izin: 'Duration of Study Permit',
+  i_ph_lama_izin: 'e.g. 6 Months / 1 Year',
+  i_biaya: 'Funding Source',
+  i_ph_biaya: 'e.g. Self-funded / Scholarship',
   i_sD: 'Document Uploads (PDF/JPG)',
   i_h_pass: 'Valid for at least 6–12 months',
   i_d_pass: 'Passport Scan Page',
-  i_d_trans: 'Official Academic Transcript',
-  i_d_foto: 'Formal Passport Photo (Red/White Background)',
-  i_d_eng: 'English Proficiency Certificate / Recommendation Letter from Home University',
+  i_d_trans: 'Proposal / ToR / Academic Transcript',
+  i_d_foto: 'Curriculum Vitae (CV) / Passport Photo',
+  i_d_eng: 'Cover / Recommendation Letter from Home Institution',
   i_h_health: 'Required for residence permit / visa processing',
   i_d_health: 'Health Statement / Medical Clearance',
   ph_nip: 'Enter a dash (-) if PPPK / non-civil servant',
@@ -426,6 +445,9 @@ const AUTO_I18N = {
   'Pemberitahuan: Login Diperlukan': 'Notice: Login Required',
   'Maaf, Anda tidak dapat mengisi formulir sebelum login. Silahkan masuk untuk melanjutkan pengurusan dokumen Anda': 'Sorry, you cannot fill out the form before logging in. Please sign in to continue processing your documents.',
   'LOGIN': 'LOGIN',
+  'Pemberitahuan: Akses Dibatasi': 'Notice: Access Restricted',
+  'Maaf, akun Anda tidak memiliki akses untuk mengisi formulir ini.': 'Sorry, your account does not have access to fill out this form.',
+  'MENGERTI': 'UNDERSTOOD',
   'Tutup': 'Close',
 
   // === LOGIN PAGE ===
@@ -616,6 +638,7 @@ const AUTO_I18N = {
   'Alamat Email Aktif (Active Email Address)': 'Active Email Address',
   'Email aktif wajib diisi dengan format yang benar.': 'Active email is required in a valid format.',
   'Keamanan Akun (Account Security)': 'Account Security',
+  'Username Akun (Account Username)': 'Account Username',
   'Kata Sandi (Password)': 'Password',
   'Konfirmasi Kata Sandi (Confirm Password)': 'Confirm Password',
   'DAFTAR SEBAGAI MAHASISWA LUAR': 'REGISTER AS EXTERNAL STUDENT',
@@ -623,7 +646,32 @@ const AUTO_I18N = {
   'Sudah memiliki akun terdaftar? <a href="auth-login.php" data-go="login" class="auth-action-link">Masuk ke Akun Anda</a>': 'Already have a registered account? <a href="auth-login.php" data-go="login" class="auth-action-link">Sign in to Your Account</a>',
   'Masuk ke Akun Anda': 'Sign in to Your Account',
 
-  // === OUTBOUND & PDLN FORM OPTIONS ===
+  // === PREVIEW & EDIT SURAT ===
+  'Preview & Edit Dokumen': 'Preview & Edit Document',
+  'Preview &amp; Edit Dokumen': 'Preview &amp; Edit Document',
+  'Preview<em>&amp; Edit Surat</em>': 'Preview<em>&amp; Edit Letter</em>',
+  'Surat Izin Belajar Mahasiswa Asing': 'Study Permit Letter for International Students',
+  'Finalisasi & Unduh Dokumen Surat': 'Finalize & Download Letter Document',
+  'Finalisasi &amp; Unduh Dokumen Surat': 'Finalize &amp; Download Letter Document',
+  'Sudah yakin seluruh data pada surat di bawah tidak ada typo? Silakan unduh dokumen PDF atau Word (.docx) Anda.': 'Are you sure all details in the letter below have no typos? Please download your PDF or Word (.docx) document.',
+  'Lihat Riwayat di Profil': 'View History in Profile',
+  'Periksa & Edit Data Pemohon': 'Review & Edit Applicant Details',
+  'Periksa &amp; Edit Data Pemohon': 'Review &amp; Edit Applicant Details',
+  'Periksa & Edit Data Formulir': 'Review & Edit Form Details',
+  'Periksa &amp; Edit Data Formulir': 'Review &amp; Edit Form Details',
+  'Latar Belakang Akademik': 'Academic Background',
+  'Pilihan Program di PNJ': 'Program Selection at PNJ',
+  'Data Program & Tujuan': 'Program & Destination Details',
+  'Data Program &amp; Tujuan': 'Program &amp; Destination Details',
+  'Simpan Surat': 'Save Letter',
+  'Pratinjau Dokumen Surat Terisi': 'Filled Letter Document Preview',
+  'Buka PDF Penuh ↗': 'Open Full PDF ↗',
+  'File Dokumen Word (.docx) Berhasil Dibuat': 'Word Document (.docx) Successfully Created',
+  'Silakan klik tombol <b>Download Word (.docx)</b> di atas untuk membuka dokumen asli, atau klik <b>Simpan &amp; Perbarui Surat</b> di sebelah kiri untuk memuat ulang pratinjau PDF.': 'Please click the <b>Download Word (.docx)</b> button above to open the original document, or click <b>Save Letter</b> on the left to reload the PDF preview.',
+
+  // === OUTBOUND, INBOUND & PDLN FORM OPTIONS ===
+  'Izin Belajar': 'Study Permit (Izin Belajar)',
+  'SP Penjamin': 'Guarantor Statement Letter (SP Penjamin)',
   'Surat Rekomendasi Mobilitas': 'Mobility Recommendation Letter',
   'Surat Pengantar Visa': 'Visa Cover Letter',
   'Clearance Letter': 'Clearance Letter',
@@ -1202,9 +1250,11 @@ function showSub(sub) {
   if (sub === 'input') {
     const fPdln = $('#f-pdln');
     if (fPdln) updateProgress(fPdln);
+    enforceRoleFormRestrictions();
   } else if (sub === 'laporan') {
     const fLap = $('#f-laporan');
     if (fLap) updateProgress(fLap);
+    enforceRoleFormRestrictions();
   }
 }
 
@@ -1284,29 +1334,6 @@ function go(p) {
     return;
   }
 
-  if (user && user.role) {
-    if (base === 'outbound' && user.role !== 'mahasiswa') {
-      toast(
-        lang === 'en'
-          ? 'The Outbound Form service is exclusively for PNJ Students. Lecturers/Staff please use the PDLN service.'
-          : 'Layanan Form Outbound khusus untuk Mahasiswa PNJ. Dosen/Tendik silakan menggunakan layanan PDLN.',
-        true,
-      );
-      if (curPage && PAGES.includes(curPage) && curPage !== 'outbound') return;
-      base = 'home';
-    }
-    if (base === 'pdln' && !['mahasiswa', 'sivitas'].includes(user.role)) {
-      toast(
-        lang === 'en'
-          ? 'The PDLN service is only available for PNJ Students and Community (Lecturers & Staff).'
-          : 'Layanan PDLN hanya tersedia untuk Mahasiswa dan Sivitas (Dosen & Tendik) PNJ.',
-        true,
-      );
-      if (curPage && PAGES.includes(curPage) && curPage !== 'pdln') return;
-      base = 'home';
-    }
-  }
-
   const pageMap = {
     home: appPrefix + 'index.php',
     outbound: appPrefix + 'outbound-user.php',
@@ -1374,16 +1401,36 @@ function go(p) {
   setNav();
   let hash = base;
   if (base === 'pdln') {
-    const aux = sub === 'panduan' || sub === 'template';
-    if (aux) {
-      const sw = curSub !== 'dash';
-      if (sw) showSub('dash');
-      hash = 'pdln/' + sub;
-      setTimeout(() => scrollToAcc(sub), changed || sw ? 150 : 0);
-    } else {
-      showSub(SUBS.includes(sub) ? sub : 'dash');
-      hash = curSub === 'dash' ? 'pdln' : 'pdln/' + curSub;
+    const isGuest = !window.AUTH_STATE?.isLoggedIn;
+    const activeRole = String(window.AUTH_STATE?.role || user?.role || '').toLowerCase();
+    const pdlnRestricted =
+      !isGuest &&
+      activeRole &&
+      !ROLE_FORM_RULES.pdln.allowed.includes(activeRole);
+
+    const pdlnSubTerkunci = ['input', 'laporan', 'panduan', 'template'];
+    if ((isGuest || pdlnRestricted) && sub && pdlnSubTerkunci.includes(sub)) {
+      showSub('dash');
+      if (isGuest) {
+        const loginModal = document.getElementById('loginModal');
+        if (loginModal) loginModal.classList.add('open');
+      } else {
+        openRoleAccessModal('pdln');
+      }
+      hash = 'pdln';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      const aux = sub === 'panduan' || sub === 'template';
+      if (aux) {
+        const sw = curSub !== 'dash';
+        if (sw) showSub('dash');
+        hash = 'pdln/' + sub;
+        setTimeout(() => scrollToAcc(sub), changed || sw ? 150 : 0);
+      } else {
+        showSub(SUBS.includes(sub) ? sub : 'dash');
+        hash = curSub === 'dash' ? 'pdln' : 'pdln/' + curSub;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   } else {
     if (base === 'outbound') {
@@ -1837,11 +1884,12 @@ function toggleRegisterPnjRole(roleVal) {
 })();
 
 /**
- * KOMPONEN PENGIRIMAN TIKET PERTANYAAN FAQ (#tktForm)
+ * PROSES PENGIRIMAN TIKET PERTANYAAN FAQ (faq-user.php & index.php -> process/ticket-submit.php)
  * ----------------------------------------------------------------------------
- * Memvalidasi input Nama, Email, Topik, dan Isi Pertanyaan pada kotak bantuan FAQ.
- * Jika semua terisi valid, sistem membuat nomor tiket acak (`TKT-2026-XXXX`)
- * dan menampilkan kartu konfirmasi `#tkDone`.
+ * 1. Memvalidasi isian wajib Nama, Email, Topik, dan Isi Pertanyaan pada #tktForm.
+ * 2. Mengirim data ke process/ticket-submit.php via fetch() agar tersimpan ke tabel
+ *    tiket_bantuan di PostgreSQL dan muncul di halaman Admin (page-admin/ticketing.php).
+ * 3. Menampilkan nomor tiket resmi (TKT-YYYY-XXXX) pada kartu konfirmasi #tkDone.
  */
 (function () {
   const form = $('#tktForm');
@@ -1854,7 +1902,7 @@ function toggleRegisterPnjRole(roleVal) {
   };
   form.addEventListener('input', clear);
   form.addEventListener('change', clear);
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     let first = null;
     $$('.f', form).forEach((f) => {
@@ -1870,12 +1918,34 @@ function toggleRegisterPnjRole(roleVal) {
       $('input,select,textarea', first).focus();
       return;
     }
-    const tkNo = $('#tkNo'),
-      tkMail = $('#tkMail');
-    if (tkNo) tkNo.textContent = 'TKT-2026-' + String(Math.floor(1000 + Math.random() * 9000));
-    if (tkMail) tkMail.textContent = $('input[type=email]', form).value.trim();
-    if (wrap) wrap.hidden = true;
-    if (done) done.hidden = false;
+
+    const submitBtn = $('button[type="submit"]', form);
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const targetUrl = form.getAttribute('action') || ((window.APP_PREFIX || '') + 'process/ticket-submit.php');
+      const res = await fetch(targetUrl, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(form)
+      });
+      const hasil = await res.json().catch(() => null);
+      if (!res.ok || !hasil || !hasil.berhasil) {
+        toast((hasil && hasil.pesan) ? hasil.pesan : T('invalid'), true);
+        return;
+      }
+
+      const tkNo = $('#tkNo'),
+        tkMail = $('#tkMail');
+      if (tkNo) tkNo.textContent = hasil.kode_tiket || ('TKT-2026-' + String(Math.floor(1000 + Math.random() * 9000)));
+      if (tkMail) tkMail.textContent = hasil.email || $('input[type=email]', form).value.trim();
+      if (wrap) wrap.hidden = true;
+      if (done) done.hidden = false;
+    } catch (err) {
+      toast('Gagal mengirim tiket pertanyaan. Periksa koneksi Anda.', true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
   const tkAgain = $('#tkAgain');
   if (tkAgain) {
@@ -1884,11 +1954,18 @@ function toggleRegisterPnjRole(roleVal) {
       $$('.f.invalid', form).forEach((f) => f.classList.remove('invalid'));
       if (done) done.hidden = true;
       if (wrap) wrap.hidden = false;
+      const loggedUser = window.PHP_SESSION_USER || user;
       $$('[data-auto=email]', form).forEach((i) => {
-        if (user && user.id.includes('@')) i.value = user.id;
+        if (loggedUser && (loggedUser.email_pnj || loggedUser.email)) {
+          i.value = loggedUser.email_pnj || loggedUser.email;
+        } else if (user && user.id && user.id.includes('@')) {
+          i.value = user.id;
+        }
       });
       $$('[data-auto=name]', form).forEach((i) => {
-        if (user) i.value = user.name;
+        if (loggedUser && (loggedUser.nama_lengkap || loggedUser.full_name || loggedUser.name)) {
+          i.value = loggedUser.nama_lengkap || loggedUser.full_name || loggedUser.name;
+        }
       });
     };
   }
@@ -2074,24 +2151,31 @@ function isFilled(c) {
 }
 
 /**
- * MENGHITUNG & MEMPERBARUI VISUAL PROGRESS BAR FORMULIR (updateProgress)
+ * PROSES PERHITUNGAN PROGRESS BAR FORMULIR (outbound-user.php, inbound-user.php, pdln-user.php)
  * ----------------------------------------------------------------------------
- * Rumus persentase kelengkapan form:
- * `(Jumlah input wajib yang sudah terisi valid / Total seluruh input wajib aktif) * 100`
- * Dibulatkan dengan `Math.round()`, lalu diterapkan ke lebar bar (`iEl.style.width`)
- * dan teks angka persentase (`bEl.textContent`) di bagian atas formulir.
+ * - Menghitung persentase (input wajib terisi valid / total input wajib aktif) * 100
+ *   lalu memperbarui lebar bar dan teks persen pada elemen .progress.
+ * - Jika form sedang dikunci karena pembatasan role (.form-locked, misal user eksternal
+ *   membuka form Outbound), progress bar otomatis direset ke 0%.
  */
 function updateProgress(form) {
   if (!form || form.id === 'f-outbound-edit') return;
-  const list = requiredCtl(form);
-  if (!list.length) return;
-  const pct = Math.round((list.filter(isFilled).length / list.length) * 100);
   const wrap = form.closest('.wrap');
   if (!wrap) return;
   const pg = wrap.querySelector('.progress');
   if (!pg) return;
   const iEl = $('i', pg),
     bEl = $('b', pg);
+
+  if (form.classList.contains('form-locked')) {
+    if (iEl) iEl.style.width = '0%';
+    if (bEl) bEl.textContent = '0%';
+    pg.classList.remove('full');
+    return;
+  }
+
+  const list = requiredCtl(form);
+  const pct = list.length ? Math.round((list.filter(isFilled).length / list.length) * 100) : 0;
   if (iEl) iEl.style.width = pct + '%';
   if (bEl) bEl.textContent = pct + '%';
   pg.classList.toggle('full', pct === 100);
@@ -2971,10 +3055,14 @@ document.addEventListener(
     if (!trigger) return;
 
     const tujuan = trigger.getAttribute('data-go');
-    const halamanTerproteksi = ['outbound', 'pdln', 'inbound', 'profile/profil', 'profile'];
+    // Pengunjung belum login tetap boleh masuk ke menu Outbound, Inbound, dan PDLN
+    // (form & kontrolnya dikunci di dalam halaman dan pop-up muncul saat diklik).
+    // Hanya halaman Profil yang tetap dicegat sebelum pindah karena butuh sesi login.
+    const halamanWajibLoginLangsung = ['profile/profil', 'profile/pengajuan', 'profile/notifikasi', 'profile'];
 
-    if (halamanTerproteksi.includes(tujuan) && !window.AUTH_STATE?.isLoggedIn) {
+    if (halamanWajibLoginLangsung.includes(tujuan) && !window.AUTH_STATE?.isLoggedIn) {
       e.preventDefault();
+      e.stopPropagation();
 
       const loginModal = document.getElementById('loginModal');
       if (loginModal) {
@@ -2986,36 +3074,179 @@ document.addEventListener(
 );
 
 /**
- * PENGUNCIAN SELURUH INPUT FORM JIKA PENGGUNA BELUM LOGIN
+ * ATURAN HAK AKSES ROLE UNTUK SETIAP FORM LAYANAN
  * ----------------------------------------------------------------------------
- * Sebagai lapisan pengaman kedua: apabila pengguna yang belum login membuka
- * halaman form secara paksa, kode di bawah mengosongkan dan mengunci (`el.disabled = true`)
- * semua kotak input dan tombol submit di form Outbound, PDLN, Inbound, dan Profil.
+ * Menentukan role mana saja yang berhak mengisi form Outbound, Inbound, dan PDLN.
+ * Jika user yang sudah login membuka form di luar hak aksesnya, seluruh input
+ * dikunci dan pop-up `#roleAccessModal` akan muncul saat user mencoba mengisi.
  */
-document.addEventListener('DOMContentLoaded', function () {
-  if (window.AUTH_STATE?.isLoggedIn) return;
+const ROLE_FORM_RULES = {
+  outbound: {
+    selector: '#page-outbound form',
+    allowed: ['mahasiswa'],
+    titleId: 'Pemberitahuan: Akses Dibatasi',
+    titleEn: 'Notice: Access Restricted',
+    msgId: 'Maaf, formulir Outbound hanya dapat diisi oleh akun Mahasiswa PNJ. Akun Anda saat ini tidak memiliki akses untuk mengisi formulir ini.',
+    msgEn: 'Sorry, the Outbound form can only be filled out by PNJ Student accounts. Your current account does not have access to fill out this form.',
+  },
+  inbound: {
+    selector: '#page-inbound form',
+    allowed: ['eksternal'],
+    titleId: 'Pemberitahuan: Akses Dibatasi',
+    titleEn: 'Notice: Access Restricted',
+    msgId: 'Maaf, formulir Inbound hanya dapat diisi oleh akun Mahasiswa Asing / Tamu Internasional (Eksternal). Akun Mahasiswa / Sivitas PNJ tidak dapat mengisi formulir ini.',
+    msgEn: 'Sorry, the Inbound form can only be filled out by International Student / External Guest accounts. PNJ Student / Community accounts cannot fill out this form.',
+  },
+  pdln: {
+    selector: '#page-pdln form',
+    allowed: ['mahasiswa', 'sivitas'],
+    titleId: 'Pemberitahuan: Akses Dibatasi',
+    titleEn: 'Notice: Access Restricted',
+    msgId: 'Maaf, formulir PDLN hanya dapat diisi oleh akun Mahasiswa dan Sivitas (Dosen / Tendik) PNJ. Akun Eksternal tidak dapat mengisi formulir ini.',
+    msgEn: 'Sorry, the PDLN form can only be filled out by PNJ Student and Community (Lecturer / Staff) accounts. External accounts cannot fill out this form.',
+  },
+};
 
-  const semuaFormTerproteksi = document.querySelectorAll(
-    '#page-outbound form, #page-pdln form, #page-inbound form, #page-profile form',
-  );
+// Proses pembuka pop-up pemberitahuan pembatasan akses role (#roleAccessModal)
+function openRoleAccessModal(formKey) {
+  const rule = ROLE_FORM_RULES[formKey];
+  const modal = document.getElementById('roleAccessModal');
+  if (!modal || !rule) return;
 
-  semuaFormTerproteksi.forEach(function (form) {
-    const elemenInput = form.querySelectorAll('input, select, textarea, button');
-    elemenInput.forEach(function (el) {
-      if (el.tagName !== 'BUTTON' && el.type !== 'hidden' && el.type !== 'submit') {
-        el.value = '';
-        el.defaultValue = '';
-        if (el.tagName === 'SELECT') el.selectedIndex = 0;
-      }
-      el.disabled = true;
-    });
-    updateProgress(form);
+  const titleEl = document.getElementById('roleModalTitle');
+  const msgEl = document.getElementById('roleModalMsg');
+  if (titleEl) titleEl.textContent = lang === 'en' ? rule.titleEn : rule.titleId;
+  if (msgEl) msgEl.textContent = lang === 'en' ? rule.msgEn : rule.msgId;
+  modal.classList.add('open');
+}
 
-    form.addEventListener('click', function () {
+// Proses penguncian seluruh input, pengosongan nilai, dan reset progress bar 0%
+// pada form yang tidak sesuai hak akses role atau saat pengguna belum login
+function lockFormElements(form, onBlocked) {
+  if (!form) return;
+  form.classList.add('form-locked');
+  const elemenInput = form.querySelectorAll('input, select, textarea, button');
+  elemenInput.forEach(function (el) {
+    if (el.tagName !== 'BUTTON' && el.type !== 'hidden' && el.type !== 'submit') {
+      el.value = '';
+      el.defaultValue = '';
+      if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    }
+    el.disabled = true;
+  });
+  updateProgress(form);
+
+  if (form.dataset.lockBound !== '1') {
+    form.dataset.lockBound = '1';
+    form.addEventListener(
+      'click',
+      function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        onBlocked();
+      },
+      true,
+    );
+    form.addEventListener(
+      'submit',
+      function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        onBlocked();
+      },
+      true,
+    );
+  }
+}
+
+function lockPdlnControls(onBlocked) {
+  const pdlnPage = document.getElementById('page-pdln');
+  if (!pdlnPage) return;
+
+  pdlnPage
+    .querySelectorAll('[data-go="pdln/input"], [data-go="pdln/laporan"], [data-go="pdln/panduan"], [data-go="pdln/template"]')
+    .forEach(function (ctrl) {
+    ctrl.classList.add('pdln-locked-ctrl');
+    if (ctrl.dataset.pdlnLockBound !== '1') {
+      ctrl.dataset.pdlnLockBound = '1';
+      ctrl.addEventListener(
+        'click',
+        function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          onBlocked();
+        },
+        true,
+      );
+    }
+  });
+
+  pdlnPage.querySelectorAll('#acc-panduan, #acc-template').forEach(function (acc) {
+    acc.open = false;
+    acc.classList.add('pdln-locked-ctrl');
+    if (acc.dataset.pdlnLockBound !== '1') {
+      acc.dataset.pdlnLockBound = '1';
+      acc.addEventListener(
+        'click',
+        function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          acc.open = false;
+          onBlocked();
+        },
+        true,
+      );
+    }
+  });
+}
+
+function enforceRoleFormRestrictions() {
+  if (!window.AUTH_STATE?.isLoggedIn) {
+    const openLoginModal = function () {
       const loginModal = document.getElementById('loginModal');
       if (loginModal) loginModal.classList.add('open');
+    };
+    const semuaFormTerproteksi = document.querySelectorAll(
+      '#page-outbound form, #page-pdln form, #page-inbound form, #page-profile form',
+    );
+    semuaFormTerproteksi.forEach(function (form) {
+      lockFormElements(form, openLoginModal);
     });
+    lockPdlnControls(openLoginModal);
+    return;
+  }
+
+  const activeRole = String(window.AUTH_STATE.role || user?.role || '').toLowerCase();
+  if (!activeRole) return;
+
+  Object.keys(ROLE_FORM_RULES).forEach(function (formKey) {
+    const rule = ROLE_FORM_RULES[formKey];
+    if (rule.allowed.includes(activeRole)) return;
+
+    const forms = document.querySelectorAll(rule.selector);
+    forms.forEach(function (form) {
+      lockFormElements(form, function () {
+        openRoleAccessModal(formKey);
+      });
+    });
+
+    if (formKey === 'pdln') {
+      lockPdlnControls(function () {
+        openRoleAccessModal('pdln');
+      });
+    }
   });
+}
+
+/**
+ * PENGUNCIAN SELURUH INPUT FORM JIKA PENGGUNA BELUM LOGIN / BUKAN HAK ROLE
+ * ----------------------------------------------------------------------------
+ * Pengguna tetap dapat masuk ke halaman Outbound, Inbound, dan PDLN terlebih
+ * dahulu, namun seluruh input/tombol form dan kontrol PDLN dikunci (`disabled`)
+ * dan pop-up modal notifikasi muncul ketika pengguna mengkliknya.
+ */
+document.addEventListener('DOMContentLoaded', function () {
+  enforceRoleFormRestrictions();
 });
 
 /**
@@ -3166,8 +3397,9 @@ function changeSystemRole(roleKey, customData, showToast = true) {
 
   const menuPeng = document.getElementById('menu-txt-pengajuan'); if (menuPeng) setDynText(menuPeng, data.navPengajuanTitle);
 
+  // Proses Auto-Fill Form Outbound (outbound-user.php) — khusus role mahasiswa PNJ
   const fOut = document.getElementById('f-outbound');
-  if (fOut && (roleKey === 'mahasiswa' || isSivitas)) {
+  if (fOut && roleKey === 'mahasiswa') {
     const setOutVal = (selector, val) => {
       const el = fOut.querySelector(selector);
       if (!el || val === undefined || val === null || val === '') return;
@@ -3196,6 +3428,7 @@ function changeSystemRole(roleKey, customData, showToast = true) {
     updateProgress(fOut);
   }
 
+  // Proses Auto-Fill Form PDLN (pdln-user.php) — khusus role mahasiswa & sivitas PNJ
   const fPdln = document.getElementById('f-pdln');
   if (fPdln && (roleKey === 'mahasiswa' || isSivitas)) {
     const isMhs = roleKey === 'mahasiswa';
@@ -3261,8 +3494,9 @@ function changeSystemRole(roleKey, customData, showToast = true) {
     updateProgress(fPdln);
   }
 
+  // Proses Auto-Fill Form Inbound (inbound-user.php) — khusus role mahasiswa luar / eksternal
   const fIn = document.getElementById('f-inbound');
-  if (fIn) {
+  if (fIn && roleKey === 'eksternal') {
     const setInVal = (selector, val) => {
       const el = fIn.querySelector(selector);
       if (!el || val === undefined || val === null || val === '') return;
@@ -3279,15 +3513,22 @@ function changeSystemRole(roleKey, customData, showToast = true) {
     };
     setInVal('input[name="full_name"]', userObj.full_name || userObj.nama_lengkap);
     setInVal('input[name="country_origin"]', userObj.country_origin || userObj.nationality);
+    setInVal('input[name="nationality"]', userObj.nationality);
+    setInVal('select[name="gender"]', userObj.gender || userObj.jenis_kelamin);
+    setInVal('input[name="birth_place"]', userObj.birth_place);
+    setInVal('input[name="birth_date"]', userObj.birth_date || userObj.tanggal_lahir);
     setInVal('input[name="no_paspor"]', userObj.no_paspor);
-    setInVal('select[name="gender"]', userObj.jenis_kelamin);
-    setInVal('input[name="birth_date"]', userObj.tanggal_lahir);
+    setInVal('input[name="passport_expiry"]', userObj.passport_expiry);
     setInVal('input[name="email"]', userObj.email);
     setInVal('input[name="phone_number"]', userObj.phone_number || userObj.no_hp);
+    setInVal('input[name="address"]', userObj.address);
     setInVal('input[name="home_institution"]', userObj.home_institution);
+    setInVal('input[name="prodi"]', userObj.prodi);
+    setInVal('input[name="department"]', userObj.department);
     updateProgress(fIn);
   }
 
+  // Proses Auto-Fill Nama & Email pada Form Tiket Bantuan FAQ (faq-user.php & index.php)
   const fTkt = document.getElementById('tktForm');
   if (fTkt) {
     const tktNama = fTkt.querySelector('input[name="nama_lengkap"]');
@@ -3452,6 +3693,19 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 initUserRole();
+enforceRoleFormRestrictions();
+
+// Jika diarahkan balik dari halaman PDLN karena akses role dibatasi (?blocked=pdln), tampilkan pop-up modal
+{
+  const urlParams = new URLSearchParams(location.search);
+  const blockedKey = (urlParams.get('blocked') || '').toLowerCase();
+  if (blockedKey && ROLE_FORM_RULES[blockedKey]) {
+    openRoleAccessModal(blockedKey);
+    urlParams.delete('blocked');
+    const cleanQuery = urlParams.toString();
+    history.replaceState(null, '', location.pathname + (cleanQuery ? '?' + cleanQuery : '') + location.hash);
+  }
+}
 
 const pnjRoleSelect = document.getElementById('pnjRole');
 if (pnjRoleSelect) {
@@ -3465,7 +3719,9 @@ if (pnjRoleSelect) {
   if (!h && pages.length === 1 && pages[0].id) {
     const rawId = pages[0].id.replace('page-', '');
     if (rawId === 'preview-surat') {
-      curPage = 'outbound';
+      const urlType = new URLSearchParams(location.search).get('type');
+      curPage = urlType && urlType.toLowerCase() === 'inbound' ? 'inbound' : 'outbound';
+      setNav();
       h = '';
     } else if (rawId === 'profile') {
       if ($('#pane-pengajuan')) h = 'profile/pengajuan';

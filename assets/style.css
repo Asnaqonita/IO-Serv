@@ -117,7 +117,10 @@ a {
   font-family:var(--sans)
 }
 
-/* ============ TOP BAR ============ */
+/* ============ 2. TOP BAR / NAVBAR ATAS (includes/header.php) ============
+   Mengatur bar navigasi atas di seluruh halaman user: logo I/O Service,
+   menu pindah halaman (Beranda/Outbound/Inbound/PDLN/FAQ), tombol bahasa ID/EN,
+   dan tombol garis burger pembuka panel samping akun. */
 .top {
   position:sticky;
   top:0;
@@ -351,7 +354,10 @@ a {
   border:2px solid #fff
 }
 
-/* ============ DRAWER ============ */
+/* ============ 3. DRAWER MENU AKUN SAMPING KANAN (includes/footer.php) ============
+   Mengatur tampilan laci samping kanan (#drawer) saat tombol burger diklik:
+   status login/tamu, pintasan ke Portal Profil, Riwayat Pengajuan, Notifikasi,
+   dan tombol Login/Logout. */
 .scrim {
   position:fixed;
   inset:0;
@@ -544,7 +550,9 @@ a {
   width:100%
 }
 
-/* ============ BUTTONS ============ */
+/* ============ 4. TOMBOL UMUM SELURUH HALAMAN (.btn) ============
+   Dipakai pada proses kirim form, tombol aksi pratinjau surat, login/register,
+   dan navigasi di seluruh modul user. */
 .btn {
   position:relative;
   display:inline-flex;
@@ -636,7 +644,10 @@ a {
   background:#FBE9EC
 }
 
-/* ============ PAGES ============ */
+/* ============ 5. KERANGKA HALAMAN & BERANDA UTAMA (index.php) ============
+   Mengatur kontainer halaman (.page & .wrap), hero banner beranda, slider foto
+   kegiatan internasional (.track & .slide), pita teks berjalan (.ticker),
+   3 kartu layanan utama (.cards), serta alur langkah pengajuan (.steps). */
 .page {
   display:none
 }
@@ -1058,7 +1069,10 @@ a {
   max-width:26ch
 }
 
-/* ---- Forms ---- */
+/* ============ 6. FORMULIR PENGAJUAN LAYANAN (outbound-user.php, inbound-user.php, pdln-user.php) ============
+   Mengatur jalur navigasi (.crumb), judul halaman (.fhead), bar persentase
+   kelengkapan isian (.progress), kotak pembungkus form (.shell), dan susunan
+   input 2 kolom (.grid). */
 .crumb {
   font:400 13px var(--sans);
   color:var(--muted);
@@ -1205,6 +1219,29 @@ a {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:24px 30px
+}
+
+/* Form terkunci (belum login / bukan hak role): klik di area input tetap memunculkan pop-up notifikasi */
+form.form-locked {
+  cursor:not-allowed
+}
+
+form.form-locked input:not([type="file"]):disabled,
+form.form-locked select:disabled,
+form.form-locked textarea:disabled,
+form.form-locked button:disabled {
+  pointer-events:none;
+  opacity:.72
+}
+
+form.form-locked .drop input[type="file"] {
+  opacity:0;
+  pointer-events:none
+}
+
+.pdln-locked-ctrl {
+  opacity:.62;
+  cursor:not-allowed !important
 }
 
 .full {
@@ -1472,7 +1509,7 @@ a {
   }
 }
 
-/* dropzone */
+/* Kotak unggah berkas syarat drag & drop (Transkrip, Paspor, LoA, TOR, dll. pada Outbound, Inbound, & PDLN) */
 .drop {
   position:relative;
   border:1.5px dashed var(--t400);
@@ -1740,7 +1777,7 @@ a {
   outline-offset:2px
 }
 
-/* sticky action bar */
+/* Bar tombol kirim yang menempel di bawah form (.actions) pada Outbound, Inbound, PDLN, & Split-Preview */
 .actions {
   position:sticky;
   bottom:0;
@@ -1762,7 +1799,10 @@ a {
   color:var(--muted)
 }
 
-/* FAQ */
+/* ============ 7. HALAMAN FAQ & FORM KIRIM TIKET BANTUAN (faq-user.php & index.php) ============
+   Mengatur akordeon daftar pertanyaan umum (.qa) di sisi kiri serta kotak form
+   pengiriman tiket bantuan (#tktForm -> process/ticket-submit.php) dan kartu
+   konfirmasi tiket terkirim (.tk-done) di sisi kanan. */
 .qa {
   border:1.5px solid var(--t200);
   background:#fff;
@@ -1901,7 +1941,7 @@ a {
   word-break:break-all
 }
 
-/* modal */
+/* Pop-up Modal Pemberitahuan (Wajib Login #loginModal, Akses Role Dibatasi #roleAccessModal, & Konfirmasi) */
 .modal {
   position:fixed;
   inset:0;
@@ -2004,7 +2044,7 @@ a {
   padding:13px 16px
 }
 
-/* toast */
+/* Balon Notifikasi Melayang (.toast) untuk pesan sukses/error validasi form di includes/footer.php */
 .toasts {
   position:fixed;
   left:50%;
@@ -2058,7 +2098,9 @@ footer b {
   color:var(--t600)
 }
 
-/* ============ PDLN: submenu ============ */
+/* ============ 8A. MODUL PDLN — SUB-NAVBAR ATAS (pdln-user.php) ============
+   Mengatur bar sub-menu PDLN (.psubbar) untuk berpindah antar tab Dashboard,
+   Buat Pengajuan, Pantau Progress, Laporan Kegiatan, dan Panduan. */
 .ic {
   width:1.15em;
   height:1.15em;
@@ -2196,7 +2238,9 @@ footer b {
   animation:fade .3s both
 }
 
-/* ============ PDLN: dashboard ============ */
+/* ============ 8B. MODUL PDLN — DASHBOARD STATISTIK & GRAFIK DONUT (pdln-user.php) ============
+   Mengatur kartu ringkasan KPI (.kpis), grafik lingkaran SVG (.donut), peringkat
+   negara tujuan (.rank), dan sorotan pengajuan aktif (.hl). */
 :root {
   --c-ok:#0792A0;
   --c-wait:#C48400;
@@ -2660,7 +2704,9 @@ footer b {
   color:#7F1F2E
 }
 
-/* ============ PDLN: progress ============ */
+/* ============ 8C. MODUL PDLN — TABEL PANTAU PROGRESS & FILTER PENCARIAN (pdln-user.php) ============
+   Mengatur bar pencarian & filter (.flt), kotak tabel berbingkai kuning-toska (.tbox),
+   tabel daftar pengajuan (.ptbl), dan penomoran halaman (.pag). */
 .flt {
   display:grid;
   grid-template-columns:minmax(230px,1.7fr) repeat(3,minmax(150px,1fr)) auto;
@@ -2960,7 +3006,8 @@ footer b {
   padding:0 4px
 }
 
-/* ============ PDLN: panduan & template ============ */
+/* ============ 8D. MODUL PDLN — AKORDEON PANDUAN & UNDUH TEMPLATE (pdln-user.php) ============
+   Mengatur bagian panduan alur PDLN dan daftar unduhan berkas template di bagian bawah dashboard PDLN. */
 .pinfo {
   background:linear-gradient(180deg,#fff,var(--t50));
   border-top:1px dashed var(--t300)
@@ -3107,7 +3154,7 @@ footer b {
   color:inherit!important
 }
 
-/* ============ RESPONSIVE ============ */
+/* ============ 9A. TAMPILAN RESPONSIF LAYAR TABLET & HP (SELURUH HALAMAN USER) ============ */
 @media(max-width:1000px) {
   .top {
     flex-wrap:wrap
@@ -3329,7 +3376,8 @@ footer b {
   }
 }
 
-/* ============ AUTH PAGES (LOGIN & REGISTER) ============ */
+/* ============ 9B. HALAMAN LOGIN PENGGUNA & TOMBOL SSO PNJ (process/auth-login.php) ============
+   Mengatur kartu form login (.auth-shell), input password berikon mata, serta tombol SSO PNJ. */
 .auth-fhead {
   text-align:center;
   margin-bottom:32px
@@ -3725,7 +3773,8 @@ footer b {
   color:var(--t600)
 }
 
-/* ============ REGISTER SPECIFIC STYLES ============ */
+/* ============ 9C. HALAMAN REGISTRASI AKUN SIVITAS & EKSTERNAL (process/auth-register.php) ============
+   Mengatur 2 kartu pilihan kategori pendaftar (.reg-cat-card) serta peralihan sub-form Mahasiswa/Dosen/Tendik/Eksternal. */
 .reg-container {
   max-width:980px;
   margin:0 auto
@@ -3985,7 +4034,9 @@ footer b {
   }
 }
 
-/* ============ PROFIL & AKUN PENGGUNA ============ */
+/* ============ 9D. PORTAL PROFIL, KARTU VIRTUAL KUI, & RIWAYAT (profil-user/index.php) ============
+   Mengatur tata letak 2 kolom portal profil (.profile-grid), kartu identitas virtual KUI (.kui-card),
+   daftar riwayat pengajuan surat, dan pusat notifikasi akun. */
 .role-sim-bar {
   background: var(--y);
   color: var(--t900);

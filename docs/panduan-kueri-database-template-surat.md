@@ -235,3 +235,131 @@ FROM outbound o
 LEFT JOIN mahasiswa m ON o.nim = m.nim
 ORDER BY o.tgl_pengajuan DESC, o.id_outbound DESC;
 ```
+
+## Langkah 6. Kueri Operasional Modul Inbound dan PDLN untuk Kolom Tambahan
+
+Selain modul Outbound, kolom tambahan yang dibuat pada Langkah 1 juga dipakai oleh kueri operasional pada modul Inbound (`process/generate-surat.php` dan `preview-surat.php`) serta modul PDLN (`process/pdln-submit.php`).
+
+1. Pengambilan `no_paspor` Pemohon Eksternal serta Penyimpanan Surat Baru Inbound (`INSERT ... RETURNING id_inbound`):
+   Berbeda dengan tabel `outbound` yang berelasi ke `nim`, tabel `inbound` menggunakan `no_paspor` yang merujuk ke tabel `mahasiswa_luar` (`FOREIGN KEY (no_paspor) REFERENCES public.mahasiswa_luar(no_paspor) ON DELETE CASCADE`). Saat `process/generate-surat.php` memproses layanan berkategori `INBOUND`, sistem mengambil `no_paspor` berdasarkan `:id_user` pemohon, menyimpan hasil konversi `.docx` dan `.pdf` ke tabel `inbound`, lalu menyimpan berkas persyaratan ke `dokumen_inbound`:
+
+```sql
+SELECT no_paspor, id_user, country_origin, nationality
+FROM mahasiswa_luar
+WHERE id_user = :id_user
+LIMIT 1;
+
+INSERT INTO inbound (
+    kode_pengajuan,
+    no_paspor,
+    jenis_kegiatan,
+    nama_program,
+    unit_host_pnj,
+    negara_asal,
+    tgl_kedatangan,
+    tgl_kepulangan,
+    status_inbound,
+    jenis_layanan,
+    judul_surat,
+    data_form,
+    file_docx,
+    file_pdf,
+    hasil_convert_pdf,
+    progress
+) VALUES (
+    :kode_pengajuan,
+    :no_paspor,
+    :jenis_kegiatan,
+    :nama_program,
+    :unit_host_pnj,
+    :negara_asal,
+    :tgl_kedatangan,
+    :tgl_kepulangan,
+    :status_inbound,
+    :jenis_layanan,
+    :judul_surat,
+    CAST(:data_form AS jsonb),
+    :file_docx,
+    :file_pdf,
+    :hasil_convert_pdf,
+    :progress
+) RETURNING id_inbound;
+
+INSERT INTO dokumen_inbound (
+    id_inbound,
+    file_scan_paspor,
+    file_proposal_tor,
+    file_surat_instansi,
+    file_cv
+) VALUES (
+    :id_inbound,
+    :file_scan_paspor,
+    :file_proposal_tor,
+    :file_surat_instansi,
+    :file_cv
+);
+```
+
+2. Pembacaan Pratinjau (`preview-surat.php?type=inbound&id=...`) dan Pembaruan Isi Surat Inbound (`UPDATE`):
+   Halaman `preview-surat.php` menggabungkan tabel `inbound`, `mahasiswa_luar`, dan `users` menggunakan `INNER JOIN` untuk memeriksa kepemilikan dokumen (`owner_user_id`). Saat pengguna memperbarui isi surat Inbound dari kolom kiri pratinjau, `process/generate-surat.php` memverifikasi kepemilikan baris lalu menjalankan `UPDATE` pada `id_inbound` yang sama:
+
+```sql
+SELECT i.*,
+       ml.id_user AS owner_user_id,
+       ml.full_name AS ext_nama,
+       ml.no_paspor AS ext_paspor,
+       ml.nationality AS ext_nationality,
+       ml.country_origin AS ext_country_origin,
+       ml.home_institution AS ext_home_institution,
+       ml.phone_number AS ext_phone,
+       u.email AS user_email
+FROM inbound i
+INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+INNER JOIN users u ON ml.id_user = u.id_user
+WHERE i.id_inbound = :id_dok
+LIMIT 1;
+
+SELECT i.id_inbound, i.file_docx, i.file_pdf
+FROM inbound i
+INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+WHERE i.id_inbound = :id_inbound AND ml.id_user = :id_user
+LIMIT 1;
+
+UPDATE inbound
+SET jenis_layanan     = :jenis_layanan,
+    judul_surat       = :judul_surat,
+    jenis_kegiatan    = :jenis_kegiatan,
+    nama_program      = :nama_program,
+    unit_host_pnj     = :unit_host_pnj,
+    negara_asal       = :negara_asal,
+    data_form         = CAST(:data_form AS jsonb),
+    file_docx         = :file_docx,
+    file_pdf          = :file_pdf,
+    hasil_convert_pdf = :hasil_convert_pdf
+WHERE id_inbound = :id_inbound AND no_paspor = :no_paspor;
+```
+
+3. Penyimpanan Kolom Dokumen Tambahan dan JSONB pada Modul PDLN (`process/pdln-submit.php`):
+   Pada modul PDLN, kolom tambahan `file_surat_tugas`, `file_undangan`, `file_setneg`, `file_relevansi`, `file_brosur`, serta dua kolom `JSONB` (`data_peserta` untuk daftar hingga 10 peserta perjalanan dan `data_form` untuk ringkasan biodata pemohon saat pengajuan dibuat) disimpan melalui satu kueri transaksional dengan klausa `RETURNING id_pdln`:
+
+```sql
+INSERT INTO pdln (
+    kode_pdln, id_user, kategori_pemohon, nim, nip,
+    nama_kegiatan, jenis_kegiatan, negara_tujuan, institusi_tujuan,
+    tgl_berangkat, tgl_pulang, sumber_dana,
+    file_memo, file_tor, file_bukti_reg, file_pembiayaan,
+    file_jadwal, file_clearance, file_mou,
+    file_surat_tugas, file_undangan, file_setneg, file_relevansi, file_brosur,
+    data_peserta, data_form,
+    status_pdln, progres_persen, catatan_admin
+) VALUES (
+    :kode_pdln, :id_user, :kategori_pemohon, :nim, :nip,
+    :nama_kegiatan, :jenis_kegiatan, :negara_tujuan, :institusi_tujuan,
+    :tgl_berangkat, :tgl_pulang, :sumber_dana,
+    :file_memo, :file_tor, :file_bukti_reg, :file_pembiayaan,
+    :file_jadwal, :file_clearance, :file_mou,
+    :file_surat_tugas, :file_undangan, :file_setneg, :file_relevansi, :file_brosur,
+    CAST(:data_peserta AS jsonb), CAST(:data_form AS jsonb),
+    'baru', 0, NULL
+) RETURNING id_pdln;
+```

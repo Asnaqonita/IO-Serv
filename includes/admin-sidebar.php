@@ -10,10 +10,6 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-<<<<<<< Updated upstream
-$prefix = $prefix ?? '../';
-$currentAdminPage = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
-=======
 $awalanJalur         = $awalanJalur ?? '../';
 $halamanAdminSaatIni = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
 
@@ -60,7 +56,6 @@ if (isset($koneksiDatabase) && $koneksiDatabase instanceof PDO) {
 $namaAdminSidebar  = (string)($_SESSION['admin_user']['nama_admin'] ?? 'Admin I/O PNJ');
 $emailAdminSidebar = (string)($_SESSION['admin_user']['email_admin'] ?? '-');
 $inisialAdmin      = strtoupper(substr(trim($namaAdminSidebar) !== '' ? trim($namaAdminSidebar) : 'A', 0, 1));
->>>>>>> Stashed changes
 ?>
 <!-- ============ RIGHT DRAWER ============ -->
 <div class="scrim" id="scrim" onclick="toggleDrawer(false)"></div>
@@ -77,19 +72,9 @@ $inisialAdmin      = strtoupper(substr(trim($namaAdminSidebar) !== '' ? trim($na
     </div>
   </div>
   <div class="d-menu">
-    <button type="button" class="<?= $currentAdminPage === 'dashboard.php' ? 'active' : '' ?>" onclick="switchTab('dashboard'); toggleDrawer(false);">
+    <button type="button" class="<?= $halamanAdminSaatIni === 'dashboard.php' ? 'active' : '' ?>" onclick="switchTab('dashboard'); toggleDrawer(false);">
       <i>01</i> Dashboard Utama
     </button>
-<<<<<<< Updated upstream
-    <button type="button" class="<?= $currentAdminPage === 'outbound.php' ? 'active' : '' ?>" onclick="switchTab('outbound'); toggleDrawer(false);">
-      <i>02</i> Pengajuan Outbound <span class="badge">5</span>
-    </button>
-    <button type="button" class="<?= $currentAdminPage === 'inbound.php' ? 'active' : '' ?>" onclick="switchTab('inbound'); toggleDrawer(false);">
-      <i>03</i> Pengajuan Inbound <span class="badge">3</span>
-    </button>
-    <button type="button" class="<?= $currentAdminPage === 'pdln.php' ? 'active' : '' ?>" onclick="switchTab('pdln'); toggleDrawer(false);">
-      <i>04</i> Pengajuan PDLN <span class="badge">2</span>
-=======
     <button type="button" class="<?= ($halamanAdminSaatIni === 'outbound.php' || ($halamanAdminSaatIni === 'preview-surat.php' && ($tipePratinjauAdmin ?? 'outbound') !== 'inbound')) ? 'active' : '' ?>" onclick="switchTab('outbound'); toggleDrawer(false);">
       <i>02</i> Pengajuan Outbound <span class="badge"><?= (int)$jumlahOutboundSidebar ?></span>
     </button>
@@ -98,24 +83,10 @@ $inisialAdmin      = strtoupper(substr(trim($namaAdminSidebar) !== '' ? trim($na
     </button>
     <button type="button" class="<?= ($halamanAdminSaatIni === 'pdln.php' || $halamanAdminSaatIni === 'pdln-detail.php') ? 'active' : '' ?>" onclick="switchTab('pdln'); toggleDrawer(false);">
       <i>04</i> Pengajuan PDLN <span class="badge"><?= (int)$jumlahPdlnSidebar ?></span>
->>>>>>> Stashed changes
     </button>
-    <button type="button" class="<?= $currentAdminPage === 'akun.php' ? 'active' : '' ?>" onclick="switchTab('akun'); toggleDrawer(false);">
+    <button type="button" class="<?= $halamanAdminSaatIni === 'akun.php' ? 'active' : '' ?>" onclick="switchTab('akun'); toggleDrawer(false);">
       <i>05</i> Data Akun Pengguna
     </button>
-<<<<<<< Updated upstream
-    <button type="button" class="<?= $currentAdminPage === 'faq.php' ? 'active' : '' ?>" onclick="switchTab('faq'); toggleDrawer(false);">
-      <i>06</i> Kelola FAQ
-    </button>
-    <button type="button" class="<?= $currentAdminPage === 'ticketing.php' ? 'active' : '' ?>" onclick="switchTab('loket'); toggleDrawer(false);">
-      <i>07</i> Loket Pengambilan <span class="badge">4</span>
-    </button>
-    <button type="button" class="<?= $currentAdminPage === 'profil.php' ? 'active' : '' ?>" onclick="switchTab('profil'); toggleDrawer(false);">
-      <i>08</i> Profil Admin KUI
-    </button>
-    <button type="button" class="<?= $currentAdminPage === 'notifikasi.php' ? 'active' : '' ?>" onclick="switchTab('notifikasi'); toggleDrawer(false);">
-      <i>09</i> Notifikasi &amp; Broadcast <span class="badge">3</span>
-=======
     <button type="button" class="<?= $halamanAdminSaatIni === 'ticketing.php' ? 'active' : '' ?>" onclick="switchTab('ticketing'); toggleDrawer(false);">
       <i>06</i> Ticket <span class="badge" id="badgeTiketSidebar"><?= (int)$jumlahTiketSidebar ?></span>
     </button>
@@ -124,11 +95,10 @@ $inisialAdmin      = strtoupper(substr(trim($namaAdminSidebar) !== '' ? trim($na
     </button>
     <button type="button" class="<?= $halamanAdminSaatIni === 'notifikasi.php' ? 'active' : '' ?>" onclick="switchTab('notifikasi'); toggleDrawer(false);">
       <i>08</i> Notifikasi &amp; Broadcast <span class="badge"><?= (int)$jumlahNotifSidebar ?></span>
->>>>>>> Stashed changes
     </button>
   </div>
   <div class="d-foot">
-    <a href="<?= $prefix ?>process/auth-logout.php?from=admin" class="btn slate" style="width:100%;text-align:center;display:block">LOGOUT</a>
+    <a href="<?= $awalanJalur ?>process/auth-logout.php?from=admin" class="btn slate" style="width:100%;text-align:center;display:block">LOGOUT</a>
   </div>
 </aside>
 <main>

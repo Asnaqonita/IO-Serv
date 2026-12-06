@@ -51,7 +51,7 @@ Berikut adalah susunan folder dan file di dalam proyek PBL-IO_SERVICE:
 2. Folder config/
    - config/database.php
      Pusat konfigurasi koneksi PDO PostgreSQL ke database io_service_1_db
-     pada port 5432 yang menghasilkan variabel koneksi $conn.
+     pada port 5432 yang menghasilkan variabel koneksi $koneksiDatabase.
 
    - config/docx-templates.php
      Pusat pendaftaran konfigurasi template surat Word (.docx) beserta daftar
@@ -223,20 +223,16 @@ BAGIAN 2 — ALUR HEADER, FOOTER, DAN JEMBATAN DATA PHP KE JAVASCRIPT
 ================================================================================
 
 --------------------------------------------------------------------------------
-2.1 Cara Kerja Variabel $prefix pada includes/header.php
+2.1 Cara Kerja Variabel $awalanJalur pada includes/header.php
 --------------------------------------------------------------------------------
 Di dalam proyek ini, file halaman yang memanggil includes/header.php berada di
 dua posisi folder yang berbeda:
 - Halaman di folder utama (index.php, outbound-user.php, inbound-user.php,
-<<<<<<< Updated upstream
-  pdln-user.php, faq-user.php) menggunakan nilai $prefix kosong.
-=======
   pdln-user.php, preview-surat.php) menggunakan nilai $awalanJalur kosong.
->>>>>>> Stashed changes
 - Halaman di dalam subfolder (profil-user/index.php, process/auth-login.php,
-  process/auth-register.php) menggunakan nilai $prefix = ../ (naik 1 folder).
+  process/auth-register.php) menggunakan nilai $awalanJalur = ../ (naik 1 folder).
 
-Fungsi variabel $prefix ini adalah supaya seluruh pemanggilan file CSS, file
+Fungsi variabel $awalanJalur ini adalah supaya seluruh pemanggilan file CSS, file
 JavaScript, gambar, dan link menu navbar di dalam header.php serta footer.php
 otomatis menyesuaikan posisinya tanpa pernah mengalami salah alamat (error 404).
 
@@ -259,7 +255,7 @@ file footer.php menerjemahkan data session PHP menggunakan json_encode() ke
 dalam 5 variabel global JavaScript berikut:
 
    [ Data Session di Server PHP ]       [ Variabel Global di Browser (JS) ]
-   1. Variabel $prefix            --->  window.APP_PREFIX
+   1. Variabel $awalanJalur       --->  window.APP_PREFIX
    2. Variabel $_SESSION user     --->  window.PHP_SESSION_USER
    3. Status Login & Role         --->  window.AUTH_STATE
    4. Pesan $_SESSION error       --->  window.PHP_FLASH_ERROR
@@ -304,7 +300,7 @@ profil-user/index.php dengan alur sebagai berikut:
         |
         +---> Apakah dibuka langsung dari URL profil-user/pengajuan.php
         |     atau profil-user/notifikasi.php?
-        |     ---> Jika YA (variabel $inProfilIndex masih kosong):
+        |     ---> Jika YA (variabel $diDalamIndeksProfil masih kosong):
         |          Otomatis arahkan lewat profil-user/index.php dengan
         |          tab = pengajuan / notifikasi agar CSS & Sidebar tetap utuh!
         |

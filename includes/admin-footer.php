@@ -9,21 +9,15 @@
  * 2. `toggleDrawer(open)`      : Membuka/menutup panel menu akun admin di sisi kanan.
  * 3. `openCheckModal(...)`     : Memunculkan pop-up pemeriksaan berkas pemohon beserta datanya.
  * 4. `initGallery()`           : Menggerakkan slider foto kegiatan di beranda admin.
-<<<<<<< Updated upstream
- * 5. `filterUser(role)`        : Menyaring baris tabel Data Akun berdasarkan role (Mahasiswa/Sivitas/Eksternal).
- * 6. `handleFaqSubmit(e)`      : Menambahkan item pertanyaan & jawaban baru ke daftar FAQ secara dinamis.
- * 7. `toggleAmbil(btn)`        : Mengubah status pengambilan surat fisik di menu Loket.
-=======
  * 5. `filterUser(role)`        : Menyaring baris tabel Data Akun berdasarkan role (page-admin/akun.php).
  * 6. `filterTiket` & `balasTiketEmail` : Menyaring tiket bantuan & membuka balasan email langsung sambil
  *                                memperbarui status ke process/admin-ticket.php (page-admin/ticketing.php).
->>>>>>> Stashed changes
  * 8. `setAdminLang(l)`         : Mengubah bahasa antarmuka panel admin secara penuh (ID <-> EN).
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$prefix = $prefix ?? '../';
+$awalanJalur = $awalanJalur ?? '../';
 ?>
 </main>
 <!-- ============ TOAST CONTAINER ============ -->
@@ -36,7 +30,7 @@ $prefix = $prefix ?? '../';
 
 <!-- ============ JAVASCRIPT LOGIC ============ -->
 <script>
-window.APP_PREFIX = <?= json_encode($prefix) ?>;
+window.APP_PREFIX = <?= json_encode($awalanJalur) ?>;
 
 let adminLang = 'id';
 try {
@@ -50,11 +44,7 @@ const ADMIN_I18N = {
   'Inbound': 'Inbound',
   'PDLN': 'PDLN',
   'Data Akun': 'User Accounts',
-<<<<<<< Updated upstream
-  'FAQ': 'FAQ',
-=======
   'Ticket': 'Ticket',
->>>>>>> Stashed changes
   'Loket': 'Counter',
   'Akun Admin KUI': 'KUI Admin Account',
   '<i>01</i> Dashboard Utama': '<i>01</i> Main Dashboard',
@@ -62,18 +52,10 @@ const ADMIN_I18N = {
   '<i>03</i> Pengajuan Inbound <span class="badge">3</span>': '<i>03</i> Inbound Requests <span class="badge">3</span>',
   '<i>04</i> Pengajuan PDLN <span class="badge">2</span>': '<i>04</i> PDLN Requests <span class="badge">2</span>',
   '<i>05</i> Data Akun Pengguna': '<i>05</i> User Account Data',
-<<<<<<< Updated upstream
-  '<i>06</i> Kelola FAQ': '<i>06</i> Manage FAQ',
-  '<i>07</i> Loket Pengambilan <span class="badge">4</span>': '<i>07</i> Document Pickup Counter <span class="badge">4</span>',
-  '<i>08</i> Profil Admin KUI': '<i>08</i> KUI Admin Profile',
-  '<i>09</i> Notifikasi & Broadcast <span class="badge">3</span>': '<i>09</i> Notifications & Broadcast <span class="badge">3</span>',
-  '<i>09</i> Notifikasi &amp; Broadcast <span class="badge">3</span>': '<i>09</i> Notifications &amp; Broadcast <span class="badge">3</span>',
-=======
   '<i>06</i> Ticket': '<i>06</i> Ticket',
   '<i>07</i> Profil Admin KUI': '<i>07</i> KUI Admin Profile',
   '<i>08</i> Notifikasi & Broadcast <span class="badge">3</span>': '<i>08</i> Notifications & Broadcast <span class="badge">3</span>',
   '<i>08</i> Notifikasi &amp; Broadcast <span class="badge">3</span>': '<i>08</i> Notifications &amp; Broadcast <span class="badge">3</span>',
->>>>>>> Stashed changes
   'LOGOUT': 'LOGOUT',
   '<b>I/O Service</b> — Kantor Urusan Internasional Politeknik Negeri Jakarta © 2026.': '<b>I/O Service</b> — International Office of Politeknik Negeri Jakarta © 2026.',
   '<b>I/O Service</b> — Kantor Urusan Internasional Politeknik Negeri Jakarta &copy; 2026.': '<b>I/O Service</b> — International Office of Politeknik Negeri Jakarta &copy; 2026.',
@@ -255,44 +237,6 @@ const ADMIN_I18N = {
   'Teknik Informatika &amp; Komputer': 'Informatics &amp; Computer Engineering',
   'Paspor: TK8891201 (Jepang)': 'Passport: TK8891201 (Japan)',
 
-<<<<<<< Updated upstream
-  // === 6. TAB FAQ ===
-  'Kelola<em>FAQ & Template</em>': 'Manage<em>FAQ & Templates</em>',
-  'Kelola<em>FAQ &amp; Template</em>': 'Manage<em>FAQ &amp; Templates</em>',
-  'Kelola daftar tanya jawab yang tampil pada halaman landing page user.': 'Manage the list of questions and answers displayed on the user landing page.',
-  'Daftar FAQ Tampil di Beranda': 'FAQs Displayed on Home Page',
-  '<b style="color:var(--t500);margin-right:8px">01</b> Bagaimana cara mengajukan dokumen Outbound?': '<b style="color:var(--t500);margin-right:8px">01</b> How do I apply for Outbound documents?',
-  'Hapus': 'Delete',
-  'Masuk ke akun Anda, lengkapi profil, lalu pilih menu Outbound dan unggah dokumen syarat dalam format PDF.': 'Sign in to your account, complete your profile, then select the Outbound menu and upload the required documents in PDF format.',
-  '<b style="color:var(--t500);margin-right:8px">02</b> Berapa lama proses verifikasi berkas di KUI?': '<b style="color:var(--t500);margin-right:8px">02</b> How long does document verification take at KUI?',
-  'Verifikasi memakan waktu 3–5 hari kerja. Anda akan mendapat notifikasi saat surat siap diambil di loket.': 'Verification takes 3–5 working days. You will receive a notification when your letter is ready for pickup at the counter.',
-  'Tambah FAQ Baru': 'Add New FAQ',
-  'Pertanyaan yang ditambahkan akan langsung tersimpan dan aktif.': 'Added questions will be saved and activated immediately.',
-  'Kategori Layanan': 'Service Category',
-  'Umum & Akun': 'General & Account',
-  'Umum &amp; Akun': 'General &amp; Account',
-  'Pertanyaan': 'Question',
-  'Jawaban Lengkap': 'Full Answer',
-  'Simpan FAQ Baru': 'Save New FAQ',
-
-  // === 7. TAB LOKET ===
-  'Loket<em>Pengambilan Dokumen</em>': 'Document<em>Pickup Counter</em>',
-  'Manajemen pengambilan dokumen fisik yang telah dicetak, ditandatangani, dan siap diambil di loket KUI.': 'Management of physical documents that have been printed, signed, and are ready for pickup at the KUI counter.',
-  'Siap Diambil': 'Ready for Pickup',
-  'Sudah Diambil': 'Picked Up',
-  'Daftar Dokumen Fisik di Meja Loket': 'Physical Documents at the Counter Desk',
-  'Nama Pemohon': 'Applicant Name',
-  'Surat yang Selesai': 'Completed Document',
-  'Status Ambil Fisik': 'Physical Pickup Status',
-  'Aksi Petugas Loket': 'Counter Staff Action',
-  'Surat Pengantar Visa Studi (Korea Selatan)': 'Study Visa Cover Letter (South Korea)',
-  'Belum Diambil': 'Not Picked Up',
-  'Tandai Sudah Diambil': 'Mark as Picked Up',
-  'Surat Tugas & Izin Setneg PDLN Jerman': 'Assignment Letter & Setneg Permit for Germany PDLN',
-  'Surat Tugas &amp; Izin Setneg PDLN Jerman': 'Assignment Letter &amp; Setneg Permit for Germany PDLN',
-  'Sudah Diambil ✓': 'Picked Up ✓',
-  'Batal Ambil': 'Undo Pickup',
-=======
   // === 6. TAB TICKET ===
   'Tiket<em>Pertanyaan</em>': 'Question<em>Tickets</em>',
   'Daftar pertanyaan dari halaman FAQ pengguna untuk dijawab langsung melalui email.': 'List of questions from the user FAQ page to be answered directly via email.',
@@ -304,7 +248,6 @@ const ADMIN_I18N = {
   'Belum Dibalas': 'Unanswered',
   'Sudah Dibalas': 'Answered',
   'Kirim Jawaban': 'Send Reply',
->>>>>>> Stashed changes
 
   // === 8. TAB PROFIL ADMIN ===
   'Profil Admin': 'Admin Profile',
@@ -644,14 +587,10 @@ function switchTab(key) {
     document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
     target.classList.add('active');
 
-<<<<<<< Updated upstream
-    ['dashboard', 'outbound', 'inbound', 'pdln', 'akun', 'faq', 'loket', 'profil', 'notifikasi'].forEach(k => {
-=======
     ['dashboard', 'outbound', 'inbound', 'pdln', 'akun', 'ticketing', 'loket', 'profil', 'notifikasi'].forEach(k => {
->>>>>>> Stashed changes
       const btn = document.getElementById('nav-' + k);
       if (!btn) return;
-      if (k === key) {
+      if (k === key || (key === 'loket' && k === 'ticketing')) {
         btn.classList.add('active');
       } else {
         btn.classList.remove('active');
@@ -787,74 +726,61 @@ function filterUser(role) {
 }
 
 /**
-<<<<<<< Updated upstream
- * TAMBAH ITEM PERTANYAAN & JAWABAN BARU DI MENU KELOLA FAQ (handleFaqSubmit)
+ * FILTER DAFTAR TIKET PERTANYAAN BERDASARKAN STATUS (filterTiket)
  */
-function handleFaqSubmit(e) {
-  e.preventDefault();
-  const katEl = document.getElementById('faqKat');
-  const kat = katEl ? katEl.value : 'Umum';
-  const q = document.getElementById('faqQ').value.trim();
-  const a = document.getElementById('faqA').value.trim();
-  if (!q || !a) return;
-
-  const list = document.getElementById('faqList');
-  if (!list) return;
-  const count = list.querySelectorAll('.qa').length + 1;
-  const pad = String(count).padStart(2, '0');
-  const delTxt = adminLang === 'en' ? 'Delete' : 'Hapus';
-
-  const details = document.createElement('details');
-  details.className = 'qa';
-  details.open = true;
-  details.innerHTML = `
-    <summary>
-      <span><b style="color:var(--t500);margin-right:8px">${pad}</b> [${kat}] ${escapeHtml(q)}</span>
-      <button type="button" onclick="this.closest('.qa').remove(); toast('FAQ dihapus', true);" style="background:none;border:none;color:var(--red);font-size:11px;font-weight:700;cursor:pointer;text-transform:uppercase">${delTxt}</button>
-    </summary>
-    <p>${escapeHtml(a)}</p>
-  `;
-  list.prepend(details);
-  e.target.reset();
-  toast('FAQ baru berhasil ditambahkan!');
-}
-
-function escapeHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function filterTiket(filterKey) {
+  document.querySelectorAll('.tkt-row').forEach(row => {
+    row.style.display = (filterKey === 'semua' || row.dataset.status === filterKey) ? '' : 'none';
+  });
+  document.querySelectorAll('.filter-tiket-btn').forEach(btn => {
+    btn.className = (btn.getAttribute('data-filter') === filterKey)
+      ? 'btn main filter-tiket-btn'
+      : 'btn ghost filter-tiket-btn';
+  });
 }
 
 /**
- * TOGGLE STATUS PENGAMBILAN SURAT FISIK DI MENU LOKET (toggleAmbil)
-=======
- * FILTER DAFTAR TIKET PERTANYAAN BERDASARKAN STATUS (filterTiket)
->>>>>>> Stashed changes
+ * BALAS TIKET LANGSUNG KE EMAIL & TANDAI STATUS SUDAH DIBALAS (balasTiketEmail)
+ * Tidak memanggil preventDefault() sehingga link mailto: tetap langsung membuka email.
  */
-function toggleAmbil(btn) {
-  const row = btn.closest('tr');
-  const badge = row.querySelector('.status-ambil');
-  if (badge.dataset.status === 'done') {
-    badge.className = 'st g-proses status-ambil';
-    badge.dataset.autoId = 'Belum Diambil';
-    badge.dataset.autoKey = 'Belum Diambil';
-    badge.textContent = adminLang === 'en' ? 'Not Picked Up' : 'Belum Diambil';
-    badge.dataset.status = 'pending';
-    btn.className = 'btn main';
-    btn.dataset.autoId = 'Tandai Sudah Diambil';
-    btn.dataset.autoKey = 'Tandai Sudah Diambil';
-    btn.textContent = adminLang === 'en' ? 'Mark as Picked Up' : 'Tandai Sudah Diambil';
-    toast('Status diubah: Belum Diambil', true);
-  } else {
-    badge.className = 'st g-disetujui status-ambil';
-    badge.dataset.autoId = 'Sudah Diambil ✓';
-    badge.dataset.autoKey = 'Sudah Diambil ✓';
-    badge.textContent = adminLang === 'en' ? 'Picked Up ✓' : 'Sudah Diambil ✓';
-    badge.dataset.status = 'done';
-    btn.className = 'btn ghost';
-    btn.dataset.autoId = 'Batal Ambil';
-    btn.dataset.autoKey = 'Batal Ambil';
-    btn.textContent = adminLang === 'en' ? 'Undo Pickup' : 'Batal Ambil';
-    toast('Dokumen ditandai telah diambil ✓');
-  }
+function balasTiketEmail(idTiket, btnEl) {
+  if (!idTiket || !btnEl) return;
+
+  const dataForm = new FormData();
+  dataForm.append('id_tiket', String(idTiket));
+  dataForm.append('status_tiket', 'Sudah Dibalas');
+
+  fetch((window.APP_PREFIX || '../') + 'process/admin-ticket.php', {
+    method: 'POST',
+    body: dataForm,
+    keepalive: true
+  })
+    .then(res => res.json().catch(() => null))
+    .then(hasil => {
+      const row = btnEl.closest('tr');
+      if (row) {
+        row.dataset.status = 'sudah';
+        const statusEl = row.querySelector('.status-tiket');
+        if (statusEl) {
+          statusEl.className = 'st g-disetujui status-tiket';
+          statusEl.textContent = adminLang === 'en' ? 'Answered' : 'Sudah Dibalas';
+        }
+      }
+      btnEl.className = 'btn ghost tkt-reply-btn';
+
+      if (hasil && hasil.berhasil) {
+        const elSemua = document.getElementById('cntTiketSemua');
+        const elBelum = document.getElementById('cntTiketBelum');
+        const elSudah = document.getElementById('cntTiketSudah');
+        const elBadgeSidebar = document.getElementById('badgeTiketSidebar');
+
+        if (elSemua) elSemua.textContent = String(hasil.jumlah_semua);
+        if (elBelum) elBelum.textContent = String(hasil.jumlah_belum_dibalas);
+        if (elSudah) elSudah.textContent = String(hasil.jumlah_sudah_dibalas);
+        if (elBadgeSidebar) elBadgeSidebar.textContent = String(hasil.jumlah_belum_dibalas);
+      }
+    })
+    .catch(() => {});
 }
 
 function toast(msg, warn = false) {

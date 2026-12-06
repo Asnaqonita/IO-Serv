@@ -3,14 +3,6 @@
  * ============================================================================
  * PROSES PENGIRIMAN TIKET PERTANYAAN FAQ / HELPDESK (process/ticket-submit.php)
  * ============================================================================
-<<<<<<< Updated upstream
- * Halo Tim! File ini adalah target pengiriman (`action="process/ticket-submit.php"`)
- * dari formulir Kirim Tiket Bantuan (`#tktForm`) yang ada di halaman Beranda
- * (`index.php`) dan halaman FAQ (`faq-user.php`).
- * Saat ini pembuatan nomor tiket (`TKT-2026-XXXX`) dan tampilan konfirmasi
- * `#tkDone` ditangani langsung secara interaktif oleh JavaScript di `assets/script.js`,
- * sedangkan file ini disiapkan apabila tim ingin menyimpan riwayat tiket ke database.
-=======
  * Menangani pengiriman formulir Kirim Tiket Pertanyaan (`#tktForm`) di
  * section FAQ pada halaman Beranda (`index.php`):
  * 1. Memastikan tabel `tiket_bantuan` tersedia di PostgreSQL.
@@ -18,12 +10,12 @@
  * 3. Membuat nomor tiket unik (`TKT-YYYY-XXXX`) dan menyimpannya ke database.
  * 4. Mengembalikan respons JSON untuk panggilan `fetch()` JavaScript agar
  *    kartu konfirmasi `#tkDone` tampil mulus tanpa memuat ulang halaman.
->>>>>>> Stashed changes
  * ============================================================================
  */
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-<<<<<<< Updated upstream
-=======
 require_once __DIR__ . '/../config/database.php';
 
 function ensureTiketBantuanSchema(PDO $koneksiDatabase): void
@@ -173,4 +165,3 @@ try {
     header('Location: ../index.php#tkt');
     exit;
 }
->>>>>>> Stashed changes

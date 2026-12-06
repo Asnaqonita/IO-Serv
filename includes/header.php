@@ -29,35 +29,36 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // 2. Tanda "??" (Null Coalescing Operator) artinya: "Kalau variabel di kiri belum ada isinya, pakai nilai cadangan di kanan".
-// - $prefix dipakai untuk mengatur awalan alamat folder (kosong '' jika di folder luar, atau '../' jika di dalam subfolder).
+// - $awalanJalur dipakai untuk mengatur awalan alamat folder (kosong '' jika di folder luar, atau '../' jika di dalam subfolder).
 // - basename($_SERVER['PHP_SELF']) mengambil nama file halaman yang sedang dibuka saat ini (contoh: 'outbound-user.php'),
 //   gunanya supaya menu navbar tahu tombol mana yang harus diberi warna aktif (class="active").
-$prefix      = $prefix ?? '';
-$currentPage = basename($_SERVER['PHP_SELF'] ?? 'index.php');
+$awalanJalur    = $awalanJalur ?? '';
+$halamanSaatIni = basename($_SERVER['PHP_SELF'] ?? 'index.php');
+$tipePratinjau  = strtolower(trim((string)($_GET['type'] ?? 'outbound')));
 
 // 3. Sinkronkan session user dengan biodata profil terbaru dari database agar auto-fill selalu akurat:
 // - Cari ID user yang sedang login dari $_SESSION['user']['id_user'] atau $_SESSION['user_id'].
-// - Fungsi ctype_digit((string)$sessionUserId) mengecek apakah ID user tersebut murni angka bulat positif (misal "12"),
+// - Fungsi ctype_digit((string)$idPenggunaSesi) mengecek apakah ID user tersebut murni angka bulat positif (misal "12"),
 //   bukan teks/simbol aneh, sebelum kita pakai untuk query ke database.
-$sessionUserId = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
-if (!empty($sessionUserId) && ctype_digit((string)$sessionUserId) && (int)$sessionUserId > 0) {
+$idPenggunaSesi = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
+if (!empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi) && (int)$idPenggunaSesi > 0) {
     require_once __DIR__ . '/../process/get-profil.php';
     // Ambil biodata terbaru dari PostgreSQL berdasarkan ID user
-    $freshHeaderProfil = getFreshUserProfile($conn, (int)$sessionUserId);
-    if (!empty($freshHeaderProfil)) {
-        $profil = $freshHeaderProfil;
+    $profilTerbaruHeader = getFreshUserProfile($koneksiDatabase, (int)$idPenggunaSesi);
+    if (!empty($profilTerbaruHeader)) {
+        $profilPengguna = $profilTerbaruHeader;
     }
 }
-$profil      = $profil ?? ($_SESSION['user'] ?? []);
-// $isLoggedIn bernilai true (benar) jika user punya ID login, atau false (salah) jika masih pengunjung tamu
-$isLoggedIn  = !empty($_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null);
+$profilPengguna = $profilPengguna ?? ($_SESSION['user'] ?? []);
+// $sudahMasuk bernilai true (benar) jika user punya ID login, atau false (salah) jika masih pengunjung tamu
+$sudahMasuk     = !empty($_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null);
 
 // 4. Trik Anti-Cache CSS (filemtime):
-// Fungsi filemtime($cssPath) mengambil detik terakhir kali file style.css disimpan/diedit (contoh: 1732900123).
+// Fungsi filemtime($lokasiFileCss) mengambil detik terakhir kali file style.css disimpan/diedit (contoh: 1732900123).
 // Angka itu ditempelkan ke ujung link CSS (?v=1732900123) supaya setiap kali kita mengedit style.css,
 // browser mengira itu file baru dan langsung menampilkan desain terbaru tanpa perlu tekan Ctrl+F5!
-$cssPath     = __DIR__ . '/../assets/style.css';
-$cssVer      = file_exists($cssPath) ? filemtime($cssPath) : time();
+$lokasiFileCss  = __DIR__ . '/../assets/style.css';
+$versiFileCss   = file_exists($lokasiFileCss) ? filemtime($lokasiFileCss) : time();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -65,20 +66,20 @@ $cssVer      = file_exists($cssPath) ? filemtime($cssPath) : time();
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- htmlspecialchars() berguna mengubah karakter seperti < atau > menjadi teks biasa agar halaman aman dari serangan hacker (XSS) -->
-<title><?= htmlspecialchars($pageTitle ?? 'I/O Service — PNJ', ENT_QUOTES, 'UTF-8') ?></title>
+<title><?= htmlspecialchars($judulHalaman ?? 'I/O Service — PNJ', ENT_QUOTES, 'UTF-8') ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..700;1,8..60,500..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= $prefix ?>assets/style.css?v=<?= $cssVer ?>">
+<link rel="stylesheet" href="<?= $awalanJalur ?>assets/style.css?v=<?= $versiFileCss ?>">
 </head>
 <body>
 
 <!-- KUMPULAN SIMBOL IKON SVG:
-     Kenapa ditaruh width="0" height="0" dan position:absolute?
+     Kenapa ditaruh width="0" height="0" dan class="svg-sprite" (position:absolute)?
      Karena tag <svg> ini adalah "gudang penyimpanan gambar ikon". Gambarnya disembunyikan di sini,
      lalu kapan pun kita butuh menampilkan ikon di tombol/menu, kita cukup panggil <svg class="ic"><use href="#i-namaikon"/></svg>
      tanpa perlu meng-copy kode garis koordinat (path) yang panjang berulang-ulang! -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<svg width="0" height="0" class="svg-sprite" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4L10 14M21 4l-6.5 16-4.5-6-6-4.5z"/></symbol>
 <symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3v9h9"/><path d="M20.4 15.5A9 9 0 1 1 8.5 3.6"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
@@ -105,22 +106,14 @@ $cssVer      = file_exists($cssPath) ? filemtime($cssPath) : time();
 <!-- ============ HEADER / BAR NAVIGASI ATAS ============ -->
 <!-- Menampilkan logo I/O Service, menu utama (Beranda, Outbound, Inbound, PDLN, FAQ), tombol bahasa ID/EN, dan tombol garis tiga (burger) -->
 <header class="top">
-  <a class="brand" href="<?= $prefix ?>index.php" data-go="home"><b>I</b><i>/</i><b>O</b><span>Service</span></a>
+  <a class="brand" href="<?= $awalanJalur ?>index.php" data-go="home"><b>I</b><i>/</i><b>O</b><span>Service</span></a>
   <nav class="nav" aria-label="Menu utama">
     <ul>
-<<<<<<< Updated upstream
-      <li><a href="<?= $prefix ?>index.php" data-go="home" data-page="home" data-i18n="n_home" class="<?= ($currentPage === 'index.php' && $prefix === '') ? 'active' : '' ?>">Beranda</a></li>
-      <li><a href="<?= $prefix ?>outbound-user.php" data-go="outbound" data-page="outbound" class="<?= $currentPage === 'outbound-user.php' ? 'active' : '' ?>">Outbound</a></li>
-      <li><a href="<?= $prefix ?>inbound-user.php" data-go="inbound" data-page="inbound" class="<?= $currentPage === 'inbound-user.php' ? 'active' : '' ?>">Inbound</a></li>
-      <li><a href="<?= $prefix ?>pdln-user.php" data-go="pdln" data-page="pdln" class="<?= $currentPage === 'pdln-user.php' ? 'active' : '' ?>">PDLN</a></li>
-      <li><a href="<?= $prefix ?>faq-user.php" data-go="faq" data-page="faq" class="<?= $currentPage === 'faq-user.php' ? 'active' : '' ?>">FAQ</a></li>
-=======
       <li><a href="<?= $awalanJalur ?>index.php" data-go="home" data-page="home" data-i18n="n_home" class="<?= ($halamanSaatIni === 'index.php' && $awalanJalur === '') ? 'active' : '' ?>">Beranda</a></li>
       <li><a href="<?= $awalanJalur ?>outbound-user.php" data-go="outbound" data-page="outbound" class="<?= ($halamanSaatIni === 'outbound-user.php' || ($halamanSaatIni === 'preview-surat.php' && $tipePratinjau !== 'inbound')) ? 'active' : '' ?>">Outbound</a></li>
       <li><a href="<?= $awalanJalur ?>inbound-user.php" data-go="inbound" data-page="inbound" class="<?= ($halamanSaatIni === 'inbound-user.php' || ($halamanSaatIni === 'preview-surat.php' && $tipePratinjau === 'inbound')) ? 'active' : '' ?>">Inbound</a></li>
       <li><a href="<?= $awalanJalur ?>pdln-user.php" data-go="pdln" data-page="pdln" class="<?= $halamanSaatIni === 'pdln-user.php' ? 'active' : '' ?>">PDLN</a></li>
       <li><a href="<?= $awalanJalur ?>index.php#faq" data-go="faq" data-page="faq">FAQ</a></li>
->>>>>>> Stashed changes
     </ul>
   </nav>
   <div class="tools">
@@ -139,20 +132,14 @@ $cssVer      = file_exists($cssPath) ? filemtime($cssPath) : time();
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="d-head"><span data-i18n="acc">Akun</span><button type="button" class="x" id="drawerClose" aria-label="Close">✕</button></div>
-  <div class="user" style="cursor:pointer" data-go="profile">
+  <div class="user" data-go="profile">
     <div class="avatar guest" id="avatar">?</div>
     <div><b id="uName" data-i18n="belum">Belum masuk</b><small id="uMeta" data-i18n="silakan">Silakan login untuk melanjutkan</small></div>
   </div>
   <div class="d-menu">
-<<<<<<< Updated upstream
-    <a href="<?= $prefix ?>profil-user/index.php?tab=profil" data-go="profile/profil"><i>01</i><span data-i18n="m_profil">Profil Saya</span></a>
-    <a href="<?= $prefix ?>profil-user/index.php?tab=pengajuan" data-go="profile/pengajuan"><i>02</i><span data-i18n="m_ajuan" id="drawer-label-pengajuan">Pengajuan Saya</span><em class="badge" style="font-style:normal">1</em></a>
-    <a href="<?= $prefix ?>profil-user/index.php?tab=notifikasi" data-go="profile/notifikasi"><i>03</i><span data-i18n="m_notif">Notifikasi</span><em class="badge" style="font-style:normal">2</em></a>
-=======
     <a href="<?= $awalanJalur ?>profil-user/index.php?tab=profil" data-go="profile/profil"><i>01</i><span data-i18n="m_profil">Profil Saya</span></a>
     <a href="<?= $awalanJalur ?>profil-user/index.php?tab=pengajuan" data-go="profile/pengajuan"><i>02</i><span data-i18n="m_ajuan" id="drawer-label-pengajuan">Pengajuan Saya</span></a>
     <a href="<?= $awalanJalur ?>profil-user/index.php?tab=notifikasi" data-go="profile/notifikasi"><i>03</i><span data-i18n="m_notif">Notifikasi</span></a>
->>>>>>> Stashed changes
   </div>
   <div class="d-lang"><span data-i18n="m_lang">Bahasa</span>
     <div class="lang"><button type="button" data-lang="id" class="on">ID</button><button type="button" data-lang="en">EN</button></div>

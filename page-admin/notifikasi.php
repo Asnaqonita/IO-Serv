@@ -179,17 +179,6 @@ include '../includes/admin-sidebar.php';
 
         <div>
           <?php if (!empty($daftarNotifikasiAdmin)): ?>
-<<<<<<< Updated upstream
-            <?php foreach ($daftarNotifikasiAdmin as $n): ?>
-              <div class="notif-item">
-                <span class="notif-dot <?= !empty($n['is_read']) ? 'done' : '' ?>"></span>
-                <div style="flex:1">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                    <b style="color:var(--t900);font-size:15px"><?= htmlspecialchars($n['judul'] ?? '') ?></b>
-                    <small style="color:var(--muted);font-size:12px"><?= htmlspecialchars($n['tgl_kirim'] ?? '') ?></small>
-                  </div>
-                  <p style="font-size:14px;color:var(--muted);margin-bottom:8px"><?= htmlspecialchars($n['pesan'] ?? '') ?></p>
-=======
             <?php foreach ($daftarNotifikasiAdmin as $itemNotif):
               $sudahBaca = !empty($itemNotif['is_read']) && $itemNotif['is_read'] !== 'f';
               $tglKirim  = !empty($itemNotif['tgl_kirim']) ? date('d M Y, H:i', strtotime((string)$itemNotif['tgl_kirim'])) : '-';
@@ -205,7 +194,6 @@ include '../includes/admin-sidebar.php';
                   <?php if (!empty($itemNotif['email_penerima'])): ?>
                     <small style="font-size:12px;color:var(--t700)">Penerima: <?= htmlspecialchars((string)$itemNotif['email_penerima'], ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars((string)($itemNotif['role_penerima'] ?? '-'), ENT_QUOTES, 'UTF-8') ?>)</small>
                   <?php endif; ?>
->>>>>>> Stashed changes
                 </div>
               </div>
             <?php endforeach; ?>

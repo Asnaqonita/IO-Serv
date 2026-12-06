@@ -140,17 +140,6 @@ include '../includes/admin-sidebar.php';
           </thead>
           <tbody>
             <?php if (!empty($daftarAkun)): ?>
-<<<<<<< Updated upstream
-              <?php foreach ($daftarAkun as $acc): ?>
-                <tr class="u-row" data-role="<?= htmlspecialchars($acc['role'] ?? 'mhs') ?>">
-                  <td>
-                    <b style="color:var(--t900)"><?= htmlspecialchars($acc['nama_lengkap'] ?? '-') ?></b>
-                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($acc['email'] ?? '-') ?></small>
-                  </td>
-                  <td><span class="st g-disetujui"><?= htmlspecialchars($acc['role'] ?? 'Mahasiswa PNJ') ?></span></td>
-                  <td><b><?= htmlspecialchars($acc['nim'] ?? $acc['nip'] ?? $acc['no_paspor'] ?? '-') ?></b></td>
-                  <td><?= htmlspecialchars($acc['jurusan'] ?? $acc['unit_kerja'] ?? $acc['home_institution'] ?? '-') ?></td>
-=======
               <?php foreach ($daftarAkun as $barisAkun): ?>
                 <tr class="u-row" data-role="<?= htmlspecialchars($barisAkun['role_key'], ENT_QUOTES, 'UTF-8') ?>">
                   <td>
@@ -160,7 +149,6 @@ include '../includes/admin-sidebar.php';
                   <td><span class="st <?= htmlspecialchars($barisAkun['badge_cls'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($barisAkun['role_label'], ENT_QUOTES, 'UTF-8') ?></span></td>
                   <td><b><?= htmlspecialchars($barisAkun['identitas'], ENT_QUOTES, 'UTF-8') ?></b></td>
                   <td><?= htmlspecialchars($barisAkun['unit'], ENT_QUOTES, 'UTF-8') ?></td>
->>>>>>> Stashed changes
                 </tr>
               <?php endforeach; ?>
             <?php else: ?>

@@ -45,10 +45,10 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'sso') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $identifier = trim($_POST['identifier'] ?? '');
-    $password   = $_POST['password'] ?? '';
+    $identitasMasuk = trim($_POST['identifier'] ?? '');
+    $kataSandi      = $_POST['password'] ?? '';
 
-    if (empty($identifier) || empty($password)) {
+    if (empty($identitasMasuk) || empty($kataSandi)) {
         $_SESSION['error'] = 'Silakan masukkan Identitas (NIM/NIP/Email/Username) dan Kata Sandi Anda!';
         header('Location: auth-login.php');
         exit;
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         //    supaya user yang mengetik email "Asna@PNJ.ac.id" tetap cocok dengan "asna@pnj.ac.id".
         // 3. Kita mengecek ke 7 kemungkinan kolom sekaligus (username, email, NIM, NIP, paspor tamu,
         //    paspor mahasiswa, dan paspor dosen) supaya user bebas login memakai identitas apa saja yang mereka ingat!
-        $sql = "SELECT u.id_user, u.username, u.email, u.password, u.role,
+        $perintahSql = "SELECT u.id_user, u.username, u.email, u.password, u.role,
                        COALESCE(m.nim, c.nip, ml.no_paspor) AS identitas_resmi
                 FROM users u
                 LEFT JOIN mahasiswa m ON u.id_user = m.id_user
@@ -78,42 +78,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                    OR LOWER(COALESCE(c.no_paspor, '')) = LOWER(:id7)
                 LIMIT 1";
 
-        $stmt = $conn->prepare($sql);
-        $stmt->execute([
-            ':id1' => $identifier,
-            ':id2' => $identifier,
-            ':id3' => $identifier,
-            ':id4' => $identifier,
-            ':id5' => $identifier,
-            ':id6' => $identifier,
-            ':id7' => $identifier
+        $pernyataanQuery = $koneksiDatabase->prepare($perintahSql);
+        $pernyataanQuery->execute([
+            ':id1' => $identitasMasuk,
+            ':id2' => $identitasMasuk,
+            ':id3' => $identitasMasuk,
+            ':id4' => $identitasMasuk,
+            ':id5' => $identitasMasuk,
+            ':id6' => $identitasMasuk,
+            ':id7' => $identitasMasuk
         ]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        $dataAkunPengguna = $pernyataanQuery->fetch(PDO::FETCH_ASSOC);
 
-        // PENJELASAN password_verify($password, $user['password']):
+        // PENJELASAN password_verify($kataSandi, $dataAkunPengguna['password']):
         // Di database, password user TIDAK disimpan dalam bentuk tulisan biasa (misal "rahasia123"),
         // melainkan sudah diacak (hash Bcrypt, contoh: "$2y$10$abcdef...").
         // Fungsi password_verify() bertugas mencocokkan apakah ketikan password user cocok dengan kode acak tersebut.
-        if ($user && !empty($user['password']) && password_verify($password, $user['password'])) {
-            // Hapus kolom password dari variabel $user sebelum disimpan ke Session demi keamanan
-            unset($user['password']);
+        if ($dataAkunPengguna && !empty($dataAkunPengguna['password']) && password_verify($kataSandi, $dataAkunPengguna['password'])) {
+            // Hapus kolom password dari variabel $dataAkunPengguna sebelum disimpan ke Session demi keamanan
+            unset($dataAkunPengguna['password']);
 
             // Tarik biodata lengkapnya (jurusan, prodi, no hp, dll.) menggunakan getFreshUserProfile()
-            $fullProfil = getFreshUserProfile($conn, $user['id_user']);
-            if (!empty($fullProfil)) {
-                $_SESSION['user']    = $fullProfil;
-                $_SESSION['user_id'] = $fullProfil['id_user'];
-                $_SESSION['role']    = $fullProfil['role'];
+            $profilLengkapPengguna = getFreshUserProfile($koneksiDatabase, $dataAkunPengguna['id_user']);
+            if (!empty($profilLengkapPengguna)) {
+                $_SESSION['user']    = $profilLengkapPengguna;
+                $_SESSION['user_id'] = $profilLengkapPengguna['id_user'];
+                $_SESSION['role']    = $profilLengkapPengguna['role'];
             } else {
-                $_SESSION['user_id'] = $user['id_user'];
-                $_SESSION['role']    = $user['role'];
+                $_SESSION['user_id'] = $dataAkunPengguna['id_user'];
+                $_SESSION['role']    = $dataAkunPengguna['role'];
                 $_SESSION['user']    = [
-                    'id_user'      => $user['id_user'],
-                    'id'           => $user['identitas_resmi'] ?: $user['id_user'],
-                    'username'     => $user['username'],
-                    'nama_lengkap' => $user['username'],
-                    'email'        => $user['email'],
-                    'role'         => $user['role']
+                    'id_user'      => $dataAkunPengguna['id_user'],
+                    'id'           => $dataAkunPengguna['identitas_resmi'] ?: $dataAkunPengguna['id_user'],
+                    'username'     => $dataAkunPengguna['username'],
+                    'nama_lengkap' => $dataAkunPengguna['username'],
+                    'email'        => $dataAkunPengguna['email'],
+                    'role'         => $dataAkunPengguna['role']
                 ];
             }
 
@@ -125,18 +125,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: auth-login.php');
             exit;
         }
-    } catch (PDOException $e) {
-        $_SESSION['error'] = 'Gagal melakukan autentikasi: ' . $e->getMessage();
+    } catch (PDOException $kesalahanDatabase) {
+        $_SESSION['error'] = 'Gagal melakukan autentikasi: ' . $kesalahanDatabase->getMessage();
         header('Location: auth-login.php');
         exit;
     }
 }
 
-$loginError   = $_SESSION['error'] ?? null;
-$loginSuccess = $_SESSION['success'] ?? null;
+$pesanKesalahanMasuk = $_SESSION['error'] ?? null;
+$pesanBerhasilMasuk  = $_SESSION['success'] ?? null;
 
-$prefix = '../';
-$pageTitle = 'Masuk Akun — I/O Service PNJ';
+$awalanJalur  = '../';
+$judulHalaman = 'Masuk Akun — I/O Service PNJ';
 include __DIR__ . '/../includes/header.php';
 ?>
 <!-- ============ HALAMAN LOGIN ============ -->
@@ -144,7 +144,7 @@ include __DIR__ . '/../includes/header.php';
   <div class="wrap">
     
     <div class="crumb">
-      <a href="<?= $prefix ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / 
+      <a href="<?= $awalanJalur ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / 
       <span>Autentikasi</span> / 
       <b>Masuk Akun</b>
     </div>
@@ -166,15 +166,15 @@ include __DIR__ . '/../includes/header.php';
           </div>
         </div>
 
-        <?php if (!empty($loginError)): ?>
-          <div style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;padding:10px 14px;border-radius:4px;font-size:12.5px;margin-bottom:16px;">
-            <?= htmlspecialchars($loginError); ?>
+        <?php if (!empty($pesanKesalahanMasuk)): ?>
+          <div class="flash-alert err">
+            <?= htmlspecialchars($pesanKesalahanMasuk); ?>
           </div>
         <?php endif; ?>
 
-        <?php if (!empty($loginSuccess)): ?>
-          <div style="background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7;padding:10px 14px;border-radius:4px;font-size:12.5px;margin-bottom:16px;">
-            <?= htmlspecialchars($loginSuccess); ?>
+        <?php if (!empty($pesanBerhasilMasuk)): ?>
+          <div class="flash-alert ok">
+            <?= htmlspecialchars($pesanBerhasilMasuk); ?>
           </div>
         <?php endif; ?>
 
@@ -192,11 +192,7 @@ include __DIR__ . '/../includes/header.php';
           <div class="f">
             <div class="lrow">
               <label for="loginPassword">Kata Sandi</label>
-<<<<<<< Updated upstream
-              <a href="<?= $prefix ?>faq-user.php" data-go="faq" class="auth-link-sm">Lupa kata sandi?</a>
-=======
               <a href="<?= $awalanJalur ?>index.php#faq" data-go="faq" class="auth-link-sm">Lupa kata sandi?</a>
->>>>>>> Stashed changes
             </div>
             <div class="input-with-icon pass-field">
               <svg class="input-ico ic"><use href="#i-lock"/></svg>
@@ -255,7 +251,7 @@ include __DIR__ . '/../includes/header.php';
 
         <div class="auth-footer-bar">
           <p>Belum memiliki akun? <a href="auth-register.php" data-go="register" class="auth-action-link">Daftar Akun Baru</a></p>
-          <a href="<?= $prefix ?>index.php" data-go="home" class="auth-back-link">
+          <a href="<?= $awalanJalur ?>index.php" data-go="home" class="auth-back-link">
             <span>← Kembali ke Beranda</span>
           </a>
         </div>

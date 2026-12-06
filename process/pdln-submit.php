@@ -1,30 +1,24 @@
 <?php
 /**
  * ============================================================================
- * PROSES PENGIRIMAN FORMULIR PENGAJUAN PDLN (process/pdln-submit.php)
+ * PROSES PENGIRIMAN FORMULIR PENGAJUAN PDLN NATIVE (process/pdln-submit.php)
  * ============================================================================
- * Halo Tim! File ini adalah target pengiriman (`action="process/pdln-submit.php"`)
- * dari formulir `#f-pdln` pada halaman `pdln-user.php` (Sub-menu Input Pengajuan).
+ * Menangani pengiriman dari formulir `#f-pdln` pada halaman `pdln-user.php`
+ * (hasil migrasi penuh dari `PdlnController->store()` & `PdlnModel->createPengajuan()`
+ * ke gaya PHP 8.2 Native + PDO PostgreSQL):
  *
- * DATA YANG DITERIMA FILE INI DARI FORM PDLN:
- * 1. Bagian 01 (Identitas Pemohon):
- *    `kategori_pemohon` ('mahasiswa' atau 'sivitas'), beserta biodata pemohon
- *    (`nama_lengkap`, `nim`/`nip`, `nidn`, `jurusan`/`unit_kerja`, `prodi`/`jabatan`,
- *    `pangkat_golongan`, `no_paspor`, `no_hp`, `email`/`email_pnj`).
- * 2. Bagian 02 (Detail Kegiatan Luar Negeri):
- *    `nama_kegiatan`, `jenis_kegiatan`, `negara_tujuan`, `institusi_tujuan`,
- *    `tgl_berangkat`, `tgl_pulang`, `sumber_dana`.
- * 3. Bagian 03 (Upload 12 Dokumen PDLN - `$_FILES`):
- *    `file_tor`, `file_memo`, `file_surat_tugas`, `file_undangan`, `file_jadwal`,
- *    `file_setneg`, `file_relevansi`, `file_pembiayaan`, `file_mou`, `file_brosur`,
- *    `file_bukti_reg`, `file_clearance`.
- * 4. Bagian 04 (Array Data Peserta Kegiatan - bisa 1 s/d 10 peserta):
- *    `nama_peserta[]`, `nip[]`, `nik[]`, `no_paspor_peserta[]`, `kategori_jabatan[]`,
- *    `jabatan[]`, `email[]`, `no_telp[]`, serta file `ktp[]` dan `paspor[]`.
+ * 1. Validasi metode request (`POST`), session login aktif, dan hak akses role
+ *    internal PNJ (`mahasiswa` atau `sivitas` — akun `eksternal` ditolak).
+ * 2. Validasi input wajib kegiatan luar negeri & urutan tanggal berangkat/pulang.
+ * 3. Validasi & upload dokumen syarat PDLN (PDF/JPG/JPEG/PNG, maks 5 MB) ke
+ *    folder `uploads/pdln/` (otomatis dibuat dengan permission `0755` bila belum
+ *    ada, nama file disanitasi & diberi ID unik agar bebas karakter spesial/duplikat).
+ * 4. Pemrosesan daftar peserta dinamis (1 s/d 10 peserta beserta file KTP/Paspor).
+ * 5. Penyimpanan transaksional (`beginTransaction` .. `commit`) ke tabel `pdln`
+ *    menggunakan PDO Prepared Statements & klausa PostgreSQL `RETURNING id_pdln`
+ *    dengan status awal `'baru'` dan `progres_persen = 0`.
  * ============================================================================
  */
-<<<<<<< Updated upstream
-=======
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -479,4 +473,3 @@ try {
     header('Location: ../pdln-user.php#pdln/input');
     exit;
 }
->>>>>>> Stashed changes

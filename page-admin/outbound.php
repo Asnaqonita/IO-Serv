@@ -162,21 +162,6 @@ include '../includes/admin-sidebar.php';
             </tr>
           </thead>
           <tbody>
-<<<<<<< Updated upstream
-            <?php if (!empty($daftarOutbound)): ?>
-              <?php foreach ($daftarOutbound as $row): ?>
-                <tr>
-                  <td>
-                    <b style="color:var(--t900)"><?= htmlspecialchars($row['nama_lengkap'] ?? '-') ?></b>
-                    <small style="display:block;color:var(--muted);font-size:12.5px"><?= htmlspecialchars($row['nim'] ?? '-') ?></small>
-                  </td>
-                  <td><?= htmlspecialchars(($row['jurusan'] ?? '-') . ' / ' . ($row['prodi'] ?? '-')) ?></td>
-                  <td><b><?= htmlspecialchars($row['jenis_layanan'] ?? '-') ?></b></td>
-                  <td><?= htmlspecialchars($row['negara_tujuan'] ?? '-') ?></td>
-                  <td><span class="st g-proses"><?= htmlspecialchars($row['status_outbound'] ?? 'Sedang Dicek') ?></span></td>
-                  <td style="text-align:right">
-                    <button type="button" onclick="openCheckModal('<?= htmlspecialchars($row['nama_lengkap'] ?? '', ENT_QUOTES) ?>', 'Mahasiswa PNJ (NIM: <?= htmlspecialchars($row['nim'] ?? '', ENT_QUOTES) ?>)', 'Outbound', '<?= htmlspecialchars($row['jenis_layanan'] ?? '', ENT_QUOTES) ?>', '<?= htmlspecialchars($row['negara_tujuan'] ?? '', ENT_QUOTES) ?>')" class="btn main" style="padding:6px 14px;font-size:11.5px">Periksa</button>
-=======
             <?php if (!empty($daftarOutboundTampil)): ?>
               <?php foreach ($daftarOutboundTampil as $barisOutbound):
                 $statusTeks = trim((string)($barisOutbound['status_outbound'] ?? ''));
@@ -205,7 +190,6 @@ include '../includes/admin-sidebar.php';
                   <td><span class="st <?= $kelasSt ?>"><?= htmlspecialchars($statusTeks, ENT_QUOTES, 'UTF-8') ?></span></td>
                   <td style="text-align:right">
                     <a href="preview-surat.php?type=outbound&amp;id=<?= (int)$barisOutbound['id_outbound'] ?>" class="btn main" style="padding:6px 14px;font-size:11.5px">Periksa</a>
->>>>>>> Stashed changes
                   </td>
                 </tr>
               <?php endforeach; ?>

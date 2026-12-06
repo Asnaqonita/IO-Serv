@@ -18,10 +18,6 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-<<<<<<< Updated upstream
-$prefix = $prefix ?? '../';
-$currentAdminPage = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
-=======
 // PENJAGA SESI ADMIN (SESSION GUARD):
 // Setiap halaman di dalam folder page-admin/ memanggil file header ini di baris atas.
 // Jika pengunjung membuka halaman admin mana pun (selain login.php) tanpa sesi login
@@ -38,7 +34,6 @@ $awalanJalur         = $awalanJalur ?? '../';
 // agar browser langsung memuat tampilan terbaru setelah CSS diperbarui.
 $lokasiFileCss       = __DIR__ . '/../assets/admin.css';
 $versiFileCss        = file_exists($lokasiFileCss) ? filemtime($lokasiFileCss) : time();
->>>>>>> Stashed changes
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -49,11 +44,7 @@ $versiFileCss        = file_exists($lokasiFileCss) ? filemtime($lokasiFileCss) :
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..700;1,8..60,500..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet">
-<<<<<<< Updated upstream
-<link rel="stylesheet" href="<?= $prefix ?>assets/admin.css">
-=======
 <link rel="stylesheet" href="<?= $awalanJalur ?>assets/admin.css?v=<?= $versiFileCss ?>">
->>>>>>> Stashed changes
 </head>
 <body>
 
@@ -73,22 +64,12 @@ $versiFileCss        = file_exists($lokasiFileCss) ? filemtime($lokasiFileCss) :
   </a>
   <nav class="nav" aria-label="Menu navigasi admin">
     <ul>
-<<<<<<< Updated upstream
-      <li><a href="dashboard.php" onclick="switchTab('dashboard'); return false;" id="nav-dashboard" class="<?= $currentAdminPage === 'dashboard.php' ? 'active' : '' ?>">Beranda</a></li>
-      <li><a href="outbound.php" onclick="switchTab('outbound'); return false;" id="nav-outbound" class="<?= $currentAdminPage === 'outbound.php' ? 'active' : '' ?>">Outbound</a></li>
-      <li><a href="inbound.php" onclick="switchTab('inbound'); return false;" id="nav-inbound" class="<?= $currentAdminPage === 'inbound.php' ? 'active' : '' ?>">Inbound</a></li>
-      <li><a href="pdln.php" onclick="switchTab('pdln'); return false;" id="nav-pdln" class="<?= $currentAdminPage === 'pdln.php' ? 'active' : '' ?>">PDLN</a></li>
-      <li><a href="akun.php" onclick="switchTab('akun'); return false;" id="nav-akun" class="<?= $currentAdminPage === 'akun.php' ? 'active' : '' ?>">Data Akun</a></li>
-      <li><a href="faq.php" onclick="switchTab('faq'); return false;" id="nav-faq" class="<?= $currentAdminPage === 'faq.php' ? 'active' : '' ?>">FAQ</a></li>
-      <li><a href="ticketing.php" onclick="switchTab('loket'); return false;" id="nav-loket" class="<?= $currentAdminPage === 'ticketing.php' ? 'active' : '' ?>">Loket</a></li>
-=======
       <li><a href="dashboard.php" onclick="switchTab('dashboard'); return false;" id="nav-dashboard" class="<?= $halamanAdminSaatIni === 'dashboard.php' ? 'active' : '' ?>">Beranda</a></li>
       <li><a href="outbound.php" onclick="switchTab('outbound'); return false;" id="nav-outbound" class="<?= ($halamanAdminSaatIni === 'outbound.php' || ($halamanAdminSaatIni === 'preview-surat.php' && ($tipePratinjauAdmin ?? 'outbound') !== 'inbound')) ? 'active' : '' ?>">Outbound</a></li>
       <li><a href="inbound.php" onclick="switchTab('inbound'); return false;" id="nav-inbound" class="<?= ($halamanAdminSaatIni === 'inbound.php' || ($halamanAdminSaatIni === 'preview-surat.php' && ($tipePratinjauAdmin ?? '') === 'inbound')) ? 'active' : '' ?>">Inbound</a></li>
       <li><a href="pdln.php" onclick="switchTab('pdln'); return false;" id="nav-pdln" class="<?= ($halamanAdminSaatIni === 'pdln.php' || $halamanAdminSaatIni === 'pdln-detail.php') ? 'active' : '' ?>">PDLN</a></li>
       <li><a href="akun.php" onclick="switchTab('akun'); return false;" id="nav-akun" class="<?= $halamanAdminSaatIni === 'akun.php' ? 'active' : '' ?>">Akun</a></li>
       <li><a href="ticketing.php" onclick="switchTab('ticketing'); return false;" id="nav-ticketing" class="<?= $halamanAdminSaatIni === 'ticketing.php' ? 'active' : '' ?>">Ticket</a></li>
->>>>>>> Stashed changes
     </ul>
   </nav>
   <div class="tools">

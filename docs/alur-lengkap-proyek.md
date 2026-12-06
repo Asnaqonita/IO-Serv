@@ -65,7 +65,7 @@ Berikut adalah komponen teknis yang menjalankan proyek ini di komputer lokal:
 2. PostgreSQL (Database: io_service_1_db) dan Koneksi PDO (config/database.php)
    Seluruh data akun dan profil disimpan di PostgreSQL pada port 5432.
    File config/database.php membuka koneksi menggunakan PDO (PHP Data Objects)
-   yang disimpan di dalam variabel $conn.
+   yang disimpan di dalam variabel $koneksiDatabase.
    Kelebihan PDO di proyek ini adalah fitur Prepared Statement (:id_user,
    :email, :nim) yang memisahkan perintah SQL dari ketikan user, sehingga
    database aman dari serangan SQL Injection.
@@ -205,12 +205,12 @@ Pada halaman registrasi, calon pengguna memilih salah satu dari 2 kategori:
 Saat tombol Daftar ditekan, PHP menjalankan langkah berikut:
 - Mengecek lewat fungsi checkDuplicate() apakah NIM/NIP/Paspor, Username,
   atau Email sudah pernah dipakai akun lain.
-- Membuka transaksi database ($conn->beginTransaction()) supaya penyimpanan
+- Membuka transaksi database ($koneksiDatabase->beginTransaction()) supaya penyimpanan
   ke 2 tabel berjalan aman.
 - Mengenkripsi password dengan password_hash(..., PASSWORD_BCRYPT).
 - Menyimpan akun ke tabel induk users dan mengambil id_user baru, lalu
   menyimpan detail biodatanya ke tabel mahasiswa, civitas, atau mahasiswa_luar.
-- Menyimpan perubahan ($conn->commit()), langsung mengaktifkan session login
+- Menyimpan perubahan ($koneksiDatabase->commit()), langsung mengaktifkan session login
   pengguna, dan mengarahkan ke halaman Portal Profil (profil-user/index.php).
 
 

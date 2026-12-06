@@ -1,16 +1,19 @@
 <?php
 /**
  * ============================================================================
- * ENDPOINT DATA STATISTIK & GRAFIK DASHBOARD PDLN (process/pdln-statistik.php)
+ * HELPER QUERY & ENDPOINT STATISTIK DASHBOARD PDLN (process/pdln-statistik.php)
  * ============================================================================
- * Halo Tim! File ini disiapkan sebagai endpoint JSON yang dipanggil oleh fungsi
- * `fetchPdlnStatistik()` di `assets/script.js` untuk menyuplai data statistik
- * real-time dari database PostgreSQL ke Dashboard PDLN (Total SP Setneg,
- * Total Paspor Dinas, Total Laporan, Distribusi Status, dan Top Negara Tujuan).
+ * File ini menyediakan fungsi-fungsi PHP Native berbasis PDO PostgreSQL untuk:
+ * 1. Memastikan skema kolom tambahan pada tabel `pdln` tersedia (`ensurePdlnSchema`).
+ * 2. Memetakan nilai `status_pdln` secara konsisten (case-insensitive) ke kode
+ *    tahapan standar dan persentase progres kelipatan 20% (`mapPdlnStatusAndProgress`).
+ * 3. Mengambil daftar pengajuan PDLN milik pengguna yang sedang login (`getPdlnByUser`)
+ *    untuk menyuplai grafik Dashboard PDLN, Tabel Progress, & Riwayat Profil.
+ * 4. Mengambil seluruh daftar pengajuan PDLN beserta statistik dinamis untuk
+ *    Dashboard Admin (`getAllPdlnForAdmin`, `getPdlnDashboardStats`).
+ * 5. Melayani request JSON langsung dari `fetchPdlnStatistik()` di `assets/script.js`.
  * ============================================================================
  */
-<<<<<<< Updated upstream
-=======
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -551,4 +554,3 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'pdln-statistik.php') {
     }
     exit;
 }
->>>>>>> Stashed changes

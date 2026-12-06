@@ -22,28 +22,28 @@
 // ==========================================
 // 1. KONFIGURASI KREDENSIAL DATABASE
 // ==========================================
-$host     = 'localhost';          // Alamat server database lokal di komputer kita
-$port     = '5432';               // Port standar bawaan PostgreSQL
-$db_name  = 'io_service_1_db';    // Nama database yang dibuat di pgAdmin
-$username = 'postgres';           // Username default PostgreSQL
-$pass     = '';                   // Isi dengan password pgAdmin kalian jika memakai password
+$hostDatabase         = 'localhost';          // Alamat server database lokal di komputer kita
+$portDatabase         = '5432';               // Port standar bawaan PostgreSQL
+$namaDatabase         = 'io_service_1_db';    // Nama database yang dibuat di pgAdmin
+$namaPenggunaDatabase = 'postgres';           // Username default PostgreSQL
+$kataSandiDatabase    = '';                   // Isi dengan password pgAdmin kalian jika memakai password
 
 // ==========================================
 // 2. KONEKSI PDO POSTGRESQL
 // ==========================================
 try {
     // Menyusun kalimat alamat koneksi (DSN / Data Source Name) untuk PostgreSQL
-    $dsn  = "pgsql:host=$host;port=$port;dbname=$db_name";
+    $alamatKoneksiDsn = "pgsql:host=$hostDatabase;port=$portDatabase;dbname=$namaDatabase";
 
-    // Membuat objek koneksi database bernama $conn yang nanti dipakai di file-file lain
-    $conn = new PDO($dsn, $username, $pass);
+    // Membuat objek koneksi database bernama $koneksiDatabase yang nanti dipakai di file-file lain
+    $koneksiDatabase = new PDO($alamatKoneksiDsn, $namaPenggunaDatabase, $kataSandiDatabase);
 
     // Kalau ada query SQL yang gagal/error, langsung lemparkan pesan Exception (jangan diam saja)
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $koneksiDatabase->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    // Setiap kali mengambil data (fetch), kembalikan dalam bentuk array asosiatif ($row['nama_kolom'])
-    $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-} catch (PDOException $exception) {
+    // Setiap kali mengambil data (fetch), kembalikan dalam bentuk array asosiatif ($barisData['nama_kolom'])
+    $koneksiDatabase->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+} catch (PDOException $kesalahanKoneksi) {
     // Jika database belum dinyalakan atau nama DB salah, hentikan program dan tampilkan pesan ini
-    die("Koneksi Database Lokal Gagal: " . $exception->getMessage());
+    die("Koneksi Database Lokal Gagal: " . $kesalahanKoneksi->getMessage());
 }

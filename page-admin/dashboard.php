@@ -4,23 +4,11 @@
  * HALAMAN DASHBOARD UTAMA ADMIN KUI PNJ (page-admin/dashboard.php)
  * ============================================================================
  * Halo Tim! File ini adalah halaman ringkasan utama untuk petugas Administrator KUI.
- *
- * ALUR KERJA FILE INI:
- * 1. Memuat `admin-header.php` (navbar atas) dan `admin-sidebar.php` (drawer kanan).
- * 2. Menampilkan Hero Banner & Galeri Foto Kegiatan Internasional (`#galTrack`).
- * 3. Menampilkan 3 Kartu Pintasan Layanan (01 Outbound, 02 Inbound, 03 PDLN)
- *    lengkap dengan badge jumlah berkas baru yang masuk.
- * 4. Menampilkan 3 Kotak Statistik KPI (Total Pengajuan Masuk, Perlu Dicek Admin,
- *    dan Surat Selesai & Siap Diambil).
- * 5. Menampilkan 3 Panel Visual: Grafik Donut Status Pengajuan, Grafik Batang
- *    Rincian per Layanan & Jumlah Akun Database, serta Kartu Highlight Pengajuan
- *    Terbaru yang bisa langsung diklik tombol "Periksa Sekarang"-nya.
- * 6. Menyertakan `modal-check.php` dan `admin-footer.php` di bagian bawah.
+ * Seluruh angka statistik KPI, badge layanan (Outbound, Inbound, PDLN), grafik
+ * Donut SVG, rincian layanan & akun terdaftar, serta highlight pengajuan terbaru
+ * dihitung secara dinamis dari database PostgreSQL (`io_service_1_db`).
  * ============================================================================
  */
-<<<<<<< Updated upstream
-$statistikKpi = $statistikKpi ?? [];
-=======
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -248,7 +236,6 @@ $lebarBarOutbound       = (int)round(($jumlahOutbound / $jumlahLayananTertinggi)
 $lebarBarInbound        = (int)round(($jumlahInbound / $jumlahLayananTertinggi) * 100);
 $lebarBarPdln           = (int)round(($jumlahPdln / $jumlahLayananTertinggi) * 100);
 
->>>>>>> Stashed changes
 include '../includes/admin-header.php';
 include '../includes/admin-sidebar.php';
 ?>
@@ -310,7 +297,7 @@ include '../includes/admin-sidebar.php';
       <button type="button" class="card" onclick="switchTab('outbound')">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <span class="big">01</span>
-          <span class="bdg">5 Baru</span>
+          <span class="bdg"><?= (int)$jumlahBaruOutbound ?> Baru</span>
         </div>
         <h3>Outbound</h3>
         <p>Civitas PNJ mengurus dokumen yang butuh izin negara: paspor, visa, dan surat izin keluar negeri.</p>
@@ -319,7 +306,7 @@ include '../includes/admin-sidebar.php';
       <button type="button" class="card y" onclick="switchTab('inbound')">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <span class="big">02</span>
-          <span class="bdg" style="background:var(--t300)">3 Baru</span>
+          <span class="bdg" style="background:var(--t300)"><?= (int)$jumlahBaruInbound ?> Baru</span>
         </div>
         <h3>Inbound</h3>
         <p>Pihak eksternal dan luar negeri mengajukan kunjungan, kolaborasi, atau kegiatan di PNJ.</p>
@@ -328,7 +315,7 @@ include '../includes/admin-sidebar.php';
       <button type="button" class="card" onclick="switchTab('pdln')">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <span class="big">03</span>
-          <span class="bdg">2 Baru</span>
+          <span class="bdg"><?= (int)$jumlahBaruPdln ?> Baru</span>
         </div>
         <h3>PDLN</h3>
         <p>Pengajuan Perjalanan Dinas Luar Negeri untuk seminar, studi banding, pelatihan, dan riset.</p>
@@ -340,51 +327,54 @@ include '../includes/admin-sidebar.php';
     <div class="kpis">
       <div class="kpi">
         <span class="k-l">Total Pengajuan Masuk</span>
-        <b class="k-v"><?= htmlspecialchars((string)($statistikKpi['total_masuk'] ?? '12')) ?></b>
+        <b class="k-v"><?= htmlspecialchars((string)($statistikKpi['total_masuk'] ?? 0)) ?></b>
         <span class="k-s">Semester berjalan</span>
       </div>
       <div class="kpi">
         <span class="k-l">Perlu Dicek Admin</span>
-        <b class="k-v" style="color:#C48400"><?= htmlspecialchars((string)($statistikKpi['perlu_dicek'] ?? '5')) ?></b>
+        <b class="k-v" style="color:#C48400"><?= htmlspecialchars((string)($statistikKpi['perlu_dicek'] ?? 0)) ?></b>
         <span class="k-s" style="color:#92400E">Menunggu verifikasi berkas</span>
       </div>
       <div class="kpi">
         <span class="k-l">Surat Selesai &amp; Siap Diambil</span>
-        <b class="k-v" style="color:var(--t600)"><?= htmlspecialchars((string)($statistikKpi['siap_diambil'] ?? '4')) ?></b>
+        <b class="k-v" style="color:var(--t600)"><?= htmlspecialchars((string)($statistikKpi['siap_diambil'] ?? 0)) ?></b>
         <span class="k-s" style="color:var(--t700)">Tersedia PDF &amp; fisik di loket</span>
       </div>
     </div>
 
     <!-- 3 VISUAL PANELS -->
     <div class="panels">
-      <!-- Status Donut:
-           PENJELASAN GRAFIK DONUT SVG (stroke-dasharray & stroke-dashoffset):
-           - Lingkaran SVG ini punya jari-jari r="70". Rumus keliling lingkaran = 2 x 3.14 x 70 ≈ 440 piksel.
-           - stroke-dasharray="146 294" artinya: gambar busur warna sepanjang 146 piksel (33% dari 440), lalu sisakan 294 piksel kosong.
-           - stroke-dashoffset="-146" pada lingkaran kedua artinya: mulai menggambar busur warna kedua tepat setelah titik ke-146,
-             sehingga ke-4 warna busur menyambung rapi membentuk satu lingkaran donat utuh! -->
+      <!-- Status Donut Dinamis dari PostgreSQL -->
       <section class="panel">
         <h3>Status Pengajuan</h3>
         <div class="donut">
           <svg viewBox="0 0 200 200" role="group">
             <circle class="ring" cx="100" cy="100" r="70" />
-            <circle class="arc" cx="100" cy="100" r="70" stroke="var(--t600)" stroke-dasharray="146 294" stroke-dashoffset="0" />
-            <circle class="arc" cx="100" cy="100" r="70" stroke="var(--y)" stroke-dasharray="183 257" stroke-dashoffset="-146" />
-            <circle class="arc" cx="100" cy="100" r="70" stroke="var(--t300)" stroke-dasharray="73 367" stroke-dashoffset="-329" />
-            <circle class="arc" cx="100" cy="100" r="70" stroke="var(--red)" stroke-dasharray="38 402" stroke-dashoffset="-402" />
-            <text class="dn" x="100" y="106">12</text>
+            <?php if ($panjangBusurSelesai > 0): ?>
+              <circle class="arc" cx="100" cy="100" r="70" stroke="var(--t600)" stroke-dasharray="<?= $panjangBusurSelesai . ' ' . round($kelilingLingkaran - $panjangBusurSelesai, 2) ?>" stroke-dashoffset="0" />
+            <?php endif; ?>
+            <?php if ($panjangBusurDicek > 0): ?>
+              <circle class="arc" cx="100" cy="100" r="70" stroke="var(--y)" stroke-dasharray="<?= $panjangBusurDicek . ' ' . round($kelilingLingkaran - $panjangBusurDicek, 2) ?>" stroke-dashoffset="<?= $geserBusurDicek ?>" />
+            <?php endif; ?>
+            <?php if ($panjangBusurTandaTangan > 0): ?>
+              <circle class="arc" cx="100" cy="100" r="70" stroke="var(--t300)" stroke-dasharray="<?= $panjangBusurTandaTangan . ' ' . round($kelilingLingkaran - $panjangBusurTandaTangan, 2) ?>" stroke-dashoffset="<?= $geserBusurTandaTangan ?>" />
+            <?php endif; ?>
+            <?php if ($panjangBusurRevisi > 0): ?>
+              <circle class="arc" cx="100" cy="100" r="70" stroke="var(--red)" stroke-dasharray="<?= $panjangBusurRevisi . ' ' . round($kelilingLingkaran - $panjangBusurRevisi, 2) ?>" stroke-dashoffset="<?= $geserBusurRevisi ?>" />
+            <?php endif; ?>
+            <text class="dn" x="100" y="106"><?= (int)$totalPengajuanMasuk ?></text>
             <text class="dl" x="100" y="126">BERKAS</text>
           </svg>
         </div>
         <ul class="lg">
-          <li class="lgr"><i style="background:var(--t600)"></i><span>Selesai / Terbit</span><b>4</b><em>33%</em></li>
-          <li class="lgr"><i style="background:var(--y)"></i><span>Sedang Dicek</span><b>5</b><em>42%</em></li>
-          <li class="lgr"><i style="background:var(--t300)"></i><span>Proses TTD</span><b>2</b><em>17%</em></li>
-          <li class="lgr"><i style="background:var(--red)"></i><span>Perlu Revisi</span><b>1</b><em>8%</em></li>
+          <li class="lgr"><i style="background:var(--t600)"></i><span>Selesai / Terbit</span><b><?= (int)$jumlahStatusSelesai ?></b><em><?= $persentaseSelesai ?>%</em></li>
+          <li class="lgr"><i style="background:var(--y)"></i><span>Sedang Dicek</span><b><?= (int)$jumlahStatusDicek ?></b><em><?= $persentaseDicek ?>%</em></li>
+          <li class="lgr"><i style="background:var(--t300)"></i><span>Proses TTD</span><b><?= (int)$jumlahStatusTandaTangan ?></b><em><?= $persentaseTandaTangan ?>%</em></li>
+          <li class="lgr"><i style="background:var(--red)"></i><span>Perlu Revisi</span><b><?= (int)$jumlahStatusRevisi ?></b><em><?= $persentaseRevisi ?>%</em></li>
         </ul>
       </section>
 
-      <!-- Rincian Layanan -->
+      <!-- Rincian Layanan & Akun Database -->
       <section class="panel">
         <h3>Rincian per Layanan &amp; Akun</h3>
         <ul class="rank">
@@ -393,8 +383,8 @@ include '../includes/admin-sidebar.php';
             <div style="flex:1">
               <span class="rk-name">Outbound (Paspor/Visa/Izin)</span>
               <div class="rk-bar">
-                <i style="width:75%;background:var(--t600)"></i>
-                <b>5</b>
+                <i style="width:<?= $lebarBarOutbound ?>%;background:var(--t600)"></i>
+                <b><?= (int)$jumlahOutbound ?></b>
               </div>
             </div>
           </li>
@@ -403,8 +393,8 @@ include '../includes/admin-sidebar.php';
             <div style="flex:1">
               <span class="rk-name">Inbound (Tamu &amp; Delegasi)</span>
               <div class="rk-bar">
-                <i style="width:45%;background:var(--t400)"></i>
-                <b>3</b>
+                <i style="width:<?= $lebarBarInbound ?>%;background:var(--t400)"></i>
+                <b><?= (int)$jumlahInbound ?></b>
               </div>
             </div>
           </li>
@@ -413,17 +403,17 @@ include '../includes/admin-sidebar.php';
             <div style="flex:1">
               <span class="rk-name">PDLN (Dosen &amp; Tendik)</span>
               <div class="rk-bar">
-                <i style="width:60%;background:var(--y)"></i>
-                <b>4</b>
+                <i style="width:<?= $lebarBarPdln ?>%;background:var(--y)"></i>
+                <b><?= (int)$jumlahPdln ?></b>
               </div>
             </div>
           </li>
         </ul>
         <div style="margin-top:18px;padding-top:14px;border-top:1px dashed var(--t300);font-size:13.5px;color:var(--muted)">
           <b style="display:block;margin-bottom:6px;color:var(--t800);text-transform:uppercase;font-size:11px;letter-spacing:.08em">Terdaftar di Database:</b>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Mahasiswa PNJ:</span><b style="color:var(--t900)">180 Akun</b></div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Sivitas Dosen/Tendik:</span><b style="color:var(--t900)">42 Akun</b></div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Pihak Eksternal/Luar:</span><b style="color:var(--t900)">26 Akun</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Mahasiswa PNJ:</span><b style="color:var(--t900)"><?= (int)$jumlahAkunMahasiswa ?> Akun</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Sivitas Dosen/Tendik:</span><b style="color:var(--t900)"><?= (int)$jumlahAkunSivitas ?> Akun</b></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Pihak Eksternal/Luar:</span><b style="color:var(--t900)"><?= (int)$jumlahAkunEksternal ?> Akun</b></div>
         </div>
       </section>
 
@@ -432,34 +422,27 @@ include '../includes/admin-sidebar.php';
         <h3>Pengajuan Terbaru</h3>
         <div class="hl">
           <span class="hl-m"><svg width="15" height="15"><use href="#i-hourglass"/></svg> Menunggu Dicek</span>
-          <b class="hl-n">5 Berkas</b>
+          <b class="hl-n"><?= (int)$jumlahStatusDicek ?> Berkas</b>
           <span class="hl-c">Segera periksa kelengkapan lampiran pemohon</span>
         </div>
-        <div class="nw">
-          <span class="st g-proses" style="font-size:11px;padding:2px 7px">● BARU MASUK</span>
-          <b>Asna Qonita (Outbound)</b>
-          <p><svg width="15" height="15"><use href="#i-globe"/></svg> Rekomendasi Paspor &amp; Visa • Malaysia</p>
-          <button type="button" onclick="openCheckModal('Asna Qonita', 'Mahasiswa PNJ (NIM: 2507411018)', 'Outbound', 'Surat Rekomendasi Paspor &amp; Visa', 'Malaysia')" class="btn main" style="margin-top:12px;width:100%;font-size:11.5px;padding:9px 16px">
-            Periksa Sekarang &rarr;
-          </button>
-        </div>
+        <?php if ($pengajuanTerbaru !== null): ?>
+          <div class="nw">
+            <span class="st g-proses" style="font-size:11px;padding:2px 7px">● <?= htmlspecialchars($pengajuanTerbaru['status'], ENT_QUOTES, 'UTF-8') ?></span>
+            <b><?= htmlspecialchars($pengajuanTerbaru['nama'] . ' (' . $pengajuanTerbaru['layanan'] . ')', ENT_QUOTES, 'UTF-8') ?></b>
+            <p><svg width="15" height="15"><use href="#i-globe"/></svg> <?= htmlspecialchars($pengajuanTerbaru['judul'] . ' • ' . $pengajuanTerbaru['negara'], ENT_QUOTES, 'UTF-8') ?></p>
+            <button type="button" onclick="openCheckModal('<?= htmlspecialchars($pengajuanTerbaru['nama'], ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars($pengajuanTerbaru['role'], ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars($pengajuanTerbaru['layanan'], ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars($pengajuanTerbaru['judul'], ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars($pengajuanTerbaru['negara'], ENT_QUOTES, 'UTF-8') ?>')" class="btn main" style="margin-top:12px;width:100%;font-size:11.5px;padding:9px 16px">
+              Periksa Sekarang &rarr;
+            </button>
+          </div>
+        <?php else: ?>
+          <div class="nw">
+            <p style="color:var(--muted)">Belum ada berkas pengajuan yang masuk.</p>
+          </div>
+        <?php endif; ?>
       </section>
     </div>
   </div>
 
-<<<<<<< Updated upstream
-    <!-- SHORTCUTS -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:60px">
-      <div onclick="switchTab('loket')" style="background:#fff;border:1.5px solid var(--t200);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.25s" onmouseover="this.style.borderColor='var(--t600)';this.style.boxShadow='4px 4px 0 var(--t200)'" onmouseout="this.style.borderColor='var(--t200)';this.style.boxShadow='none'">
-        <div style="display:flex;align-items:center;gap:14px">
-          <span style="width:32px;height:32px;background:var(--t600);color:#fff;display:grid;place-items:center;font-weight:700">&gt;</span>
-          <div>
-            <h4 style="font:700 17px var(--serif);color:var(--t800)">Loket Pengambilan Surat Fisik</h4>
-            <span style="font-size:13px;color:var(--muted)">4 Surat selesai siap diambil pemohon</span>
-          </div>
-        </div>
-        <span class="btn ghost" style="padding:6px 14px;font-size:11px">Buka &rarr;</span>
-=======
   <section class="admin-faq-ticket" id="faq">
     <div class="admin-faq-ticket-grid">
       <div class="admin-faq-list">
@@ -470,7 +453,6 @@ include '../includes/admin-sidebar.php';
             <p><?= htmlspecialchars($itemTanyaJawab['answer'], ENT_QUOTES, 'UTF-8') ?></p>
           </details>
         <?php endforeach; ?>
->>>>>>> Stashed changes
       </div>
 
       <div class="panel admin-ticket-latest">

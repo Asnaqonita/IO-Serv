@@ -7,13 +7,6 @@
  * di PostgreSQL (tanpa data dummy dan tanpa simulasi toast palsu).
  * ============================================================================
  */
-<<<<<<< Updated upstream
-$profilAdmin = $profilAdmin ?? ($_SESSION['admin_user'] ?? []);
-$namaAdmin   = htmlspecialchars((string)($profilAdmin['nama_admin'] ?? 'Admin I/O PNJ'), ENT_QUOTES, 'UTF-8');
-$nipAdmin    = htmlspecialchars((string)($profilAdmin['nip'] ?? '198506142010121003'), ENT_QUOTES, 'UTF-8');
-$emailAdmin  = htmlspecialchars((string)($profilAdmin['email_admin'] ?? 'admin.io@pnj.ac.id'), ENT_QUOTES, 'UTF-8');
-$hpAdmin     = htmlspecialchars((string)($profilAdmin['no_hp'] ?? '+62 812-3456-7890'), ENT_QUOTES, 'UTF-8');
-=======
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -145,7 +138,6 @@ $inisialAdmin = strtoupper(substr(trim($namaAdmin) !== '' ? trim($namaAdmin) : '
 $pesanSukses = $_SESSION['success'] ?? null;
 $pesanError  = $_SESSION['error'] ?? null;
 unset($_SESSION['success'], $_SESSION['error']);
->>>>>>> Stashed changes
 
 include '../includes/admin-header.php';
 include '../includes/admin-sidebar.php';
@@ -223,13 +215,8 @@ include '../includes/admin-sidebar.php';
                 <input type="email" name="email_admin" id="profEmailAdmin" value="<?= htmlspecialchars($emailAdmin, ENT_QUOTES, 'UTF-8') ?>" required>
               </div>
               <div class="f">
-<<<<<<< Updated upstream
-                <label>No. HP Layanan Loket</label>
-                <input type="text" name="no_hp" value="<?= $hpAdmin ?>" required>
-=======
                 <label for="profPasswordBaru">Kata Sandi Baru (Opsional)</label>
                 <input type="password" name="password_baru" id="profPasswordBaru" placeholder="Kosongkan jika tidak diubah" autocomplete="new-password">
->>>>>>> Stashed changes
               </div>
             </div>
             <button type="submit" class="btn main" style="margin-top:8px">Simpan Perubahan Profil</button>

@@ -42,9 +42,9 @@ if (!empty($_SESSION['user_id']) || !empty($_SESSION['user']['id_user'])) {
 // Sebelum mendaftarkan akun baru, kita wajib mengecek apakah Username, Email, atau Nomor Identitas
 // (NIM / NIP / Paspor) yang diketik sudah pernah dipakai oleh akun lain di database.
 // Kalau query ini menemukan 1 baris saja (LIMIT 1), berarti datanya kembar dan pendaftaran harus ditolak.
-function checkDuplicate(PDO $conn, string $username, string $email, string $identitas)
+function checkDuplicate(PDO $koneksiDatabase, string $namaPengguna, string $alamatEmail, string $nomorIdentitas)
 {
-    $sql = "SELECT u.username, u.email, 
+    $perintahSql = "SELECT u.username, u.email, 
                    COALESCE(m.nim, c.nip, ml.no_paspor) AS identitas_resmi
             FROM users u
             LEFT JOIN mahasiswa m ON u.id_user = m.id_user
@@ -56,366 +56,360 @@ function checkDuplicate(PDO $conn, string $username, string $email, string $iden
                OR LOWER(c.nip) = LOWER(:id2)
                OR LOWER(ml.no_paspor) = LOWER(:id3)
             LIMIT 1";
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([
-        ':username' => trim($username),
-        ':email'    => trim($email),
-        ':id1'      => trim($identitas),
-        ':id2'      => trim($identitas),
-        ':id3'      => trim($identitas)
+    $pernyataanQuery = $koneksiDatabase->prepare($perintahSql);
+    $pernyataanQuery->execute([
+        ':username' => trim($namaPengguna),
+        ':email'    => trim($alamatEmail),
+        ':id1'      => trim($nomorIdentitas),
+        ':id2'      => trim($nomorIdentitas),
+        ':id3'      => trim($nomorIdentitas)
     ]);
-    return $stmt->fetch(PDO::FETCH_ASSOC);
+    return $pernyataanQuery->fetch(PDO::FETCH_ASSOC);
 }
 
 // FUNGSI PENDAFTARAN SIVITAS INTERNAL PNJ — MAHASISWA, DOSEN, & TENDIK (registerInternal):
-function registerInternal(PDO $conn, array $data): array
+function registerInternal(PDO $koneksiDatabase, array $dataMasukan): array
 {
     try {
-        // PENJELASAN $conn->beginTransaction():
+        // PENJELASAN $koneksiDatabase->beginTransaction():
         // Saat daftar akun baru, kita harus menyimpan data ke 2 tabel berurutan:
         //   Langkah 1: Simpan ke tabel induk `users`
         //   Langkah 2: Simpan ke tabel detail `mahasiswa` (atau `civitas`)
         // Fungsi beginTransaction() mengaktifkan "Mode Paket Aman": kalau Langkah 1 berhasil tapi
-        // tiba-tiba Langkah 2 gagal/error, maka Langkah 1 otomatis dibatalkan ($conn->rollBack() di blok catch)
+        // tiba-tiba Langkah 2 gagal/error, maka Langkah 1 otomatis dibatalkan ($koneksiDatabase->rollBack() di blok catch)
         // supaya tidak ada akun "setengah jadi" yang nyangkut di tabel users!
-        $conn->beginTransaction();
+        $koneksiDatabase->beginTransaction();
 
-        $subRole = strtolower(trim($data['sub_role'] ?? ''));
-        if (!in_array($subRole, ['mahasiswa', 'dosen', 'tendik'], true)) {
+        $subPeran = strtolower(trim($dataMasukan['sub_role'] ?? ''));
+        if (!in_array($subPeran, ['mahasiswa', 'dosen', 'tendik'], true)) {
             throw new Exception("Silakan pilih Status Sivitas (Mahasiswa, Dosen, atau Tendik) terlebih dahulu.");
         }
 
         // Di database tabel users, dosen dan tendik sama-sama disimpan dengan nama role 'sivitas'
-        $dbRole = ($subRole === 'mahasiswa') ? 'mahasiswa' : 'sivitas';
+        $peranDatabase = ($subPeran === 'mahasiswa') ? 'mahasiswa' : 'sivitas';
 
-        if ($dbRole === 'mahasiswa') {
-            $identitas = trim($data['nim'] ?? $data['id'] ?? '');
-            $email     = trim($data['email'] ?? '');
+        if ($peranDatabase === 'mahasiswa') {
+            $nomorIdentitas = trim($dataMasukan['nim'] ?? $dataMasukan['id'] ?? '');
+            $alamatEmail    = trim($dataMasukan['email'] ?? '');
         } else {
-            $identitas = trim($data['nip'] ?? $data['id'] ?? '');
-            $email     = trim($data['email_pnj'] ?? $data['email'] ?? '');
+            $nomorIdentitas = trim($dataMasukan['nip'] ?? $dataMasukan['id'] ?? '');
+            $alamatEmail    = trim($dataMasukan['email_pnj'] ?? $dataMasukan['email'] ?? '');
         }
 
-        $namaLengkap = trim($data['nama_lengkap'] ?? '');
-        $username    = !empty($data['username']) ? trim($data['username']) : $identitas;
-        $password    = $data['password'] ?? '';
+        $namaLengkap  = trim($dataMasukan['nama_lengkap'] ?? '');
+        $namaPengguna = !empty($dataMasukan['username']) ? trim($dataMasukan['username']) : $nomorIdentitas;
+        $kataSandi    = $dataMasukan['password'] ?? '';
 
-        if (empty($identitas) || empty($email) || empty($namaLengkap) || empty($username) || empty($password)) {
+        if (empty($nomorIdentitas) || empty($alamatEmail) || empty($namaLengkap) || empty($namaPengguna) || empty($kataSandi)) {
             throw new Exception("Harap lengkapi seluruh kolom wajib pada formulir pendaftaran Sivitas PNJ.");
         }
 
-        if (checkDuplicate($conn, $username, $email, $identitas)) {
+        if (checkDuplicate($koneksiDatabase, $namaPengguna, $alamatEmail, $nomorIdentitas)) {
             throw new Exception("Akun dengan NIM/NIP, Username, atau Email tersebut sudah terdaftar!");
         }
 
         // Acak (hash) password asli menggunakan algoritma Bcrypt sebelum disimpan ke database
-        $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+        $kataSandiTerenkripsi = password_hash($kataSandi, PASSWORD_BCRYPT);
 
         // PENJELASAN "RETURNING id_user" (Fitur keren PostgreSQL):
         // Saat kita INSERT baris baru ke tabel `users`, PostgreSQL otomatis membuatkan nomor urut `id_user` baru.
         // Kata kunci `RETURNING id_user` meminta PostgreSQL langsung mengembalikan nomor `id_user` yang baru
-        // saja dibuat tersebut, lalu kita tangkap dengan `$stmtUser->fetchColumn()` untuk dipakai di tabel `mahasiswa`/`civitas`!
-        $sqlUser = "INSERT INTO users (username, email, password, role) 
+        // saja dibuat tersebut, lalu kita tangkap dengan `$pernyataanPengguna->fetchColumn()` untuk dipakai di tabel `mahasiswa`/`civitas`!
+        $sqlSimpanPengguna = "INSERT INTO users (username, email, password, role) 
                     VALUES (:username, :email, :password, :role) 
                     RETURNING id_user";
-        $stmtUser = $conn->prepare($sqlUser);
-        $stmtUser->execute([
-            ':username' => $username,
-            ':email'    => $email,
-            ':password' => $hashedPassword,
-            ':role'     => $dbRole
+        $pernyataanPengguna = $koneksiDatabase->prepare($sqlSimpanPengguna);
+        $pernyataanPengguna->execute([
+            ':username' => $namaPengguna,
+            ':email'    => $alamatEmail,
+            ':password' => $kataSandiTerenkripsi,
+            ':role'     => $peranDatabase
         ]);
-        $id_user = $stmtUser->fetchColumn();
+        $idPenggunaBaru = $pernyataanPengguna->fetchColumn();
 
-        if ($dbRole === 'mahasiswa') {
+        if ($peranDatabase === 'mahasiswa') {
             // Kalau kolom angkatan kosong, tebak tahun angkatan dari 2 angka pertama NIM (misal NIM "24074..." -> angkatan 2024)
-            $angkatan      = (!empty($data['angkatan']) && is_numeric($data['angkatan']))
-                             ? intval($data['angkatan'])
-                             : (is_numeric(substr($identitas, 0, 2)) ? intval('20' . substr($identitas, 0, 2)) : null);
+            $tahunAngkatan        = (!empty($dataMasukan['angkatan']) && is_numeric($dataMasukan['angkatan']))
+                             ? intval($dataMasukan['angkatan'])
+                             : (is_numeric(substr($nomorIdentitas, 0, 2)) ? intval('20' . substr($nomorIdentitas, 0, 2)) : null);
             // Ubah koma menjadi titik pada input IPK (misal mahasiswa mengetik "3,85" otomatis diubah jadi "3.85" agar diterima database)
-            $ipkRaw        = isset($data['ipk']) ? str_replace(',', '.', trim((string)$data['ipk'])) : '';
-            $ipk           = ($ipkRaw !== '' && is_numeric($ipkRaw)) ? floatval($ipkRaw) : null;
-            $tglLahir      = !empty($data['tanggal_lahir']) ? $data['tanggal_lahir'] : null;
-            $tempatLahir   = !empty($data['tempat_lahir']) ? trim($data['tempat_lahir']) : null;
-            $jenisKelamin  = !empty($data['jenis_kelamin']) ? trim($data['jenis_kelamin']) : null;
-            $jurusan       = trim($data['jurusan'] ?? '');
-            $prodi         = trim($data['prodi'] ?? '');
-            $noPaspor      = !empty($data['no_paspor']) ? trim($data['no_paspor']) : null;
-            $noHp          = trim($data['no_hp'] ?? '');
-            $alamat        = !empty($data['alamat']) ? trim($data['alamat']) : null;
-            $tahunAkademik = !empty($data['tahun_akademik']) ? trim((string)$data['tahun_akademik']) : null;
+            $indeksPrestasiMentah = isset($dataMasukan['ipk']) ? str_replace(',', '.', trim((string)$dataMasukan['ipk'])) : '';
+            $indeksPrestasi       = ($indeksPrestasiMentah !== '' && is_numeric($indeksPrestasiMentah)) ? floatval($indeksPrestasiMentah) : null;
+            $tanggalLahir         = !empty($dataMasukan['tanggal_lahir']) ? $dataMasukan['tanggal_lahir'] : null;
+            $tempatLahir          = !empty($dataMasukan['tempat_lahir']) ? trim($dataMasukan['tempat_lahir']) : null;
+            $jenisKelamin         = !empty($dataMasukan['jenis_kelamin']) ? trim($dataMasukan['jenis_kelamin']) : null;
+            $jurusan              = trim($dataMasukan['jurusan'] ?? '');
+            $programStudi         = trim($dataMasukan['prodi'] ?? '');
+            $nomorPaspor          = !empty($dataMasukan['no_paspor']) ? trim($dataMasukan['no_paspor']) : null;
+            $nomorTelepon         = trim($dataMasukan['no_hp'] ?? '');
+            $alamatDomisili       = !empty($dataMasukan['alamat']) ? trim($dataMasukan['alamat']) : null;
+            $tahunAkademik        = !empty($dataMasukan['tahun_akademik']) ? trim((string)$dataMasukan['tahun_akademik']) : null;
 
-<<<<<<< Updated upstream
-            ensureProfilSchema($conn);
-
-            $sqlMhs = "INSERT INTO mahasiswa (
-=======
             $sqlSimpanMahasiswa = "INSERT INTO mahasiswa (
->>>>>>> Stashed changes
                             nim, id_user, nama_lengkap, tempat_lahir, tanggal_lahir, 
                             jenis_kelamin, jurusan, prodi, angkatan, tahun_akademik, ipk, no_paspor, no_hp, alamat
                        ) VALUES (
                             :nim, :id_user, :nama_lengkap, :tempat_lahir, :tanggal_lahir, 
                             :jenis_kelamin, :jurusan, :prodi, :angkatan, :tahun_akademik, :ipk, :no_paspor, :no_hp, :alamat
                        )";
-            $stmtMhs = $conn->prepare($sqlMhs);
-            $stmtMhs->execute([
-                ':nim'            => $identitas,
-                ':id_user'        => $id_user,
+            $pernyataanMahasiswa = $koneksiDatabase->prepare($sqlSimpanMahasiswa);
+            $pernyataanMahasiswa->execute([
+                ':nim'            => $nomorIdentitas,
+                ':id_user'        => $idPenggunaBaru,
                 ':nama_lengkap'   => $namaLengkap,
                 ':tempat_lahir'   => $tempatLahir,
-                ':tanggal_lahir'  => $tglLahir,
+                ':tanggal_lahir'  => $tanggalLahir,
                 ':jenis_kelamin'  => $jenisKelamin,
                 ':jurusan'        => $jurusan,
-                ':prodi'          => $prodi,
-                ':angkatan'       => $angkatan,
+                ':prodi'          => $programStudi,
+                ':angkatan'       => $tahunAngkatan,
                 ':tahun_akademik' => $tahunAkademik,
-                ':ipk'            => $ipk,
-                ':no_paspor'      => $noPaspor,
-                ':no_hp'          => $noHp,
-                ':alamat'         => $alamat
+                ':ipk'            => $indeksPrestasi,
+                ':no_paspor'      => $nomorPaspor,
+                ':no_hp'          => $nomorTelepon,
+                ':alamat'         => $alamatDomisili
             ]);
 
-            $conn->commit();
+            $koneksiDatabase->commit();
 
             return [
-                'id_user'        => $id_user,
-                'username'       => $username,
+                'id_user'        => $idPenggunaBaru,
+                'username'       => $namaPengguna,
                 'role'           => 'mahasiswa',
                 'sub_role'       => 'mahasiswa',
-                'id'             => $identitas,
-                'nim'            => $identitas,
+                'id'             => $nomorIdentitas,
+                'nim'            => $nomorIdentitas,
                 'nama_lengkap'   => $namaLengkap,
-                'email'          => $email,
-                'no_hp'          => $noHp,
-                'no_paspor'      => $noPaspor,
+                'email'          => $alamatEmail,
+                'no_hp'          => $nomorTelepon,
+                'no_paspor'      => $nomorPaspor,
                 'jurusan'        => $jurusan,
-                'prodi'          => $prodi,
+                'prodi'          => $programStudi,
                 'tempat_lahir'   => $tempatLahir,
-                'tanggal_lahir'  => $tglLahir,
+                'tanggal_lahir'  => $tanggalLahir,
                 'jenis_kelamin'  => $jenisKelamin,
-                'angkatan'       => $angkatan,
+                'angkatan'       => $tahunAngkatan,
                 'tahun_akademik' => (string)($tahunAkademik ?? ''),
-                'ipk'            => $ipk,
-                'alamat'         => $alamat
+                'ipk'            => $indeksPrestasi,
+                'alamat'         => $alamatDomisili
             ];
         } else {
-            $nidn            = !empty($data['nidn']) ? trim($data['nidn']) : null;
-            $gelarDepan      = !empty($data['gelar_depan']) ? trim($data['gelar_depan']) : null;
-            $gelarBelakang   = !empty($data['gelar_belakang']) ? trim($data['gelar_belakang']) : null;
-            $jabatan         = trim($data['jabatan'] ?? ($subRole === 'dosen' ? 'Dosen PNJ' : 'Tenaga Kependidikan'));
-            $pangkatGolongan = !empty($data['pangkat_golongan']) ? trim($data['pangkat_golongan']) : null;
-            $unitKerja       = trim($data['unit_kerja'] ?? '');
-            $noPaspor        = !empty($data['no_paspor']) ? trim($data['no_paspor']) : null;
-            $noHp            = trim($data['no_hp'] ?? '');
-            $alamat          = !empty($data['alamat']) ? trim($data['alamat']) : null;
+            $nomorNidn       = !empty($dataMasukan['nidn']) ? trim($dataMasukan['nidn']) : null;
+            $gelarDepan      = !empty($dataMasukan['gelar_depan']) ? trim($dataMasukan['gelar_depan']) : null;
+            $gelarBelakang   = !empty($dataMasukan['gelar_belakang']) ? trim($dataMasukan['gelar_belakang']) : null;
+            $jabatanPegawai  = trim($dataMasukan['jabatan'] ?? ($subPeran === 'dosen' ? 'Dosen PNJ' : 'Tenaga Kependidikan'));
+            $pangkatGolongan = !empty($dataMasukan['pangkat_golongan']) ? trim($dataMasukan['pangkat_golongan']) : null;
+            $unitKerja       = trim($dataMasukan['unit_kerja'] ?? '');
+            $nomorPaspor     = !empty($dataMasukan['no_paspor']) ? trim($dataMasukan['no_paspor']) : null;
+            $nomorTelepon    = trim($dataMasukan['no_hp'] ?? '');
+            $alamatDomisili  = !empty($dataMasukan['alamat']) ? trim($dataMasukan['alamat']) : null;
 
-            $sqlCiv = "INSERT INTO civitas (
+            $sqlSimpanSivitas = "INSERT INTO civitas (
                             nip, id_user, nidn, nama_lengkap, gelar_depan, gelar_belakang, 
                             jabatan, pangkat_golongan, unit_kerja, no_paspor, no_hp, email_pnj, alamat
                        ) VALUES (
                             :nip, :id_user, :nidn, :nama_lengkap, :gelar_depan, :gelar_belakang, 
                             :jabatan, :pangkat_golongan, :unit_kerja, :no_paspor, :no_hp, :email_pnj, :alamat
                        )";
-            $stmtCiv = $conn->prepare($sqlCiv);
-            $stmtCiv->execute([
-                ':nip'              => $identitas,
-                ':id_user'          => $id_user,
-                ':nidn'             => $nidn,
+            $pernyataanSivitas = $koneksiDatabase->prepare($sqlSimpanSivitas);
+            $pernyataanSivitas->execute([
+                ':nip'              => $nomorIdentitas,
+                ':id_user'          => $idPenggunaBaru,
+                ':nidn'             => $nomorNidn,
                 ':nama_lengkap'     => $namaLengkap,
                 ':gelar_depan'      => $gelarDepan,
                 ':gelar_belakang'   => $gelarBelakang,
-                ':jabatan'          => $jabatan,
+                ':jabatan'          => $jabatanPegawai,
                 ':pangkat_golongan' => $pangkatGolongan,
                 ':unit_kerja'       => $unitKerja,
-                ':no_paspor'        => $noPaspor,
-                ':no_hp'            => $noHp,
-                ':email_pnj'        => $email,
-                ':alamat'           => $alamat
+                ':no_paspor'        => $nomorPaspor,
+                ':no_hp'            => $nomorTelepon,
+                ':email_pnj'        => $alamatEmail,
+                ':alamat'           => $alamatDomisili
             ]);
 
-            $conn->commit();
+            $koneksiDatabase->commit();
 
-            $fullName = trim(($gelarDepan ? $gelarDepan . ' ' : '') . $namaLengkap)
+            $namaLengkapDenganGelar = trim(($gelarDepan ? $gelarDepan . ' ' : '') . $namaLengkap)
                         . ($gelarBelakang ? ', ' . $gelarBelakang : '');
 
             return [
-                'id_user'          => $id_user,
-                'username'         => $username,
+                'id_user'          => $idPenggunaBaru,
+                'username'         => $namaPengguna,
                 'role'             => 'sivitas',
-                'sub_role'         => $subRole,
-                'id'               => $identitas,
-                'nip'              => $identitas,
-                'nidn'             => $nidn,
+                'sub_role'         => $subPeran,
+                'id'               => $nomorIdentitas,
+                'nip'              => $nomorIdentitas,
+                'nidn'             => $nomorNidn,
                 'nama_asli'        => $namaLengkap,
-                'nama_lengkap'     => $fullName,
+                'nama_lengkap'     => $namaLengkapDenganGelar,
                 'gelar_depan'      => $gelarDepan,
                 'gelar_belakang'   => $gelarBelakang,
-                'email'            => $email,
-                'email_pnj'        => $email,
-                'no_hp'            => $noHp,
-                'no_paspor'        => $noPaspor,
-                'jabatan'          => $jabatan,
+                'email'            => $alamatEmail,
+                'email_pnj'        => $alamatEmail,
+                'no_hp'            => $nomorTelepon,
+                'no_paspor'        => $nomorPaspor,
+                'jabatan'          => $jabatanPegawai,
                 'pangkat_golongan' => $pangkatGolongan,
                 'unit_kerja'       => $unitKerja,
-                'alamat'           => $alamat
+                'alamat'           => $alamatDomisili
             ];
         }
-    } catch (Exception $e) {
-        if ($conn->inTransaction()) {
-            $conn->rollBack();
+    } catch (Exception $kesalahanPendaftaran) {
+        if ($koneksiDatabase->inTransaction()) {
+            $koneksiDatabase->rollBack();
         }
-        throw new Exception($e->getMessage());
+        throw new Exception($kesalahanPendaftaran->getMessage());
     }
 }
 
-function registerEksternal(PDO $conn, array $data): array
+function registerEksternal(PDO $koneksiDatabase, array $dataMasukan): array
 {
     try {
-        $conn->beginTransaction();
+        $koneksiDatabase->beginTransaction();
 
-        $noPaspor        = trim($data['no_paspor'] ?? '');
-        $email           = trim($data['email'] ?? '');
-        $fullName        = trim($data['full_name'] ?? $data['nama_lengkap'] ?? '');
-        $homeInstitution = trim($data['home_institution'] ?? '-');
-        $countryOrigin   = trim($data['country_origin'] ?? $data['nationality'] ?? 'International');
-        $nationality     = trim($data['nationality'] ?? $countryOrigin);
-        $phoneNumber     = trim($data['phone_number'] ?? $data['no_hp'] ?? '-');
-        $password        = $data['password'] ?? '';
+        $nomorPaspor      = trim($dataMasukan['no_paspor'] ?? '');
+        $alamatEmail      = trim($dataMasukan['email'] ?? '');
+        $namaLengkapTamu  = trim($dataMasukan['full_name'] ?? $dataMasukan['nama_lengkap'] ?? '');
+        $institusiAsal    = trim($dataMasukan['home_institution'] ?? '-');
+        $negaraAsal       = trim($dataMasukan['country_origin'] ?? $dataMasukan['nationality'] ?? 'International');
+        $kewarganegaraan  = trim($dataMasukan['nationality'] ?? $negaraAsal);
+        $nomorTelepon     = trim($dataMasukan['phone_number'] ?? $dataMasukan['no_hp'] ?? '-');
+        $kataSandi        = $dataMasukan['password'] ?? '';
 
         // Jika user eksternal tidak mengisi username, buat username otomatis dari nomor paspor
         // dengan membuang semua karakter selain huruf, angka, dan garis bawah (preg_replace).
-        // Kalau masih kosong juga, ambil bagian depan alamat email sebelum tanda '@' (explode('@', $email)[0]).
-        $username = !empty($data['username'])
-                    ? trim($data['username'])
-                    : strtolower(preg_replace('/[^a-zA-Z0-9_]/', '', $noPaspor));
-        if (empty($username) && !empty($email)) {
-            $username = strtolower(explode('@', $email)[0]);
+        // Kalau masih kosong juga, ambil bagian depan alamat email sebelum tanda '@' (explode('@', $alamatEmail)[0]).
+        $namaPengguna = !empty($dataMasukan['username'])
+                    ? trim($dataMasukan['username'])
+                    : strtolower(preg_replace('/[^a-zA-Z0-9_]/', '', $nomorPaspor));
+        if (empty($namaPengguna) && !empty($alamatEmail)) {
+            $namaPengguna = strtolower(explode('@', $alamatEmail)[0]);
         }
 
-        if (empty($noPaspor) || empty($email) || empty($fullName) || empty($password)) {
+        if (empty($nomorPaspor) || empty($alamatEmail) || empty($namaLengkapTamu) || empty($kataSandi)) {
             throw new Exception("Please complete all required fields for external registration.");
         }
 
-        if (checkDuplicate($conn, $username, $email, $noPaspor)) {
+        if (checkDuplicate($koneksiDatabase, $namaPengguna, $alamatEmail, $nomorPaspor)) {
             throw new Exception("Nomor Paspor, Username, atau Email tersebut sudah terdaftar!");
         }
 
-        $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+        $kataSandiTerenkripsi = password_hash($kataSandi, PASSWORD_BCRYPT);
 
-        $sqlUser = "INSERT INTO users (username, email, password, role) 
+        $sqlSimpanPengguna = "INSERT INTO users (username, email, password, role) 
                     VALUES (:username, :email, :password, 'eksternal') 
                     RETURNING id_user";
-        $stmtUser = $conn->prepare($sqlUser);
-        $stmtUser->execute([
-            ':username' => $username,
-            ':email'    => $email,
-            ':password' => $hashedPassword
+        $pernyataanPengguna = $koneksiDatabase->prepare($sqlSimpanPengguna);
+        $pernyataanPengguna->execute([
+            ':username' => $namaPengguna,
+            ':email'    => $alamatEmail,
+            ':password' => $kataSandiTerenkripsi
         ]);
-        $id_user = $stmtUser->fetchColumn();
+        $idPenggunaBaru = $pernyataanPengguna->fetchColumn();
 
-        $sqlExt = "INSERT INTO mahasiswa_luar (
+        $sqlSimpanEksternal = "INSERT INTO mahasiswa_luar (
                         no_paspor, id_user, full_name, nationality, home_institution, 
                         country_origin, phone_number
                    ) VALUES (
                         :no_paspor, :id_user, :full_name, :nationality, :home_institution, 
                         :country_origin, :phone_number
                    )";
-        $stmtExt = $conn->prepare($sqlExt);
-        $stmtExt->execute([
-            ':no_paspor'        => $noPaspor,
-            ':id_user'          => $id_user,
-            ':full_name'        => $fullName,
-            ':nationality'      => $nationality ?: 'International',
-            ':home_institution' => $homeInstitution ?: '-',
-            ':country_origin'   => $countryOrigin ?: 'International',
-            ':phone_number'     => $phoneNumber ?: '-'
+        $pernyataanEksternal = $koneksiDatabase->prepare($sqlSimpanEksternal);
+        $pernyataanEksternal->execute([
+            ':no_paspor'        => $nomorPaspor,
+            ':id_user'          => $idPenggunaBaru,
+            ':full_name'        => $namaLengkapTamu,
+            ':nationality'      => $kewarganegaraan ?: 'International',
+            ':home_institution' => $institusiAsal ?: '-',
+            ':country_origin'   => $negaraAsal ?: 'International',
+            ':phone_number'     => $nomorTelepon ?: '-'
         ]);
 
-        $conn->commit();
+        $koneksiDatabase->commit();
 
         return [
-            'id_user'          => $id_user,
-            'username'         => $username,
+            'id_user'          => $idPenggunaBaru,
+            'username'         => $namaPengguna,
             'role'             => 'eksternal',
-            'id'               => $noPaspor,
-            'no_paspor'        => $noPaspor,
-            'full_name'        => $fullName,
-            'nama_lengkap'     => $fullName,
-            'email'            => $email,
-            'no_hp'            => $phoneNumber,
-            'phone_number'     => $phoneNumber,
-            'home_institution' => $homeInstitution,
-            'country_origin'   => $countryOrigin,
-            'nationality'      => $nationality
+            'id'               => $nomorPaspor,
+            'no_paspor'        => $nomorPaspor,
+            'full_name'        => $namaLengkapTamu,
+            'nama_lengkap'     => $namaLengkapTamu,
+            'email'            => $alamatEmail,
+            'no_hp'            => $nomorTelepon,
+            'phone_number'     => $nomorTelepon,
+            'home_institution' => $institusiAsal,
+            'country_origin'   => $negaraAsal,
+            'nationality'      => $kewarganegaraan
         ];
-    } catch (Exception $e) {
-        if ($conn->inTransaction()) {
-            $conn->rollBack();
+    } catch (Exception $kesalahanPendaftaran) {
+        if ($koneksiDatabase->inTransaction()) {
+            $koneksiDatabase->rollBack();
         }
-        throw new Exception($e->getMessage());
+        throw new Exception($kesalahanPendaftaran->getMessage());
     }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $type     = $_GET['type'] ?? '';
-    $password = $_POST['password'] ?? '';
-    $passConf = $_POST['password_confirmation'] ?? '';
+    $jenisPendaftaran     = $_GET['type'] ?? '';
+    $kataSandi            = $_POST['password'] ?? '';
+    $konfirmasiKataSandi  = $_POST['password_confirmation'] ?? '';
 
-    if ($type === 'pnj') {
-        $subRole = trim($_POST['sub_role'] ?? '');
+    if ($jenisPendaftaran === 'pnj') {
+        $subPeran = trim($_POST['sub_role'] ?? '');
 
-        if (empty($subRole)) {
+        if (empty($subPeran)) {
             $_SESSION['error'] = 'Silakan pilih Status Sivitas (Mahasiswa, Dosen, atau Tendik) terlebih dahulu!';
             header('Location: auth-register.php');
             exit;
         }
-        if (strlen($password) < 8) {
+        if (strlen($kataSandi) < 8) {
             $_SESSION['error'] = 'Kata sandi baru minimal harus 8 karakter!';
             header('Location: auth-register.php');
             exit;
         }
-        if ($password !== $passConf) {
+        if ($kataSandi !== $konfirmasiKataSandi) {
             $_SESSION['error'] = 'Konfirmasi kata sandi tidak cocok!';
             header('Location: auth-register.php');
             exit;
         }
 
         try {
-            $user                = registerInternal($conn, $_POST);
-            $_SESSION['user_id'] = $user['id_user'];
-            $_SESSION['role']    = $user['role'];
-            $_SESSION['user']    = $user;
-            $_SESSION['success'] = 'Pendaftaran Sivitas PNJ berhasil! Selamat datang, ' . $user['nama_lengkap'] . '.';
+            $dataPenggunaBaru    = registerInternal($koneksiDatabase, $_POST);
+            $_SESSION['user_id'] = $dataPenggunaBaru['id_user'];
+            $_SESSION['role']    = $dataPenggunaBaru['role'];
+            $_SESSION['user']    = $dataPenggunaBaru;
+            $_SESSION['success'] = 'Pendaftaran Sivitas PNJ berhasil! Selamat datang, ' . $dataPenggunaBaru['nama_lengkap'] . '.';
             header('Location: ../profil-user/index.php');
             exit;
-        } catch (Exception $e) {
-            $_SESSION['error'] = $e->getMessage();
+        } catch (Exception $kesalahanPendaftaran) {
+            $_SESSION['error'] = $kesalahanPendaftaran->getMessage();
             header('Location: auth-register.php');
             exit;
         }
-    } elseif ($type === 'ext') {
-        if (strlen($password) < 8) {
+    } elseif ($jenisPendaftaran === 'ext') {
+        if (strlen($kataSandi) < 8) {
             $_SESSION['error'] = 'Password must be at least 8 characters!';
             header('Location: auth-register.php');
             exit;
         }
-        if ($password !== $passConf) {
+        if ($kataSandi !== $konfirmasiKataSandi) {
             $_SESSION['error'] = 'Password confirmation does not match!';
             header('Location: auth-register.php');
             exit;
         }
 
         try {
-            $user                = registerEksternal($conn, $_POST);
-            $_SESSION['user_id'] = $user['id_user'];
-            $_SESSION['role']    = $user['role'];
-            $_SESSION['user']    = $user;
-            $_SESSION['success'] = 'Registration successful! Welcome to I/O Service PNJ, ' . $user['nama_lengkap'] . '.';
+            $dataPenggunaBaru    = registerEksternal($koneksiDatabase, $_POST);
+            $_SESSION['user_id'] = $dataPenggunaBaru['id_user'];
+            $_SESSION['role']    = $dataPenggunaBaru['role'];
+            $_SESSION['user']    = $dataPenggunaBaru;
+            $_SESSION['success'] = 'Registration successful! Welcome to I/O Service PNJ, ' . $dataPenggunaBaru['nama_lengkap'] . '.';
             header('Location: ../profil-user/index.php');
             exit;
-        } catch (Exception $e) {
-            $_SESSION['error'] = $e->getMessage();
+        } catch (Exception $kesalahanPendaftaran) {
+            $_SESSION['error'] = $kesalahanPendaftaran->getMessage();
             header('Location: auth-register.php');
             exit;
         }
@@ -425,10 +419,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$regError = $_SESSION['error'] ?? null;
+$pesanKesalahanRegistrasi = $_SESSION['error'] ?? null;
 
-$prefix    = '../';
-$pageTitle = 'Daftar Akun Baru — I/O Service PNJ';
+$awalanJalur  = '../';
+$judulHalaman = 'Daftar Akun Baru — I/O Service PNJ';
 include __DIR__ . '/../includes/header.php';
 ?>
 
@@ -437,7 +431,7 @@ include __DIR__ . '/../includes/header.php';
   <div class="wrap">
     
     <div class="crumb">
-      <a href="<?= $prefix ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / 
+      <a href="<?= $awalanJalur ?>index.php" data-go="home" data-i18n="n_home">Beranda</a> / 
       <span>Autentikasi</span> / 
       <b>Registrasi Akun</b>
     </div>
@@ -449,9 +443,9 @@ include __DIR__ . '/../includes/header.php';
 
     <div class="reg-container">
 
-      <?php if (!empty($regError)): ?>
-        <div style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;padding:12px 16px;border-radius:4px;font-size:13px;margin-bottom:20px;">
-          <?= htmlspecialchars($regError); ?>
+      <?php if (!empty($pesanKesalahanRegistrasi)): ?>
+        <div class="flash-alert err">
+          <?= htmlspecialchars($pesanKesalahanRegistrasi); ?>
         </div>
       <?php endif; ?>
       
@@ -515,7 +509,7 @@ include __DIR__ . '/../includes/header.php';
             <i class="dash"></i>
           </div>
 
-          <div class="grid" style="margin-bottom: 24px;">
+          <div class="grid reg-role-grid">
             <div class="f full">
               <label for="pnjRole">Status Sivitas</label>
               <select name="sub_role" id="pnjRole" required onchange="toggleRegisterPnjRole(this.value)">
@@ -528,12 +522,12 @@ include __DIR__ . '/../includes/header.php';
             </div>
           </div>
 
-          <div id="reg-role-placeholder" style="background:#F8FAFC;border:1px dashed #CBD5E1;padding:18px;border-radius:4px;text-align:center;color:#64748B;font-size:13px;margin-bottom:16px;">
+          <div id="reg-role-placeholder" class="reg-role-placeholder">
             Silakan pilih <b>Status Sivitas</b> di atas (Mahasiswa, Dosen, atau Tendik) untuk memunculkan formulir isian identitas yang sesuai.
           </div>
 
           <!-- 1A. Form Isian Khusus Mahasiswa PNJ -->
-          <div id="reg-fields-mahasiswa" class="grid" style="display: none;">
+          <div id="reg-fields-mahasiswa" class="grid is-hidden">
             <div class="f">
               <label for="regMhsNim">NIM (Nomor Induk Mahasiswa)</label>
               <input type="text" name="nim" id="regMhsNim" maxlength="20" required placeholder="Contoh: 2107411001" inputmode="numeric" disabled>
@@ -621,7 +615,7 @@ include __DIR__ . '/../includes/header.php';
           </div>
 
           <!-- 1B. Form Isian Khusus Dosen PNJ -->
-          <div id="reg-fields-dosen" class="grid" style="display: none;">
+          <div id="reg-fields-dosen" class="grid is-hidden">
             <div class="f">
               <label for="regDsnNip">NIP (Nomor Induk Pegawai)</label>
               <input type="text" name="nip" id="regDsnNip" maxlength="30" required placeholder="Contoh: 197804122005011002" inputmode="numeric" disabled>
@@ -707,7 +701,7 @@ include __DIR__ . '/../includes/header.php';
           </div>
 
           <!-- 1C. Form Isian Khusus Tendik PNJ -->
-          <div id="reg-fields-tendik" class="grid" style="display: none;">
+          <div id="reg-fields-tendik" class="grid is-hidden">
             <div class="f">
               <label for="regTdkNip">NIP / NRP Pegawai Tendik</label>
               <input type="text" name="nip" id="regTdkNip" maxlength="30" required placeholder="Contoh: 198806152014031001" inputmode="numeric" disabled>
@@ -784,7 +778,7 @@ include __DIR__ . '/../includes/header.php';
             </div>
           </div>
 
-          <div class="sec" style="margin-top: 24px;">
+          <div class="sec sec-spaced">
             <span class="num">02</span>
             <h3>Keamanan Akun</h3>
             <i class="dash"></i>
@@ -889,9 +883,9 @@ include __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="f">
-              <label for="extCountry">Negara Asal (Country of Origin)</label>
+              <label for="extCountry">Kewarganegaraan</label>
               <input type="text" name="country_origin" id="extCountry" required placeholder="Contoh: Japan / Malaysia / Indonesia">
-              <span class="err">Negara asal wajib diisi.</span>
+              <span class="err">Kewarganegaraan wajib diisi.</span>
             </div>
 
             <div class="f">
@@ -913,13 +907,19 @@ include __DIR__ . '/../includes/header.php';
             </div>
           </div>
 
-          <div class="sec" style="margin-top: 24px;">
+          <div class="sec sec-spaced">
             <span class="num">02</span>
             <h3>Keamanan Akun (Account Security)</h3>
             <i class="dash"></i>
           </div>
 
           <div class="grid">
+            <div class="f full">
+              <label for="extUsername">Username Akun (Account Username)</label>
+              <input type="text" name="username" id="extUsername" maxlength="50" required placeholder="Contoh: haruto_tanaka" autocomplete="username">
+              <span class="err">Username wajib diisi.</span>
+            </div>
+
             <div class="f">
               <label for="extPass">Kata Sandi (Password)</label>
               <div class="input-with-icon pass-field">
@@ -964,9 +964,9 @@ include __DIR__ . '/../includes/header.php';
         </form>
       </div>
 
-      <div class="auth-footer-bar" style="margin-top: 30px;">
+      <div class="auth-footer-bar reg-footer-bar">
         <p>Sudah memiliki akun terdaftar? <a href="auth-login.php" data-go="login" class="auth-action-link">Masuk ke Akun Anda</a></p>
-        <a href="<?= $prefix ?>index.php" data-go="home" class="auth-back-link">
+        <a href="<?= $awalanJalur ?>index.php" data-go="home" class="auth-back-link">
           <span>← Kembali ke Beranda</span>
         </a>
       </div>
@@ -988,7 +988,8 @@ include __DIR__ . '/../includes/header.php';
       var hasValidRole = validRoles.indexOf(roleVal) !== -1;
 
       if (placeholder) {
-        placeholder.style.display = hasValidRole ? 'none' : 'block';
+        placeholder.classList.toggle('is-hidden', hasValidRole);
+        placeholder.style.display = '';
       }
 
       var sections = {
@@ -1000,7 +1001,8 @@ include __DIR__ . '/../includes/header.php';
       Object.keys(sections).forEach(function(key) {
         var box = sections[key];
         var isActive = (key === roleVal);
-        box.style.display = isActive ? 'grid' : 'none';
+        box.classList.toggle('is-hidden', !isActive);
+        box.style.display = '';
         var fields = box.querySelectorAll('input, select, textarea');
         fields.forEach(function(el) {
           el.disabled = !isActive;

@@ -123,7 +123,77 @@ if ($roleCard === 'sivitas') {
               <b style="color:var(--t700);font-size:15px;"><?= htmlspecialchars((string)($item['progress'] ?? '0')) ?>%</b>
             </div>
           </div>
+<<<<<<< Updated upstream
         </div>
+=======
+          <?php else: ?>
+          <?php
+          $apakahItemInbound = (($itemPengajuan['kategori'] ?? '') === 'INBOUND');
+          $tipePreviewItem   = $apakahItemInbound ? 'inbound' : 'outbound';
+          $idItemSurat       = $apakahItemInbound
+              ? (int)($itemPengajuan['id_inbound'] ?? 0)
+              : (int)($itemPengajuan['id_outbound'] ?? 0);
+          // PENJELASAN PENGECEKAN SURAT RESMI BER-TTD DI SISI PEMOHON:
+          // - $lokasiRelatifResmi diambil dari kolom file_surat_resmi (Outbound) atau file_loa_resmi (Inbound).
+          // - file_exists() memastikan file PDF resminya benar-benar ada secara fisik di server
+          //   sebelum menampilkan badge status hijau dan tombol "Unduh Surat Resmi (TTD)".
+          // - Selama admin belum mengunggah surat resmi ($tersediaFileResmi === false), badge status
+          //   tidak ditampilkan agar tampilan kartu riwayat tetap bersih.
+          $lokasiRelatifPdf   = ltrim(trim((string)($itemPengajuan['file_pdf'] ?? '')), '/');
+          $lokasiRelatifDocx  = ltrim(trim((string)($itemPengajuan['file_docx'] ?? '')), '/');
+          $lokasiRelatifResmi = ltrim(trim((string)($itemPengajuan['file_surat_resmi'] ?? '')), '/');
+          $catatanAdminItem   = trim((string)($itemPengajuan['catatan_admin'] ?? ''));
+          $statusItemTeks     = trim((string)($itemPengajuan['status'] ?? 'Sedang Diproses'));
+          $tersediaFilePdf    = $lokasiRelatifPdf !== '' && file_exists(__DIR__ . '/../' . $lokasiRelatifPdf);
+          $tersediaFileDocx   = $lokasiRelatifDocx !== '' && file_exists(__DIR__ . '/../' . $lokasiRelatifDocx);
+          $tersediaFileResmi  = $lokasiRelatifResmi !== '' && file_exists(__DIR__ . '/../' . $lokasiRelatifResmi);
+          ?>
+          <div class="profile-sub-item">
+            <div class="profile-sub-info">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                <span class="bdg" style="font-size:10.5px;padding:3px 10px;transform:none;font-style:normal"><?= htmlspecialchars((string)($itemPengajuan['kategori'] ?? 'OUTBOUND'), ENT_QUOTES, 'UTF-8') ?></span>
+                <?php if ($tersediaFileResmi): ?>
+                  <span style="font-size:11.5px;font-weight:700;padding:2px 8px;border:1px solid #0A7A4B;background:#E6F7EE;color:#0A7A4B">
+                    <?= htmlspecialchars($statusItemTeks, ENT_QUOTES, 'UTF-8') ?>
+                  </span>
+                <?php endif; ?>
+              </div>
+              <h4><?= htmlspecialchars($itemPengajuan['judul'] ?? '-', ENT_QUOTES, 'UTF-8') ?></h4>
+              <p><?= htmlspecialchars($itemPengajuan['deskripsi'] ?? '-', ENT_QUOTES, 'UTF-8') ?></p>
+              <?php if ($catatanAdminItem !== ''): ?>
+                <p style="margin-top:6px;padding:6px 10px;background:var(--t50);border-left:3px solid var(--t500);font-size:12.5px;color:var(--t900)">
+                  <b>Catatan Admin KUI:</b> <?= htmlspecialchars($catatanAdminItem, ENT_QUOTES, 'UTF-8') ?>
+                </p>
+              <?php endif; ?>
+            </div>
+            <div class="profile-sub-act wrap-act">
+              <?php if ($tersediaFileResmi): ?>
+                <a href="../<?= htmlspecialchars($lokasiRelatifResmi, ENT_QUOTES, 'UTF-8') ?>" download="<?= htmlspecialchars(basename($lokasiRelatifResmi), ENT_QUOTES, 'UTF-8') ?>" class="btn main btn-sm-act">
+                  Unduh Surat Resmi (TTD)
+                </a>
+                <a href="../<?= htmlspecialchars($lokasiRelatifResmi, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="btn ghost btn-sm-link">
+                  Lihat Resmi &#8599;
+                </a>
+              <?php endif; ?>
+              <?php if ($idItemSurat > 0): ?>
+                <a href="../preview-surat.php?type=<?= $tipePreviewItem ?>&amp;id=<?= $idItemSurat ?>" class="btn <?= $tersediaFileResmi ? 'ghost btn-sm-link' : 'main btn-sm-act' ?>">
+                  <?= $tersediaFileResmi ? 'Lihat Draf' : 'Preview &amp; Edit' ?>
+                </a>
+              <?php endif; ?>
+              <?php if ($tersediaFilePdf && !$tersediaFileResmi): ?>
+                <a href="../<?= htmlspecialchars($lokasiRelatifPdf, ENT_QUOTES, 'UTF-8') ?>" download="<?= htmlspecialchars(basename($lokasiRelatifPdf), ENT_QUOTES, 'UTF-8') ?>" class="btn ghost btn-sm-link">
+                  Download PDF
+                </a>
+              <?php endif; ?>
+              <?php if ($tersediaFileDocx): ?>
+                <a href="../<?= htmlspecialchars($lokasiRelatifDocx, ENT_QUOTES, 'UTF-8') ?>" download="<?= htmlspecialchars(basename($lokasiRelatifDocx), ENT_QUOTES, 'UTF-8') ?>" class="btn ghost btn-sm-link">
+                  Word (.docx)
+                </a>
+              <?php endif; ?>
+            </div>
+          </div>
+        <?php endif; ?>
+>>>>>>> Stashed changes
       <?php endforeach; ?>
     <?php else: ?>
       <!-- 1. Riwayat Mahasiswa (Outbound) -->

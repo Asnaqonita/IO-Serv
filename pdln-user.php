@@ -97,6 +97,7 @@ include 'includes/header.php';
         <a href="#pdln/input" data-go="pdln/input" data-sub="input" data-i18n="s_input">Input Pengajuan</a>
         <a href="#pdln/progress" data-go="pdln/progress" data-sub="progress" data-i18n="s_progress">Progress</a>
         <a href="#pdln/laporan" data-go="pdln/laporan" data-sub="laporan" data-i18n="s_laporan">Laporan Kegiatan</a>
+        <a href="process/pdln-paspor-submit.php" data-pdln-paspor-link="1" data-i18n="s_paspor">Paspor &amp; Exit Permit</a>
       </nav>
     </div>
   </div>
@@ -245,8 +246,13 @@ include 'includes/header.php';
           </div>
 
           <div class="f">
+<<<<<<< Updated upstream
             <label>NIDN (Khusus Dosen / Opsional)</label>
             <input type="text" name="nidn" id="pdlnCivNidn" placeholder="Kosongkan atau isi (-) jika Tendik" value="<?= $valPdlnNidn ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+=======
+            <label>NIDN (Khusus Dosen)</label>
+            <input type="text" name="nidn" id="pdlnCivNidn" placeholder="Kosongkan atau isi (-) jika Tendik" value="<?= $nilaiPdlnNidn ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
+>>>>>>> Stashed changes
           </div>
 
           <div class="f">
@@ -256,7 +262,11 @@ include 'includes/header.php';
 
           <div class="f">
             <label>Pangkat / Golongan</label>
+<<<<<<< Updated upstream
             <input type="text" name="pangkat_golongan" id="pdlnCivPangkat" placeholder="Contoh: Pembina / IV/a (Opsional)" value="<?= $valPdlnPangkat ?>" <?= $isMhsPdln ? 'disabled' : '' ?>>
+=======
+            <input type="text" name="pangkat_golongan" id="pdlnCivPangkat" placeholder="Contoh: Pembina / IV/a" value="<?= $nilaiPdlnPangkat ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
+>>>>>>> Stashed changes
           </div>
 
           <div class="f">
@@ -329,6 +339,22 @@ include 'includes/header.php';
               <option value="Penyelenggara / Mitra Luar Negeri" data-i18n="bi_pen">Penyelenggara / Mitra Luar Negeri</option>
               <option value="Biaya Mandiri" data-i18n="bi_mandiri">Biaya Mandiri</option>
             </select>
+          </div>
+
+          <div class="f full">
+            <label data-i18n="l_wajib_paspor">Apakah memerlukan pengurusan Paspor Dinas / Exit Permit?</label>
+            <div class="prog-radio-list paspor-radio-row" role="radiogroup" aria-label="Pengurusan Paspor Dinas / Exit Permit">
+              <label class="prog-radio-card">
+                <input type="radio" name="wajib_paspor" value="Tidak" checked>
+                <span class="prog-radio-mark" aria-hidden="true"></span>
+                <span class="prog-radio-txt" data-i18n="opt_tidak">Tidak</span>
+              </label>
+              <label class="prog-radio-card">
+                <input type="radio" name="wajib_paspor" value="Ya">
+                <span class="prog-radio-mark" aria-hidden="true"></span>
+                <span class="prog-radio-txt" data-i18n="opt_ya">Ya</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -407,7 +433,7 @@ include 'includes/header.php';
           </div>
 
           <div class="f">
-            <div class="lrow"><label data-i18n="d_mou">Draft MoU / MoA</label><span class="bdg" data-i18n="b_opt">Opsional</span><button type="button" class="tpl" data-tpl="mou" data-i18n="b_tpl">Template</button></div>
+            <div class="lrow"><label data-i18n="d_mou">Draft MoU / MoA</label><button type="button" class="tpl" data-tpl="mou" data-i18n="b_tpl">Template</button></div>
             <div class="drop">
               <input type="file" name="file_mou" accept=".pdf,.jpg,.jpeg,.png">
               <div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div>
@@ -416,7 +442,7 @@ include 'includes/header.php';
           </div>
 
           <div class="f">
-            <div class="lrow"><label data-i18n="d_brosur">Brosur</label><span class="bdg" data-i18n="b_opt">Opsional</span></div>
+            <div class="lrow"><label data-i18n="d_brosur">Brosur</label></div>
             <div class="drop">
               <input type="file" name="file_brosur" accept=".pdf,.jpg,.jpeg,.png">
               <div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div>
@@ -425,7 +451,7 @@ include 'includes/header.php';
           </div>
 
           <div class="f">
-            <div class="lrow"><label data-i18n="d_regis">Bukti Registrasi</label><span class="bdg" data-i18n="b_opt">Opsional</span></div>
+            <div class="lrow"><label data-i18n="d_regis">Bukti Registrasi</label></div>
             <div class="drop">
               <input type="file" name="file_bukti_reg" accept=".pdf,.jpg,.jpeg,.png">
               <div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div>
@@ -434,7 +460,7 @@ include 'includes/header.php';
           </div>
 
           <div class="f">
-            <div class="lrow"><label data-i18n="d_clear">Clearance Letter</label><span class="bdg" data-i18n="b_ada">Jika ada</span></div>
+            <div class="lrow"><label data-i18n="d_clear">Clearance Letter</label></div>
             <div class="drop">
               <input type="file" name="file_clearance" accept=".pdf,.jpg,.jpeg,.png">
               <div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div>
@@ -443,78 +469,9 @@ include 'includes/header.php';
           </div>
         </div>
 
-        <div class="sec"><span class="num">04</span><h3 data-i18n="s_peserta">Data Peserta Kegiatan</h3><i class="dash"></i></div>
-        <div class="plist" id="pl-pdln" data-variant="pdln">
-          <div class="pcard">
-            <div class="p-head">
-              <h4><span data-i18n="peserta">Peserta</span> <span class="pn">1</span></h4>
-            </div>
-            <div class="grid">
-              <div class="f">
-                <label data-i18n="p_nama">Nama Lengkap &amp; Gelar</label>
-                <input type="text" name="nama_peserta[]" required data-k="pnama">
-              </div>
-
-              <div class="f">
-                <label>NIP</label>
-                <input type="text" name="nip[]" required placeholder="Isi strip (-) jika PPPK/Non PNS" data-i18n-ph="ph_nip">
-              </div>
-
-              <div class="f">
-                <label data-i18n="p_nik">NIK</label>
-                <input type="text" name="nik[]" required inputmode="numeric" maxlength="16">
-              </div>
-
-              <div class="f">
-                <label data-i18n="p_paspor">Nomor Paspor</label>
-                <input type="text" name="no_paspor_peserta[]" required>
-              </div>
-
-              <div class="f">
-                <label data-i18n="p_jenjab">Jenis Jabatan</label>
-                <select name="kategori_jabatan[]" required data-k="pjab">
-                  <option value="" data-i18n="j_pilih">Pilih jabatan</option>
-                  <option value="Dosen" data-i18n="j_dosen">Dosen</option>
-                  <option value="Tenaga Kependidikan" data-i18n="j_tendik">Tenaga Kependidikan</option>
-                  <option value="Pimpinan" data-i18n="j_pimp">Pimpinan</option>
-                  <option value="Mahasiswa" data-i18n="j_mhs">Mahasiswa</option>
-                </select>
-              </div>
-
-              <div class="f">
-                <label data-i18n="p_namajab">Nama Jabatan</label>
-                <input type="text" name="jabatan[]" required placeholder="Sesuai tertera dalam surat" data-i18n-ph="ph_namajab">
-              </div>
-
-              <div class="f">
-                <label data-i18n="p_email">Email Peserta</label>
-                <input type="email" name="email[]" required>
-              </div>
-
-              <div class="f">
-                <label data-i18n="p_telp">Nomor Telepon</label>
-                <input type="tel" name="no_telp[]" required inputmode="tel">
-              </div>
-
-              <div class="f">
-                <div class="lrow"><label data-i18n="p_ktp">KTP</label></div>
-                <div class="drop">
-                  <input type="file" name="ktp[]" accept=".pdf,.jpg,.jpeg,.png">
-                  <div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div>
-                  <ul class="files"></ul>
-                </div>
-              </div>
-
-              <div class="f">
-                <div class="lrow"><label data-i18n="p_pasf">Paspor</label></div>
-                <div class="drop">
-                  <input type="file" name="paspor[]" accept=".pdf,.jpg,.jpeg,.png">
-                  <div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div>
-                  <ul class="files"></ul>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div id="pdln-sec4-wrap" class="is-hidden">
+          <div class="sec"><span class="num">04</span><h3 data-i18n="s_peserta">Data Peserta Kegiatan</h3><i class="dash"></i></div>
+          <div class="plist" id="pl-pdln" data-variant="pdln" data-optional="true"></div>
         </div>
         <div class="more">
           <span class="ask" data-i18n="p_more">Apakah ada peserta lainnya?</span>
@@ -539,6 +496,20 @@ include 'includes/header.php';
         <p class="fsub" data-i18n="pr_sub">Pantau status, persentase progres, dan catatan verifikasi dari Admin.</p>
       </div>
 
+<<<<<<< Updated upstream
+=======
+      <?php if (!empty($pesanKesalahanPdln)): ?>
+        <div class="flash-alert err">
+          <?= htmlspecialchars((string)$pesanKesalahanPdln, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+      <?php endif; ?>
+      <?php if (!empty($pesanBerhasilPdln)): ?>
+        <div class="flash-alert ok">
+          <?= htmlspecialchars((string)$pesanBerhasilPdln, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+      <?php endif; ?>
+
+>>>>>>> Stashed changes
       <div class="flt">
         <div class="f fs"><span class="si"><svg class="ic"><use href="#i-search"/></svg></span><input type="search" id="fq" autocomplete="off" placeholder="Cari nama, kegiatan, atau negara tujuan..." data-i18n-ph="f_ph" aria-label="Cari"></div>
         <div class="f"><select id="fjab" aria-label="Jabatan">
@@ -613,7 +584,7 @@ include 'includes/header.php';
         <div class="grid">
           <div class="f"><div class="lrow"><label data-i18n="lp_d_lap">Laporan Kegiatan</label><button type="button" class="tpl" data-tpl="laporan" data-i18n="b_tpl">Template</button></div><div class="drop"><input type="file" name="file_laporan_akhir" required accept=".pdf,.jpg,.jpeg,.png"><div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div><ul class="files"></ul></div></div>
           <div class="f"><div class="lrow"><label data-i18n="lp_d_doc">Dokumentasi Kegiatan (foto)</label></div><div class="drop"><input type="file" name="dokumentasi_kegiatan" required accept=".pdf,.jpg,.jpeg,.png"><div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div><ul class="files"></ul></div></div>
-          <div class="f"><div class="lrow"><label data-i18n="lp_d_sert">Surat Persetujuan Setneg / Sertifikat</label><span class="bdg" data-i18n="b_opt">Opsional</span></div><div class="drop"><input type="file" name="file_sp_setneg_user" accept=".pdf,.jpg,.jpeg,.png"><div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div><ul class="files"></ul></div></div>
+          <div class="f"><div class="lrow"><label data-i18n="lp_d_sert">Surat Persetujuan Setneg / Sertifikat</label></div><div class="drop"><input type="file" name="file_sp_setneg_user" accept=".pdf,.jpg,.jpeg,.png"><div class="drop-ui"><span class="ico"></span><span class="dz-t" data-i18n="drop_t">Pilih file atau seret ke sini</span><small class="mono" data-i18n="drop_h">PDF / JPG / PNG · maks 5 MB</small></div><ul class="files"></ul></div></div>
         </div>
 
         <div class="actions">

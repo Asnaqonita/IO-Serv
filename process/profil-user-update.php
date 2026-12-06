@@ -15,8 +15,8 @@
  *    - Mở transaksi database (`beginTransaction()`), cek apakah email baru
  *      sudah dipakai akun lain, lalu update tabel `users` dan tabel detail
  *      (`mahasiswa` / `civitas` / `mahasiswa_luar`).
- *    - Simpan juga data Kontak Darurat ke session, segarkan `$_SESSION['user']`
- *      dengan `getFreshUserProfile()`, lalu arahkan kembali ke `profil-user/index.php`.
+ *    - Segarkan `$_SESSION['user']` dengan `getFreshUserProfile()`, lalu arahkan
+ *      kembali ke `profil-user/index.php`.
  * ============================================================================
  */
 if (session_status() === PHP_SESSION_NONE) {
@@ -192,10 +192,6 @@ if (!empty($idUser) && is_numeric($idUser)) {
 
         getFreshUserProfile($conn, $idUser);
 
-        $_SESSION['user']['kontak_darurat_nama']     = trim((string)($_POST['kontak_darurat_nama'] ?? ''));
-        $_SESSION['user']['kontak_darurat_hubungan'] = trim((string)($_POST['kontak_darurat_hubungan'] ?? ''));
-        $_SESSION['user']['kontak_darurat_telepon']  = trim((string)($_POST['kontak_darurat_telepon'] ?? ''));
-
         $_SESSION['success'] = 'Perubahan data profil berhasil disimpan!';
     } catch (Exception $e) {
         if ($conn->inTransaction()) {
@@ -267,11 +263,15 @@ if (!empty($idUser) && is_numeric($idUser)) {
         ]);
     }
 
+<<<<<<< Updated upstream
     $curr['kontak_darurat_nama']     = trim((string)($_POST['kontak_darurat_nama'] ?? ''));
     $curr['kontak_darurat_hubungan'] = trim((string)($_POST['kontak_darurat_hubungan'] ?? ''));
     $curr['kontak_darurat_telepon']  = trim((string)($_POST['kontak_darurat_telepon'] ?? ''));
 
     $_SESSION['user']    = $curr;
+=======
+    $_SESSION['user']    = $dataSesiSaatIni;
+>>>>>>> Stashed changes
     $_SESSION['success'] = 'Perubahan data profil berhasil disimpan!';
 }
 

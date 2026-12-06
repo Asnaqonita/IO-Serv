@@ -9,15 +9,9 @@
  * ALUR KERJA FILE INI:
  * 1. Mengecek variabel `$roleCard` dari `profil-user/index.php` untuk menentukan
  *    formulir mana yang harus ditampilkan:
- *    - Bagian 1 (`$roleCard === 'mahasiswa'`) : Form identitas Mahasiswa PNJ
- *      (NIM readonly, Nama, Email, No HP, Tempat/Tgl Lahir, Gender, Jurusan,
- *      Prodi, Angkatan, Tahun Akademik, IPK, No Paspor, Alamat, & Kontak Darurat).
- *    - Bagian 2 (`$roleCard === 'sivitas'`)   : Form identitas Dosen & Tendik PNJ
- *      (NIP readonly, NIDN, Nama, Gelar Depan/Belakang, Email PNJ, No HP, Jabatan,
- *      Pangkat/Golongan, Unit Kerja, No Paspor, Alamat, & Kontak Darurat).
- *    - Bagian 3 (`$roleCard === 'eksternal'`) : Form identitas Mahasiswa Luar / Tamu
- *      (No Paspor readonly, Full Name, Country of Origin, Nationality, Home
- *      Institution, Email, Phone Number, & Emergency Contact).
+ *    - Bagian 1 (`$roleCard === 'mahasiswa'`) : Form identitas Mahasiswa PNJ.
+ *    - Bagian 2 (`$roleCard === 'sivitas'`)   : Form identitas Dosen & Tendik PNJ.
+ *    - Bagian 3 (`$roleCard === 'eksternal'`) : Form identitas Mahasiswa Luar / Tamu.
  * 2. Ketika tombol "SIMPAN PERUBAHAN PROFIL" ditekan, data dikirim via POST ke
  *    `profil-user/index.php` untuk langsung disimpan ke database PostgreSQL.
  * ============================================================================
@@ -54,7 +48,6 @@ $defaultJabatanOpts = [
     <?php if ($roleCard === 'mahasiswa'): ?>
       <!-- ================= BAGIAN 1: PROFIL MAHASISWA PNJ ================= -->
       <div class="sec">
-        <span class="num">01</span>
         <h3 id="pane-profil-sec-title">Informasi Identitas Mahasiswa</h3>
         <i class="dash"></i>
       </div>
@@ -140,6 +133,7 @@ $defaultJabatanOpts = [
           </div>
         </div>
 
+<<<<<<< Updated upstream
         <div class="sec" style="margin-top:32px;">
           <span class="num">02</span>
           <h3 id="pane-profil-sec2-title">Kontak Darurat / Penanggung Jawab</h3>
@@ -162,6 +156,9 @@ $defaultJabatanOpts = [
         </div>
 
         <div style="margin-top:32px;padding-top:20px;border-top:1px dashed var(--t300);display:flex;justify-content:flex-end;">
+=======
+        <div class="profile-form-foot">
+>>>>>>> Stashed changes
           <button type="submit" class="btn main">
             <span>SIMPAN PERUBAHAN PROFIL</span>
             <svg class="ic"><use href="#i-arrow-r"/></svg>
@@ -172,7 +169,6 @@ $defaultJabatanOpts = [
     <?php elseif ($roleCard === 'sivitas'): ?>
       <!-- ================= BAGIAN 2: PROFIL SIVITAS (DOSEN / TENDIK) ================= -->
       <div class="sec">
-        <span class="num">01</span>
         <h3 id="pane-profil-sec-title">Informasi Identitas Sivitas (Dosen/Tendik)</h3>
         <i class="dash"></i>
       </div>
@@ -189,8 +185,13 @@ $defaultJabatanOpts = [
           </div>
 
           <div class="f">
+<<<<<<< Updated upstream
             <label for="profCivNidn">NIDN (Opsional / Khusus Dosen)</label>
             <input type="text" name="nidn" id="profCivNidn" placeholder="Cth. 0012047802" value="<?= htmlspecialchars((string)($profil['nidn'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+=======
+            <label for="profCivNidn">NIDN (Khusus Dosen)</label>
+            <input type="text" name="nidn" id="profCivNidn" placeholder="Cth. 0012047802" value="<?= htmlspecialchars((string)($profilPengguna['nidn'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+>>>>>>> Stashed changes
           </div>
 
           <div class="f">
@@ -252,6 +253,7 @@ $defaultJabatanOpts = [
           </div>
         </div>
 
+<<<<<<< Updated upstream
         <div class="sec" style="margin-top:32px;">
           <span class="num">02</span>
           <h3 id="pane-profil-sec2-title">Kontak Darurat / Penanggung Jawab</h3>
@@ -274,6 +276,9 @@ $defaultJabatanOpts = [
         </div>
 
         <div style="margin-top:32px;padding-top:20px;border-top:1px dashed var(--t300);display:flex;justify-content:flex-end;">
+=======
+        <div class="profile-form-foot">
+>>>>>>> Stashed changes
           <button type="submit" class="btn main">
             <span>SIMPAN PERUBAHAN PROFIL</span>
             <svg class="ic"><use href="#i-arrow-r"/></svg>
@@ -284,7 +289,6 @@ $defaultJabatanOpts = [
     <?php else: ?>
       <!-- ================= BAGIAN 3: PROFIL MAHASISWA LUAR / EKSTERNAL ================= -->
       <div class="sec">
-        <span class="num">01</span>
         <h3 id="pane-profil-sec-title">External Guest &amp; Student Information</h3>
         <i class="dash"></i>
       </div>
@@ -331,6 +335,7 @@ $defaultJabatanOpts = [
           </div>
         </div>
 
+<<<<<<< Updated upstream
         <div class="sec" style="margin-top:32px;">
           <span class="num">02</span>
           <h3 id="pane-profil-sec2-title">Emergency Contact / Home Coordinator</h3>
@@ -353,6 +358,9 @@ $defaultJabatanOpts = [
         </div>
 
         <div style="margin-top:32px;padding-top:20px;border-top:1px dashed var(--t300);display:flex;justify-content:flex-end;">
+=======
+        <div class="profile-form-foot">
+>>>>>>> Stashed changes
           <button type="submit" class="btn main">
             <span>SIMPAN PERUBAHAN PROFIL</span>
             <svg class="ic"><use href="#i-arrow-r"/></svg>

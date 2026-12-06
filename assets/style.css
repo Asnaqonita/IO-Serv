@@ -1762,7 +1762,14 @@ a {
   color:var(--muted)
 }
 
+<<<<<<< Updated upstream
 /* FAQ */
+=======
+/* ============ 7. SECTION FAQ & FORM KIRIM TIKET BANTUAN (index.php) ============
+   Mengatur akordeon daftar pertanyaan umum (.qa) di sisi kiri serta kotak form
+   pengiriman tiket bantuan (#tktForm -> process/ticket-submit.php) dan kartu
+   konfirmasi tiket terkirim (.tk-done) di sisi kanan. */
+>>>>>>> Stashed changes
 .qa {
   border:1.5px solid var(--t200);
   background:#fff;
@@ -4424,38 +4431,6 @@ footer b {
   flex-shrink: 0;
 }
 
-.profile-notif-item {
-  border-left: 4px solid var(--t400);
-  background: var(--t50);
-  padding: 16px 20px;
-  margin-bottom: 12px;
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  transition: background .2s;
-}
-
-.profile-notif-item.unread {
-  border-left-color: var(--y);
-  background: #fff;
-  border-top: 1px solid var(--t200);
-  border-right: 1px solid var(--t200);
-  border-bottom: 1px solid var(--t200);
-}
-
-.profile-notif-item:hover {
-  background: #fff;
-}
-
-.profile-notif-dot {
-  width: 9px;
-  height: 9px;
-  background: var(--y);
-  border-radius: 50%;
-  margin-top: 6px;
-  flex-shrink: 0;
-}
-
 @media(max-width:960px) {
   .profile-grid {
     grid-template-columns: 1fr;
@@ -4522,4 +4497,588 @@ footer b {
   min-width: 140px;
   text-decoration: none;
   box-shadow: 0 4px 0 var(--y);
+<<<<<<< Updated upstream
+=======
+}
+
+/* ============ 10. SPLIT-SCREEN DOCUMENT PREVIEW & EDIT (preview-surat.php) ============ */
+#page-preview-surat .wrap {
+  max-width: 1360px;
+}
+
+.doc-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 24px;
+  margin-bottom: 24px;
+  background: var(--t50);
+  border: 2px solid var(--t400);
+  position: relative;
+}
+
+.doc-action-bar::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 68px;
+  height: 8px;
+  background: var(--y);
+}
+
+.doc-action-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.doc-action-meta b {
+  font: 700 15px var(--sans);
+  color: var(--t900);
+}
+
+.doc-action-meta small {
+  font: 400 13px var(--sans);
+  color: var(--muted);
+}
+
+.doc-action-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.doc-action-btns .btn {
+  padding: 11px 20px;
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.doc-split-grid {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.doc-editor-pane.shell {
+  padding: 34px 32px 0;
+}
+
+.doc-editor-pane .actions {
+  margin: 28px -32px 0;
+  padding: 16px 32px;
+}
+
+.doc-editor-intro {
+  margin: -10px 0 22px;
+  padding: 12px 16px;
+  background: var(--t50);
+  border-left: 4px solid var(--t500);
+  font: 400 13.5px/1.5 var(--sans);
+  color: var(--t800);
+}
+
+.doc-preview-pane.shell {
+  position: sticky;
+  top: 96px;
+  padding: 30px 30px 32px;
+}
+
+.doc-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px dashed var(--t300);
+}
+
+.doc-preview-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.doc-preview-title h3 {
+  font: 700 21px/1.2 var(--serif);
+  color: var(--t900);
+}
+
+.doc-preview-title small {
+  font: 500 12.5px var(--sans);
+  color: var(--muted);
+}
+
+.doc-preview-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.doc-mode-btn {
+  padding: 6px 14px;
+  border: 1.5px solid var(--t300);
+  background: var(--t50);
+  color: var(--t700);
+  font: 600 12px var(--sans);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.doc-mode-btn:hover,
+.doc-mode-btn.active {
+  background: var(--t600);
+  border-color: var(--t600);
+  color: var(--t50);
+}
+
+.doc-iframe-wrap {
+  border: 1.5px solid var(--t300);
+  background: var(--t50);
+  padding: 6px;
+}
+
+.doc-iframe-wrap iframe {
+  width: 100%;
+  min-height: 760px;
+  border: 0;
+  display: block;
+  background: var(--t50);
+}
+
+.doc-paper-outer {
+  background: var(--t100);
+  border: 1.5px solid var(--t300);
+  padding: 24px 20px;
+  overflow-x: auto;
+}
+
+.doc-paper-sheet {
+  background: #fff;
+  border: 1px solid var(--t300);
+  box-shadow: 6px 6px 0 var(--t200);
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 40px 46px 48px;
+  color: var(--ink);
+  font: 400 14.5px/1.6 var(--serif);
+}
+
+.doc-kop {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 3px double var(--ink);
+}
+
+.doc-kop img {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+}
+
+.doc-kop-txt {
+  text-align: center;
+  line-height: 1.3;
+}
+
+.doc-kop-min {
+  font: 600 13px/1.25 var(--serif);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.doc-kop-inst {
+  font: 700 17px/1.25 var(--serif);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  margin: 2px 0;
+}
+
+.doc-kop-addr {
+  font: 400 11px/1.35 var(--serif);
+  color: var(--ink);
+}
+
+.doc-meta-tbl,
+.doc-bio-tbl {
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font: 400 14.5px/1.55 var(--serif);
+}
+
+.doc-meta-tbl td,
+.doc-bio-tbl td {
+  padding: 2px 0;
+  vertical-align: top;
+}
+
+.doc-bio-tbl {
+  margin-left: 24px;
+}
+
+.doc-p {
+  margin: 0 0 12px;
+  text-align: justify;
+}
+
+.doc-val-fill {
+  font-weight: 700;
+  color: var(--t900);
+  background: var(--t50);
+  padding: 0 4px;
+  border-bottom: 1.5px solid var(--t400);
+}
+
+.doc-kui-tag {
+  display: inline;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  font: inherit;
+}
+
+.doc-sign-block {
+  margin-top: 26px;
+  margin-left: 52%;
+  line-height: 1.55;
+}
+
+@media(max-width: 1040px) {
+  .doc-split-grid {
+    grid-template-columns: 1fr;
+  }
+  .doc-preview-pane.shell {
+    position: static;
+  }
+}
+
+@media(max-width: 640px) {
+  .doc-editor-pane.shell,
+  .doc-preview-pane.shell {
+    padding: 26px 18px 24px;
+  }
+  .doc-editor-pane .actions {
+    margin: 24px -18px 0;
+    padding: 14px 18px;
+  }
+  .doc-paper-sheet {
+    padding: 24px 20px 30px;
+  }
+}
+
+/* ============ 11. KOMPONEN UI USER, AUTH, PDLN, & PORTAL AKUN (CLEAN CSS) ============ */
+
+/* Utilitas Visibilitas & Header Sprite */
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.is-hidden,
+.grid.is-hidden {
+  display: none;
+}
+
+.drawer .user[data-go] {
+  cursor: pointer;
+}
+
+.d-menu em.badge {
+  font-style: normal;
+}
+
+/* Kotak Notifikasi Alert Inline (Auth & Form Layanan) */
+.flash-alert {
+  padding: 12px 16px;
+  border-radius: 4px;
+  font: 500 13px/1.5 var(--sans);
+  margin-bottom: 18px;
+}
+
+.flash-alert.err {
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+}
+
+.flash-alert.ok {
+  background: #D1FAE5;
+  color: #065F46;
+  border: 1px solid #6EE7B7;
+}
+
+/* Halaman Registrasi (process/auth-register.php) */
+.reg-role-grid {
+  margin-bottom: 24px;
+}
+
+.reg-role-placeholder {
+  background: #F8FAFC;
+  border: 1px dashed #CBD5E1;
+  padding: 18px;
+  border-radius: 4px;
+  text-align: center;
+  color: #64748B;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.sec.sec-spaced {
+  margin-top: 24px;
+}
+
+.auth-footer-bar.reg-footer-bar {
+  margin-top: 30px;
+}
+
+/* Halaman Preview Dokumen Surat (preview-surat.php) */
+.fsub.preview-doc-sub {
+  max-width: 150ch;
+  font-size: 2rem;
+}
+
+.doc-action-btns .ic {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+#previewPdfBox {
+  display: block;
+}
+
+/* Portal Akun Pengguna — Kerangka & Form Profil (profil-user/index.php & profil.php) */
+#page-profile > .wrap {
+  padding-top: 28px;
+  padding-bottom: 60px;
+}
+
+.f input.input-readonly,
+.profile-pane .f input[readonly] {
+  background: #F2FBFB;
+  font-weight: 700;
+}
+
+.sec.profile-sec-spaced {
+  margin-top: 32px;
+}
+
+.profile-form-foot {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--t300);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Portal Akun Pengguna — Riwayat Pengajuan (profil-user/pengajuan.php) */
+.profile-pane .shell.pengajuan-summary-card {
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pengajuan-summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.pengajuan-summary-count {
+  font: 700 28px/1.2 var(--serif);
+  color: var(--t900);
+  margin-top: 8px;
+}
+
+.pengajuan-summary-desc {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.pengajuan-summary-ico {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background: var(--t100);
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--t400);
+  color: var(--t700);
+}
+
+.pengajuan-summary-ico svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.pengajuan-summary-cta {
+  margin-top: 24px;
+}
+
+.btn.btn-block-link {
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+}
+
+.kui-card-status svg {
+  fill: currentColor;
+}
+
+.profile-sub-badges {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bdg.bdg-pdln {
+  background: var(--t600);
+  color: #fff;
+}
+
+.st.st-sm {
+  font-size: 11.5px;
+}
+
+.profile-sub-act.wrap-act {
+  flex-wrap: wrap;
+}
+
+.profile-prog-box {
+  text-align: right;
+  margin-right: 6px;
+}
+
+.profile-prog-lbl {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+}
+
+.profile-prog-val {
+  color: var(--t700);
+  font-size: 15px;
+}
+
+.btn.btn-sm-link {
+  padding: 8px 14px;
+  font-size: 11.5px;
+  text-decoration: none;
+}
+
+.btn.btn-sm-act {
+  padding: 8px 16px;
+  font-size: 11.5px;
+  text-decoration: none;
+}
+
+.profile-empty-state {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.profile-empty-state p {
+  font-size: 14px;
+}
+
+.btn.btn-xs {
+  padding: 6px 14px;
+  font-size: 11px;
+}
+
+/* === PASPOR DINAS & EXIT PERMIT (MODUL PDLN) === */
+.paspor-radio-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ptbl-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.ptbl-acts .mini {
+  margin-top: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mini-sp {
+  border-color: var(--t600);
+  color: var(--t800);
+  background: var(--t50);
+}
+
+.mini-paspor {
+  border-color: #C48400;
+  color: #854D0E;
+  background: #FFFBEB;
+}
+
+.mini-paspor:hover {
+  background: #C48400;
+  border-color: #C48400;
+  color: #fff;
+}
+
+.paspor-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--t300);
+  background: var(--t50);
+  color: var(--t800);
+  font: 600 12px/1.3 var(--sans);
+}
+
+.mbox.paspor-mbox {
+  width: min(540px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.paspor-modal-act {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--t200);
+}
+
+@media (max-width: 560px) {
+  .paspor-radio-row {
+    grid-template-columns: 1fr;
+  }
+>>>>>>> Stashed changes
 }

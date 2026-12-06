@@ -123,8 +123,8 @@ Gambaran singkat perjalanan pengguna di dalam aplikasi:
         |
         v
    (4) Masuk ke Portal Akun (profil-user/index.php)
-        +---> Bisa edit biodata & kontak darurat (tersimpan ke PostgreSQL)
-        +---> Bisa cek Kartu Virtual KUI, Riwayat Pengajuan, & Notifikasi
+        +---> Bisa edit biodata diri (tersimpan langsung ke PostgreSQL)
+        +---> Bisa cek Kartu Virtual KUI, Riwayat Pengajuan, & Pusat Notifikasi
         |
         v
    (5) Buka Form Layanan (Outbound / Inbound / PDLN)
@@ -225,8 +225,9 @@ Saat tombol Daftar ditekan, PHP menjalankan langkah berikut:
 3. Jika cocok, fungsi getFreshUserProfile() dari process/get-profil.php
    dipanggil untuk menarik seluruh biodata lengkap user dan menyimpannya
    ke dalam $_SESSION.
-4. Tersedia juga tombol Login dengan SSO PNJ untuk simulasi masuk cepat
-   sebagai akun Sivitas PNJ.
+4. Tersedia juga kotak Login dengan SSO PNJ sebagai visualisasi antarmuka
+   (tanpa sesi dummy) sambil menunggu penyambungan resmi ke server pusat
+   UPT TIK PNJ.
 
 
 --------------------------------------------------------------------------------
@@ -257,7 +258,9 @@ Saat pengguna membuka form layanan yang sesuai:
 --------------------------------------------------------------------------------
 3.6 Alur Lengkap Pengisian dan Pemantauan pada Modul PDLN (pdln-user.php)
 --------------------------------------------------------------------------------
-Halaman PDLN memiliki sub-navbar dengan 4 tampilan layar:
+Halaman PDLN memiliki sub-navbar dengan 4 tampilan layar utama ditambah menu
+pintasan Paspor dan Exit Permit (process/pdln-paspor-submit.php) di samping
+Laporan Kegiatan:
 
 1. Layar Dashboard PDLN (id: psub-dash)
    Menampilkan 3 kartu aksi cepat, 3 kotak statistik KPI (Total SP Setneg,
@@ -324,3 +327,95 @@ Halaman PDLN memiliki sub-navbar dengan 4 tampilan layar:
 4. Layar Form Laporan Kegiatan PDLN (id: psub-laporan)
    Digunakan untuk mengunggah laporan hasil kegiatan, foto dokumentasi, dan
    sertifikat setelah kegiatan PDLN yang disetujui selesai dilaksanakan.
+
+
+
+================================================================================
+BAGIAN 4 — ALUR PANEL ADMIN KUI, SPLIT PREVIEW, DAN SURAT RESMI BER-TTD
+================================================================================
+
+1. Autentikasi dan Proteksi Panel Admin
+   - Petugas KUI masuk melalui page-admin/login.php yang hanya menampilkan dua
+     kolom input, yaitu Email dan Kata Sandi.
+   - Verifikasi dilakukan langsung ke tabel admin PostgreSQL menggunakan
+     email_admin (kolom username telah dihapus) dan password_verify (Bcrypt),
+     dengan dukungan auto-upgrade Bcrypt untuk akun yang ditambahkan manual
+     melalui pgAdmin/phpPgAdmin.
+   - Seluruh halaman admin lain terlindungi penjaga sesi pada file
+     includes/admin-header.php sehingga tidak dapat dibuka tanpa login admin.
+
+2. Pemantauan Pengajuan Outbound dan Inbound (Data Riil PostgreSQL)
+   - Halaman page-admin/outbound.php dan page-admin/inbound.php menarik data
+     pengajuan riil dari PostgreSQL tanpa data dummy, lengkap dengan filter
+     kategori dinamis.
+   - Tombol Periksa pada kolom Aksi mengarahkan petugas ke halaman pratinjau
+     dua kolom di page-admin/preview-surat.php.
+
+3. Split Preview Admin (Read-Only) dan Pengunggahan Surat Resmi Ber-TTD
+   - Baris atas menyediakan tombol Download Draf PDF, Preview Draf, dan
+     Download Word (.docx) agar petugas dapat mencetak draf untuk dimintakan
+     tanda tangan pimpinan KUI/PNJ.
+   - Kolom kiri menampilkan seluruh data formulir pemohon secara baca saja
+     (read-only, tanpa tombol edit atau submit) beserta daftar berkas lampiran.
+   - Kolom kanan menampilkan pratinjau PDF di dalam iframe, dengan tombol pindah
+     tampilan antara Surat Resmi dan Draf Awal setelah surat resmi diunggah.
+   - Panel Unggah Surat Resmi di bagian bawah memungkinkan admin mengunggah
+     file PDF hasil tanda tangan pimpinan (maksimal 10 MB, validasi %PDF),
+     memilih status pengajuan, dan menulis catatan opsional melalui file
+     process/admin-upload-surat.php ke kolom file_surat_resmi (Outbound) atau
+     file_loa_resmi (Inbound).
+
+4. Penerimaan Surat Resmi di Sisi Pemohon
+   - Pada profil-user/pengajuan.php (Tab Riwayat Pengajuan), lencana status
+     hijau, catatan admin KUI, serta tombol Unduh Surat Resmi (TTD) dan Lihat
+     Resmi muncul secara otomatis setelah admin mengunggah surat resmi.
+   - Pada preview-surat.php milik pemohon, spanduk hijau Surat Resmi Telah
+     Terbit beserta tombol unduh dan pratinjau PDF resmi tampil di bagian atas.
+
+
+================================================================================
+BAGIAN 5 — PENGAMANAN HOSTING (.HTACCESS) DAN KOMPATIBILITAS POSTGRESQL
+================================================================================
+
+1. Pengamanan Direktori di Hosting
+   - Dipasang .htaccess pada root, config/, includes/, template/, vendor/, dan
+     uploads/ untuk mematikan directory listing, memblokir akses HTTP langsung
+     ke folder sensitif, dan mencegah eksekusi skrip PHP di folder uploads/.
+
+2. Kompatibilitas Transaksi PostgreSQL Hosting
+   - Fungsi ensureProfilSchema() pada process/get-profil.php dan
+     ensurePdlnSchema() pada process/pdln-statistik.php dilindungi pengecekan
+     inTransaction() agar perintah ALTER TABLE tidak pernah dijalankan di dalam
+     transaksi aktif (mencegah pembatalan transaksi saat user database hosting
+     bukan pemilik tabel).
+
+
+================================================================================
+BAGIAN 6 — PEMBARUAN TERKINI (ADMIN PDLN, NOTIFIKASI 2-ARAH, DAN BERSIH DUMMY)
+================================================================================
+
+1. Detail Verifikasi PDLN Admin (page-admin/pdln-detail.php & process/admin-pdln-update.php)
+   - Tabel Outbound, Inbound, dan PDLN pada panel admin diseragamkan lebarnya
+     (1380px) tanpa scroll horizontal.
+   - Tombol Periksa pada page-admin/pdln.php mengarah ke page-admin/pdln-detail.php
+     untuk memeriksa identitas, daftar peserta, 12 berkas syarat, paspor dinas,
+     dan laporan kegiatan, serta panel pembaruan tahap progres (0%-100%),
+     Wajib Paspor Dinas, dan unggah PDF SP Setneg Final.
+
+2. Menu Paspor dan Exit Permit di Sub-Navbar PDLN (pdln-user.php)
+   - Ditambahkan menu Paspor dan Exit Permit di samping Laporan Kegiatan yang
+     terkunci otomatis untuk user belum login / role tidak berhak, serta
+     catatan ketentuan pengisian di process/pdln-paspor-submit.php (dapat diisi
+     setelah memilih Ya pada pengajuan awal dan surat Setneg diterbitkan admin).
+
+3. Notifikasi dan Broadcast 2-Arah Riil (Admin ke User)
+   - Admin mengirim pengumuman dari page-admin/notifikasi.php ke tabel
+     notifikasi PostgreSQL, dan pengguna langsung menerimanya pada tab 03 Pusat
+     Notifikasi (profil-user/notifikasi.php) serta pintasan 03 Notifikasi di
+     sidebar kanan (includes/header.php).
+
+4. Pembersihan Data Dummy, File Tidak Terpakai, dan Bahasa ID/EN Penuh
+   - Seluruh halaman admin (akun, profil, notifikasi, sidebar) dan login SSO
+     user sudah bebas dari data dummy.
+   - 6 file PHP tidak terpakai telah dihapus sehingga total tersisa 47 file PHP
+     aktif di luar vendor/, dengan dukungan penuh terjemahan bahasa ID dan EN.

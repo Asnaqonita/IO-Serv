@@ -69,11 +69,28 @@ if (in_array($rawRoleSession, ['dosen', 'tendik', 'civitas', 'sivitas'], true)) 
     $activeRole = 'mahasiswa';
 }
 
-// 2. Proses penyimpanan saat form edit profil di-submit (method POST)
+// 2. Proses penyimpanan saat form edit profil atau aksi notifikasi di-submit (method POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+<<<<<<< Updated upstream
     $emgNama = trim($_POST['kontak_darurat_nama'] ?? '');
     $emgHub  = trim($_POST['kontak_darurat_hubungan'] ?? '');
     $emgTelp = trim($_POST['kontak_darurat_telepon'] ?? '');
+=======
+    if (($_POST['action_type'] ?? '') === 'mark_notif_read') {
+        if ($idDatabaseValid) {
+            try {
+                $stmtBaca = $koneksiDatabase->prepare(
+                    "UPDATE notifikasi SET is_read = true WHERE id_user = :id_user AND is_read = false"
+                );
+                $stmtBaca->execute([':id_user' => (int)$idPengguna]);
+                $_SESSION['success'] = 'Semua notifikasi telah ditandai sudah dibaca.';
+            } catch (Throwable $abaikanKesalahan) {
+            }
+        }
+        header('Location: index.php?tab=notifikasi');
+        exit;
+    }
+>>>>>>> Stashed changes
 
     try {
         if ($isValidDbId) {
@@ -228,10 +245,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+<<<<<<< Updated upstream
         $_SESSION['user']['kontak_darurat_nama']     = $emgNama;
         $_SESSION['user']['kontak_darurat_hubungan'] = $emgHub;
         $_SESSION['user']['kontak_darurat_telepon']  = $emgTelp;
 
+=======
+>>>>>>> Stashed changes
         $_SESSION['success'] = 'Perubahan profil berhasil disimpan.';
         header('Location: index.php?tab=profil');
         exit;
@@ -258,6 +278,7 @@ if ($isValidDbId) {
 
 $profil = (!empty($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : [];
 
+<<<<<<< Updated upstream
 $rawRoleCard = strtolower(trim((string)($profil['role'] ?? $_SESSION['role'] ?? 'mahasiswa')));
 
 if (in_array($rawRoleCard, ['dosen', 'tendik', 'civitas', 'sivitas'], true)) {
@@ -280,6 +301,219 @@ if (in_array($rawRoleCard, ['dosen', 'tendik', 'civitas', 'sivitas'], true)) {
     $cardIdVal     = (string)($profil['no_paspor'] ?? $profil['id'] ?? '-');
     $btnApplyHref  = '../inbound-user.php';
     $btnApplyText  = '+ APPLY INBOUND REQUEST';
+=======
+        $pernyataanRiwayatOutbound = $koneksiDatabase->prepare(
+            "SELECT o.id_outbound,
+                    o.kode_pengajuan,
+                    o.jenis_layanan,
+                    o.judul_surat,
+                    o.nama_program,
+                    o.universitas_tujuan,
+                    o.negara_tujuan,
+                    o.tgl_mulai,
+                    o.tgl_selesai,
+                    o.status_outbound,
+                    o.file_docx,
+                    o.file_pdf,
+                    o.file_surat_resmi,
+                    o.catatan_admin,
+                    o.progress,
+                    o.tgl_pengajuan
+             FROM outbound o
+             INNER JOIN mahasiswa m ON o.nim = m.nim
+             WHERE m.id_user = :id_user {$syaratBelumDihapus}
+             ORDER BY o.tgl_pengajuan DESC, o.id_outbound DESC"
+        );
+        $pernyataanRiwayatOutbound->execute([':id_user' => (int)$idPengguna]);
+        $daftarBarisOutbound = $pernyataanRiwayatOutbound->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($daftarBarisOutbound as $barisOutbound) {
+            $waktuMentahOutbound = (string)($barisOutbound['tgl_pengajuan'] ?? '');
+            $teksTanggalOutbound = $waktuMentahOutbound !== ''
+                ? date('d M Y, H:i', strtotime($waktuMentahOutbound))
+                : date('d M Y');
+            $teksUniversitas     = trim((string)($barisOutbound['universitas_tujuan'] ?? '-'));
+            $teksNegara          = trim((string)($barisOutbound['negara_tujuan'] ?? '-'));
+            $teksKategori        = trim((string)($barisOutbound['nama_program'] ?? '-'));
+            $judulDokumen        = trim((string)($barisOutbound['judul_surat'] ?? ''));
+            if ($judulDokumen === '') {
+                $judulDokumen = ($barisOutbound['jenis_layanan'] === 'rekomendasi_visa')
+                    ? 'Recommendation Letter for Visa Application'
+                    : (string)($barisOutbound['jenis_layanan'] ?? 'Pengajuan Outbound');
+            }
+
+            $riwayatPengajuan[] = [
+                'id_outbound'    => (int)$barisOutbound['id_outbound'],
+                'kode_pengajuan' => (string)($barisOutbound['kode_pengajuan'] ?? ('OUT-' . $barisOutbound['id_outbound'])),
+                'kategori'       => 'OUTBOUND',
+                'status'         => (string)($barisOutbound['status_outbound'] ?? 'Tahap 1 - Baru Masuk'),
+                'judul'          => $judulDokumen,
+                'deskripsi'      => 'Tujuan: ' . $teksUniversitas . ' (' . $teksNegara . ') · Kategori: ' . $teksKategori . ' · Tanggal Pengajuan: ' . $teksTanggalOutbound,
+                'progress'         => (int)($barisOutbound['progress'] ?? 40),
+                'file_pdf'         => (string)($barisOutbound['file_pdf'] ?? ''),
+                'file_docx'        => (string)($barisOutbound['file_docx'] ?? ''),
+                'file_surat_resmi' => (string)($barisOutbound['file_surat_resmi'] ?? ''),
+                'catatan_admin'    => trim((string)($barisOutbound['catatan_admin'] ?? '')),
+                'sort_ts'          => $waktuMentahOutbound !== '' ? (strtotime($waktuMentahOutbound) ?: 0) : 0,
+            ];
+        }
+    } catch (PDOException $abaikanKesalahan) {
+    }
+
+    // Tarik juga seluruh riwayat pengajuan PDLN milik user dari tabel `pdln`
+    try {
+        $daftarBarisPdln = getPdlnByUser($koneksiDatabase, (int)$idPengguna);
+        foreach ($daftarBarisPdln as $barisPdln) {
+            $waktuMentahPdln   = (string)($barisPdln['tgl_pengajuan_full'] ?? $barisPdln['tgl_pengajuan'] ?? '');
+            $teksTanggalPdln   = $waktuMentahPdln !== ''
+                ? date('d M Y, H:i', strtotime($waktuMentahPdln))
+                : date('d M Y');
+            $institusiPdln     = trim((string)($barisPdln['institusi_tujuan'] ?? '-'));
+            $negaraPdln        = trim((string)($barisPdln['negara_tujuan'] ?? '-'));
+            $jenisKegiatanPdln = trim((string)($barisPdln['jenis_kegiatan'] ?? '-'));
+            $sumberDanaPdln    = trim((string)($barisPdln['sumber_dana'] ?? '-'));
+
+            $riwayatPengajuan[] = [
+                'id_pdln'        => (int)$barisPdln['id_pdln'],
+                'kode_pengajuan' => (string)($barisPdln['kode_pdln'] ?? ('PDLN-' . $barisPdln['id_pdln'])),
+                'kategori'       => 'PDLN',
+                'status'         => (string)($barisPdln['status_label'] ?? 'Baru Diajukan'),
+                'status_group'   => (string)($barisPdln['status_group'] ?? 'proses'),
+                'judul'          => (string)($barisPdln['nama_kegiatan'] ?? 'Pengajuan PDLN'),
+                'deskripsi'      => 'Kode: ' . ($barisPdln['kode_pdln'] ?? '-') . ' · Tujuan: ' . $institusiPdln . ' (' . $negaraPdln . ') · Jenis: ' . ($jenisKegiatanPdln !== '' ? $jenisKegiatanPdln : '-') . ' · Sumber Biaya: ' . ($sumberDanaPdln !== '' ? $sumberDanaPdln : '-') . ' · Tanggal Pengajuan: ' . $teksTanggalPdln,
+                'progress'       => (int)($barisPdln['prog'] ?? 0),
+                'file_sp_final'  => (string)($barisPdln['file_sp_final'] ?? ''),
+                'sort_ts'        => $waktuMentahPdln !== '' ? (strtotime($waktuMentahPdln) ?: 0) : 0,
+            ];
+        }
+    } catch (Throwable $abaikanKesalahan) {
+    }
+
+    // Tarik seluruh riwayat pengajuan Inbound milik user dari tabel `inbound`
+    try {
+        $pernyataanRiwayatInbound = $koneksiDatabase->prepare(
+            "SELECT i.id_inbound,
+                    i.kode_pengajuan,
+                    i.jenis_layanan,
+                    i.judul_surat,
+                    i.jenis_kegiatan,
+                    i.nama_program,
+                    i.unit_host_pnj,
+                    i.status_inbound,
+                    i.file_docx,
+                    i.file_pdf,
+                    i.file_loa_resmi,
+                    i.catatan_admin,
+                    i.progress,
+                    i.tgl_pengajuan
+             FROM inbound i
+             INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+             WHERE ml.id_user = :id_user
+             ORDER BY i.tgl_pengajuan DESC, i.id_inbound DESC"
+        );
+        $pernyataanRiwayatInbound->execute([':id_user' => (int)$idPengguna]);
+        $daftarBarisInbound = $pernyataanRiwayatInbound->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($daftarBarisInbound as $barisInbound) {
+            $waktuMentahInbound = (string)($barisInbound['tgl_pengajuan'] ?? '');
+            $teksTanggalInbound = $waktuMentahInbound !== ''
+                ? date('d M Y, H:i', strtotime($waktuMentahInbound))
+                : date('d M Y');
+            $teksHostPnj        = trim((string)($barisInbound['unit_host_pnj'] ?? '-'));
+            $teksProgramInb     = trim((string)($barisInbound['nama_program'] ?? '-'));
+            $judulInbound       = trim((string)($barisInbound['judul_surat'] ?? ''));
+            if ($judulInbound === '') {
+                $judulInbound = ($barisInbound['jenis_layanan'] === 'surat_izin_belajar')
+                    ? 'Surat Izin Belajar Mahasiswa Asing'
+                    : (string)($barisInbound['jenis_layanan'] ?? 'Pengajuan Inbound');
+            }
+
+            $riwayatPengajuan[] = [
+                'id_inbound'     => (int)$barisInbound['id_inbound'],
+                'kode_pengajuan' => (string)($barisInbound['kode_pengajuan'] ?? ('INB-' . $barisInbound['id_inbound'])),
+                'kategori'       => 'INBOUND',
+                'status'         => (string)($barisInbound['status_inbound'] ?? 'Tahap 1 - Baru Masuk'),
+                'judul'          => $judulInbound,
+                'deskripsi'      => 'Host PNJ: ' . $teksHostPnj . ' · Program: ' . $teksProgramInb . ' · Tanggal Pengajuan: ' . $teksTanggalInbound,
+                'progress'         => (int)($barisInbound['progress'] ?? 40),
+                'file_pdf'         => (string)($barisInbound['file_pdf'] ?? ''),
+                'file_docx'        => (string)($barisInbound['file_docx'] ?? ''),
+                'file_surat_resmi' => (string)($barisInbound['file_loa_resmi'] ?? ''),
+                'catatan_admin'    => trim((string)($barisInbound['catatan_admin'] ?? '')),
+                'sort_ts'          => $waktuMentahInbound !== '' ? (strtotime($waktuMentahInbound) ?: 0) : 0,
+            ];
+        }
+    } catch (PDOException $abaikanKesalahan) {
+    }
+
+    if (count($riwayatPengajuan) > 1) {
+        usort($riwayatPengajuan, static function (array $itemPertama, array $itemKedua): int {
+            return ($itemKedua['sort_ts'] ?? 0) <=> ($itemPertama['sort_ts'] ?? 0);
+        });
+    }
+}
+
+// Tarik daftar notifikasi & pengumuman broadcast riil untuk user yang sedang login dari tabel `notifikasi`
+$daftarNotifikasi       = [];
+$jumlahNotifBelumDibaca = 0;
+if ($idDatabaseValid) {
+    try {
+        $stmtNotifUser = $koneksiDatabase->prepare(
+            "SELECT id_notif, judul, pesan, is_read, tgl_kirim
+             FROM notifikasi
+             WHERE id_user = :id_user
+             ORDER BY tgl_kirim DESC, id_notif DESC
+             LIMIT 30"
+        );
+        $stmtNotifUser->execute([':id_user' => (int)$idPengguna]);
+        $barisNotifUser = $stmtNotifUser->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($barisNotifUser as $rowNotif) {
+            $sudahDibaca = !empty($rowNotif['is_read']) && $rowNotif['is_read'] !== 'f';
+            if (!$sudahDibaca) {
+                $jumlahNotifBelumDibaca++;
+            }
+            $tglNotif = !empty($rowNotif['tgl_kirim'])
+                ? date('d M Y, H:i', strtotime((string)$rowNotif['tgl_kirim'])) . ' WIB'
+                : '-';
+            $daftarNotifikasi[] = [
+                'id_notif'  => (int)$rowNotif['id_notif'],
+                'judul'     => (string)($rowNotif['judul'] ?? '-'),
+                'pesan'     => (string)($rowNotif['pesan'] ?? ''),
+                'unread'    => !$sudahDibaca,
+                'tgl_kirim' => $tglNotif,
+            ];
+        }
+    } catch (Throwable $abaikanKesalahan) {
+    }
+}
+$jumlahTotalBerkas = count($riwayatPengajuan);
+
+$profilPengguna = (!empty($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : [];
+
+$peranKartuMentah = strtolower(trim((string)($profilPengguna['role'] ?? $_SESSION['role'] ?? 'mahasiswa')));
+
+if (in_array($peranKartuMentah, ['dosen', 'tendik', 'civitas', 'sivitas'], true)) {
+    $peranKartuProfil     = 'sivitas';
+    $namaPadaKartu        = trim((string)($profilPengguna['nama_lengkap'] ?? ''));
+    $emailPadaKartu       = trim((string)($profilPengguna['email_pnj'] ?? $profilPengguna['email'] ?? ''));
+    $labelPeranKartu      = 'Sivitas (Dosen / Tendik)';
+    $judulMenuPengajuan   = 'Riwayat Pengajuan';
+    $labelIdentitasKartu  = 'Nomor Induk Pegawai (NIP/NIDN)';
+    $nilaiIdentitasKartu  = (string)($profilPengguna['nip'] ?? $profilPengguna['id'] ?? '-');
+    $tautanTombolAjukan   = '../pdln-user.php#pdln/input';
+    $teksTombolAjukan     = '+ PENGAJUAN PDLN BARU';
+} elseif (in_array($peranKartuMentah, ['eksternal', 'mhl', 'mahasiswa_luar'], true)) {
+    $peranKartuProfil     = 'eksternal';
+    $namaPadaKartu        = trim((string)($profilPengguna['full_name'] ?? $profilPengguna['nama_lengkap'] ?? ''));
+    $emailPadaKartu       = trim((string)($profilPengguna['email'] ?? ''));
+    $labelPeranKartu      = 'External / Inbound Guest';
+    $judulMenuPengajuan   = 'Riwayat Pengajuan';
+    $labelIdentitasKartu  = 'Nomor Paspor (Passport Number)';
+    $nilaiIdentitasKartu  = (string)($profilPengguna['no_paspor'] ?? $profilPengguna['id'] ?? '-');
+    $tautanTombolAjukan   = '../inbound-user.php';
+    $teksTombolAjukan     = '+ APPLY INBOUND REQUEST';
+>>>>>>> Stashed changes
 } else {
     $roleCard      = 'mahasiswa';
     $cardName      = trim((string)($profil['nama_lengkap'] ?? ''));
@@ -357,8 +591,10 @@ include __DIR__ . '/../includes/header.php';
             </a>
             <a href="index.php?tab=notifikasi" id="tab-btn-notifikasi" class="<?= $tab === 'notifikasi' ? 'active' : '' ?>">
               <i>03</i>
-              <span>Pusat Notifikasi</span>
-              <span class="badge" id="menu-badge-notif">2 Baru</span>
+              <span id="menu-txt-notifikasi">Pusat Notifikasi</span>
+              <?php if ($jumlahNotifBelumDibaca > 0): ?>
+                <span class="badge" id="menu-badge-notifikasi"><?= (int)$jumlahNotifBelumDibaca ?> Baru</span>
+              <?php endif; ?>
             </a>
           </div>
         </div>

@@ -164,9 +164,15 @@ include 'includes/header.php';
           <label data-i18n="o_jl">Jenis Layanan</label>
           <select name="jenis_layanan" required>
             <option value="" data-i18n="o_jl_pilih">Pilih Jenis Layanan</option>
+<<<<<<< Updated upstream
             <option value="Surat Rekomendasi Mobilitas">Surat Rekomendasi Mobilitas</option>
             <option value="Surat Pengantar Visa">Surat Pengantar Visa</option>
             <option value="Clearance Letter">Clearance Letter</option>
+=======
+            <option value="rekomendasi_visa">Recommendation Letter for Visa Application (Surat Pengantar Visa)</option>
+            <option value="rekomendasi_pembuatan_paspor">Rekomendasi Pembuatan Paspor</option>
+            <option value="statement_of_enrollment">Clearance Letter</option>
+>>>>>>> Stashed changes
             <option value="Lainnya">Lainnya</option>
           </select>
         </div>

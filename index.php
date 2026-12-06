@@ -36,9 +36,15 @@ if (!empty($sessionUserId) && ctype_digit((string)$sessionUserId)) {
     $profil = getFreshUserProfile($conn, (int)$sessionUserId);
 }
 // Karena index.php berada di folder paling luar (root), awalan path foldernya kosong ('')
+<<<<<<< Updated upstream
 $prefix = '';
 $daftarFaq = $daftarFaq ?? [];
 $profil = !empty($profil) ? $profil : ($_SESSION['user'] ?? []);
+=======
+$awalanJalur    = '';
+$daftarTanyaJawab = require __DIR__ . '/includes/faq-items.php';
+$profilPengguna = !empty($profilPengguna) ? $profilPengguna : ($_SESSION['user'] ?? []);
+>>>>>>> Stashed changes
 include __DIR__ . '/includes/header.php';
 ?>
 <!-- Penjelasan atribut yang sering muncul di HTML bawah ini:
@@ -132,6 +138,7 @@ include __DIR__ . '/includes/header.php';
   <!-- Kolom Kiri: Daftar Tanya Jawab (Akordeon) -->
   <div class="faql">
     <h2 class="sec-title" data-i18n="faq_t">Pertanyaan Umum</h2>
+<<<<<<< Updated upstream
     <?php if (!empty($daftarFaq)): ?>
       <?php foreach ($daftarFaq as $idx => $faqItem): ?>
         <details class="qa" <?= $idx === 0 ? 'open' : '' ?>>
@@ -146,6 +153,14 @@ include __DIR__ . '/includes/header.php';
       <details class="qa"><summary data-i18n="q4">Apakah pengajuan bisa diubah setelah dikirim?</summary><p data-i18n="a4">Tidak. Pengajuan yang sudah dikirim tidak dapat diubah. Jika ada kesalahan setelah submit, hubungi admin atau helpdesk lewat form tiket di halaman ini untuk meminta pembatalan, lalu buat pengajuan baru dengan data yang benar.</p></details>
       <details class="qa"><summary data-i18n="q5">Bagaimana jika pesertanya lebih dari satu?</summary><p data-i18n="a5">Pilih Ya pada pertanyaan peserta lainnya, lalu tambahkan data setiap peserta. Maksimal 10 orang per pengajuan.</p></details>
     <?php endif; ?>
+=======
+    <?php foreach ($daftarTanyaJawab as $indeksUrutan => $itemTanyaJawab): ?>
+      <details class="qa" <?= $indeksUrutan === 0 ? 'open' : '' ?>>
+        <summary data-i18n="<?= htmlspecialchars($itemTanyaJawab['question_key'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($itemTanyaJawab['question'], ENT_QUOTES, 'UTF-8') ?></summary>
+        <p data-i18n="<?= htmlspecialchars($itemTanyaJawab['answer_key'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($itemTanyaJawab['answer'], ENT_QUOTES, 'UTF-8') ?></p>
+      </details>
+    <?php endforeach; ?>
+>>>>>>> Stashed changes
   </div>
   <!-- Kolom Kanan: Formulir Kirim Tiket Pertanyaan ke Helpdesk KUI -->
   <aside class="tkt" id="tkt">

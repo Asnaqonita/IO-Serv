@@ -108,11 +108,19 @@ $cssVer      = file_exists($cssPath) ? filemtime($cssPath) : time();
   <a class="brand" href="<?= $prefix ?>index.php" data-go="home"><b>I</b><i>/</i><b>O</b><span>Service</span></a>
   <nav class="nav" aria-label="Menu utama">
     <ul>
+<<<<<<< Updated upstream
       <li><a href="<?= $prefix ?>index.php" data-go="home" data-page="home" data-i18n="n_home" class="<?= ($currentPage === 'index.php' && $prefix === '') ? 'active' : '' ?>">Beranda</a></li>
       <li><a href="<?= $prefix ?>outbound-user.php" data-go="outbound" data-page="outbound" class="<?= $currentPage === 'outbound-user.php' ? 'active' : '' ?>">Outbound</a></li>
       <li><a href="<?= $prefix ?>inbound-user.php" data-go="inbound" data-page="inbound" class="<?= $currentPage === 'inbound-user.php' ? 'active' : '' ?>">Inbound</a></li>
       <li><a href="<?= $prefix ?>pdln-user.php" data-go="pdln" data-page="pdln" class="<?= $currentPage === 'pdln-user.php' ? 'active' : '' ?>">PDLN</a></li>
       <li><a href="<?= $prefix ?>faq-user.php" data-go="faq" data-page="faq" class="<?= $currentPage === 'faq-user.php' ? 'active' : '' ?>">FAQ</a></li>
+=======
+      <li><a href="<?= $awalanJalur ?>index.php" data-go="home" data-page="home" data-i18n="n_home" class="<?= ($halamanSaatIni === 'index.php' && $awalanJalur === '') ? 'active' : '' ?>">Beranda</a></li>
+      <li><a href="<?= $awalanJalur ?>outbound-user.php" data-go="outbound" data-page="outbound" class="<?= ($halamanSaatIni === 'outbound-user.php' || ($halamanSaatIni === 'preview-surat.php' && $tipePratinjau !== 'inbound')) ? 'active' : '' ?>">Outbound</a></li>
+      <li><a href="<?= $awalanJalur ?>inbound-user.php" data-go="inbound" data-page="inbound" class="<?= ($halamanSaatIni === 'inbound-user.php' || ($halamanSaatIni === 'preview-surat.php' && $tipePratinjau === 'inbound')) ? 'active' : '' ?>">Inbound</a></li>
+      <li><a href="<?= $awalanJalur ?>pdln-user.php" data-go="pdln" data-page="pdln" class="<?= $halamanSaatIni === 'pdln-user.php' ? 'active' : '' ?>">PDLN</a></li>
+      <li><a href="<?= $awalanJalur ?>index.php#faq" data-go="faq" data-page="faq">FAQ</a></li>
+>>>>>>> Stashed changes
     </ul>
   </nav>
   <div class="tools">
@@ -136,9 +144,15 @@ $cssVer      = file_exists($cssPath) ? filemtime($cssPath) : time();
     <div><b id="uName" data-i18n="belum">Belum masuk</b><small id="uMeta" data-i18n="silakan">Silakan login untuk melanjutkan</small></div>
   </div>
   <div class="d-menu">
+<<<<<<< Updated upstream
     <a href="<?= $prefix ?>profil-user/index.php?tab=profil" data-go="profile/profil"><i>01</i><span data-i18n="m_profil">Profil Saya</span></a>
     <a href="<?= $prefix ?>profil-user/index.php?tab=pengajuan" data-go="profile/pengajuan"><i>02</i><span data-i18n="m_ajuan" id="drawer-label-pengajuan">Pengajuan Saya</span><em class="badge" style="font-style:normal">1</em></a>
     <a href="<?= $prefix ?>profil-user/index.php?tab=notifikasi" data-go="profile/notifikasi"><i>03</i><span data-i18n="m_notif">Notifikasi</span><em class="badge" style="font-style:normal">2</em></a>
+=======
+    <a href="<?= $awalanJalur ?>profil-user/index.php?tab=profil" data-go="profile/profil"><i>01</i><span data-i18n="m_profil">Profil Saya</span></a>
+    <a href="<?= $awalanJalur ?>profil-user/index.php?tab=pengajuan" data-go="profile/pengajuan"><i>02</i><span data-i18n="m_ajuan" id="drawer-label-pengajuan">Pengajuan Saya</span></a>
+    <a href="<?= $awalanJalur ?>profil-user/index.php?tab=notifikasi" data-go="profile/notifikasi"><i>03</i><span data-i18n="m_notif">Notifikasi</span></a>
+>>>>>>> Stashed changes
   </div>
   <div class="d-lang"><span data-i18n="m_lang">Bahasa</span>
     <div class="lang"><button type="button" data-lang="id" class="on">ID</button><button type="button" data-lang="en">EN</button></div>

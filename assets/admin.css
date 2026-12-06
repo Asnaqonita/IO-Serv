@@ -3,6 +3,7 @@
  * STYLESHEET KHUSUS PANEL ADMINISTRATOR KUI PNJ (assets/admin.css)
  * ============================================================================
  * Halo Tim! File CSS ini mengatur seluruh tampilan halaman di folder `page-admin/`
+<<<<<<< Updated upstream
  * (Login Admin, Dashboard Utama, Tabel Outbound/Inbound/PDLN, Data Akun,
  * Kelola FAQ, Loket Pengambilan, Profil Admin, dan Notifikasi Broadcast).
  *
@@ -16,6 +17,25 @@
  * 5. FORMS, FAQ & MODAL   : Kotak form (.shell), akordeon FAQ (.qa), dan pop-up
  *                           pemeriksaan berkas pemohon (.modal & .mbox).
  * 6. ADMIN LOGIN CARD     : Tata letak kartu login khusus administrator (.admin-login-card).
+=======
+ * (Login Admin, Dashboard Utama dengan FAQ tetap dan tiket terbaru,
+ * Tabel Outbound/Inbound/PDLN, Data Akun, Ticket, Profil Admin, dan Notifikasi Broadcast).
+ *
+ * DAFTAR ISI / PETA BAGIAN DI FILE INI:
+ * 1. ADMIN TOKENS (:root) : Variabel warna hijau toska (--t50 s/d --t900), kuning (--y),
+ *                           status warna (--c-ok, --c-wait, --c-no), dan jenis font.
+ * 2. TOP BAR & DRAWER     : Bar navigasi atas admin (includes/admin-header.php) dan
+ *                           laci samping kanan akun admin (includes/admin-sidebar.php).
+ * 3. DASHBOARD & CHARTS   : Hero banner, kartu KPI (.kpis), grafik Donut SVG (.donut),
+ *                           peringkat layanan (.rank), & sorotan berkas baru (page-admin/dashboard.php).
+ * 4. TABLES & STATUS      : Tabel daftar pengajuan & akun (page-admin/outbound.php, inbound.php,
+ *                           pdln.php, akun.php) serta badge status berwarna (.st).
+ * 5. FORMS, FAQ & MODAL   : Kotak form (.shell), FAQ tetap di dashboard,
+ *                           dan pop-up verifikasi berkas pemohon (page-admin/modal-check.php).
+ * 6. ADMIN LOGIN CARD     : Kartu autentikasi masuk administrator (page-admin/login.php).
+ * 7. ADMIN TICKETING      : Tabel daftar pertanyaan FAQ dari user & tombol Kirim Jawaban
+ *                           ke email (page-admin/ticketing.php).
+>>>>>>> Stashed changes
  * ============================================================================
  */
 
@@ -316,7 +336,11 @@ a { color:inherit; text-decoration:none; }
 .f input:hover, .f select:hover, .f textarea:hover { border-color:var(--t400); }
 .f input:focus, .f select:focus, .f textarea:focus { border-color:var(--t600); background:#fff; box-shadow:4px 4px 0 var(--t200); }
 
+<<<<<<< Updated upstream
 /* FAQ */
+=======
+/* ============ 5A. FAQ TETAP & TIKET TERBARU DI DASHBOARD ADMIN ============ */
+>>>>>>> Stashed changes
 .qa { border:1.5px solid var(--t200); background:#fff; margin-bottom:14px; transition:.25s; }
 .qa[open] { border-color:var(--t500); box-shadow:6px 6px 0 var(--t200); }
 .qa summary { list-style:none; cursor:pointer; padding:18px 22px; font:600 19px/1.3 var(--serif); color:var(--t800); display:flex; justify-content:space-between; align-items:center; gap:14px; }
@@ -324,6 +348,22 @@ a { color:inherit; text-decoration:none; }
 .qa summary::after { content:"+"; font:500 26px var(--sans); color:var(--t500); transition:transform .3s var(--ease); }
 .qa[open] summary::after { transform:rotate(45deg); color:#D9A91F; }
 .qa p { padding:0 22px 20px; color:var(--muted); font-size:15px; line-height:1.6; }
+.admin-faq-ticket { margin:0 0 34px; border-top:1px dashed var(--t300); background:linear-gradient(180deg,var(--t50),#fff 70%); scroll-margin-top:84px; }
+.admin-faq-ticket-grid { max-width:1120px; margin:0 auto; padding:68px 28px 80px; display:grid; grid-template-columns:1.1fr 1fr; gap:52px; align-items:stretch; }
+.admin-faq-list .sec-title { margin:0 0 34px; font-size:38px; }
+.admin-ticket-latest { display:flex; flex-direction:column; }
+.admin-ticket-latest>h3 { font-size:32px; }
+.admin-ticket-latest .admin-ticket-count { margin:-8px 0 16px; color:var(--muted); font-size:14px; }
+.admin-ticket-latest .admin-ticket-manage { margin-top:auto; }
+.admin-ticket-list { display:grid; gap:12px; }
+.admin-ticket-preview { padding:14px; border:1px solid var(--t200); background:var(--t50); }
+.admin-ticket-preview-meta { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; color:var(--t700); font-size:12px; }
+.admin-ticket-preview-meta time { color:var(--muted); text-align:right; }
+.admin-ticket-preview>b { display:block; color:var(--t900); font-size:14px; }
+.admin-ticket-preview>span { display:block; margin-top:3px; color:var(--t600); font-size:12px; font-weight:700; text-transform:uppercase; }
+.admin-ticket-preview>p { margin:7px 0 10px; color:var(--ink); font-size:13px; line-height:1.45; }
+.admin-ticket-empty { padding:20px 14px; border:1px dashed var(--t300); color:var(--muted); text-align:center; }
+.admin-ticket-manage { display:block; margin-top:16px; text-align:center; }
 
 /* Modal */
 .modal { position:fixed; inset:0; display:none; place-items:center; background:rgba(5,47,50,.55); backdrop-filter:blur(3px); z-index:100; padding:20px; }
@@ -366,7 +406,17 @@ footer b { color:var(--t600); }
   .profile-grid { grid-template-columns:1fr; }
 }
 
+<<<<<<< Updated upstream
 /* ============ ADMIN AUTH & LOGIN ============ */
+=======
+@media (max-width:760px) {
+  .admin-faq-ticket-grid { grid-template-columns:1fr; gap:28px; padding-top:48px; }
+  .admin-faq-list .sec-title { font-size:32px; }
+}
+
+/* ============ 6. HALAMAN LOGIN ADMINISTRATOR KUI (page-admin/login.php) ============
+   Mengatur kartu form login khusus petugas Admin KUI, pesan peringatan error/sukses, dan kotak akun demo. */
+>>>>>>> Stashed changes
 .admin-auth-wrap {
   min-height: calc(100vh - 84px);
   display: flex;
@@ -511,3 +561,545 @@ footer b { color:var(--t600); }
   border-color: var(--t600);
 }
 
+<<<<<<< Updated upstream
+=======
+/* ============ 7. HALAMAN TICKETING PERTANYAAN USER (page-admin/ticketing.php) ============
+   Mengatur tampilan tabel pertanyaan yang masuk dari halaman FAQ pengguna (process/ticket-submit.php):
+   tombol filter status (.tkt-filters), label kode tiket (.tkt-code), badge topik (.tkt-topic),
+   teks isi pertanyaan (.tkt-msg), dan tombol Kirim Jawaban ke email (.tkt-reply-btn). */
+.tkt-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tkt-filters .btn {
+  padding: 9px 16px;
+  font-size: 11.5px;
+}
+.tkt-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px dashed var(--t300);
+}
+.tkt-table td {
+  vertical-align: top;
+  padding: 18px 18px;
+}
+.tkt-table th {
+  padding: 16px 18px 14px;
+}
+.tkt-col-code {
+  width: 165px;
+  white-space: nowrap;
+}
+.tkt-col-sender {
+  width: 220px;
+}
+.tkt-col-status {
+  width: 145px;
+  white-space: nowrap;
+}
+.tkt-col-action {
+  width: 170px;
+  text-align: right;
+  white-space: nowrap;
+}
+.tkt-code {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--t100);
+  color: var(--t800);
+  font: 700 12.5px var(--sans);
+  letter-spacing: .04em;
+}
+.tkt-sender {
+  display: block;
+  color: var(--t900);
+  font: 600 15.5px/1.3 var(--sans);
+}
+.tkt-meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font: 400 13px/1.35 var(--sans);
+  word-break: break-word;
+}
+.tkt-topic {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--t300);
+  background: var(--t50);
+  color: var(--t700);
+  font: 600 11.5px var(--sans);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.tkt-msg {
+  color: var(--ink);
+  font: 400 15px/1.55 var(--sans);
+  max-width: 52ch;
+  word-break: break-word;
+}
+.tkt-reply-btn {
+  padding: 8px 16px;
+  font-size: 11.5px;
+}
+.tkt-empty {
+  padding: 44px 24px !important;
+  text-align: center;
+  color: var(--muted) !important;
+  font: 400 15px/1.6 var(--sans) !important;
+}
+
+
+/* ============ 8. ADMIN SPLIT-SCREEN PRATINJAU SURAT (page-admin/preview-surat.php) ============ */
+#page-admin-preview-surat .admin-preview-wrap {
+  max-width: 1360px;
+}
+
+.doc-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 24px;
+  margin-bottom: 24px;
+  background: var(--t50);
+  border: 2px solid var(--t400);
+  position: relative;
+}
+
+.doc-action-bar::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 68px;
+  height: 8px;
+  background: var(--y);
+}
+
+.doc-action-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.doc-action-meta b {
+  font: 700 15px var(--sans);
+  color: var(--t900);
+}
+
+.doc-action-meta small {
+  font: 400 13px var(--sans);
+  color: var(--muted);
+}
+
+.doc-action-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.doc-action-btns .btn {
+  padding: 10px 18px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.doc-split-grid {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.doc-readonly-pane.shell {
+  padding: 30px 28px 30px;
+}
+
+.doc-readonly-pane .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+}
+
+.doc-readonly-pane .f {
+  margin-bottom: 0;
+}
+
+.doc-readonly-pane .f.full {
+  grid-column: 1 / -1;
+}
+
+.doc-readonly-pane .readonly-field {
+  background: var(--t50);
+  color: var(--t900);
+  border-color: var(--t200);
+  cursor: default;
+  opacity: 1;
+  font-weight: 500;
+}
+
+.doc-readonly-pane .readonly-field:hover {
+  border-color: var(--t200);
+}
+
+.doc-attachments-list {
+  display: grid;
+  gap: 10px;
+}
+
+.doc-attachment-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--t200);
+  background: var(--t50);
+}
+
+.doc-attachment-item b {
+  display: block;
+  font: 600 13.5px var(--sans);
+  color: var(--t900);
+}
+
+.doc-attachment-item small {
+  display: block;
+  font: 400 12px var(--sans);
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.doc-preview-pane.shell {
+  position: sticky;
+  top: 90px;
+  padding: 28px 28px 30px;
+}
+
+.doc-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px dashed var(--t300);
+}
+
+.doc-preview-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.doc-preview-title h3 {
+  font: 700 21px/1.2 var(--serif);
+  color: var(--t900);
+}
+
+.doc-preview-title small {
+  font: 500 12.5px var(--sans);
+  color: var(--muted);
+}
+
+.doc-mode-btn {
+  padding: 6px 14px;
+  border: 1.5px solid var(--t300);
+  background: var(--t50);
+  color: var(--t700);
+  font: 600 12px var(--sans);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.doc-mode-btn:hover {
+  background: var(--t600);
+  border-color: var(--t600);
+  color: var(--t50);
+}
+
+.doc-iframe-wrap {
+  border: 1.5px solid var(--t300);
+  background: var(--t50);
+  padding: 6px;
+}
+
+.doc-iframe-wrap iframe {
+  width: 100%;
+  min-height: 760px;
+  border: 0;
+  display: block;
+  background: var(--t50);
+}
+
+.doc-empty-notice {
+  padding: 24px 20px;
+  border: 1.5px dashed var(--t300);
+  background: var(--t50);
+  color: var(--t800);
+}
+
+.doc-empty-notice b {
+  display: block;
+  margin-bottom: 6px;
+  font: 700 15px var(--sans);
+  color: var(--t900);
+}
+
+.doc-empty-notice p {
+  margin: 0;
+  font: 400 14px/1.55 var(--sans);
+  color: var(--muted);
+}
+
+@media (max-width: 1040px) {
+  .doc-split-grid {
+    grid-template-columns: 1fr;
+  }
+  .doc-preview-pane.shell {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .doc-readonly-pane .grid {
+    grid-template-columns: 1fr;
+  }
+  .doc-readonly-pane.shell,
+  .doc-preview-pane.shell {
+    padding: 22px 18px 24px;
+  }
+}
+.admin-sign-panel.shell {
+  margin-top: 32px;
+  padding: 32px 34px 36px;
+}
+
+.admin-sign-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 26px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--t300);
+}
+
+.admin-sign-head h3 {
+  font: 700 22px var(--serif);
+  color: var(--t900);
+  margin: 0;
+}
+
+.admin-sign-head p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.admin-sign-status-act {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-sign-form {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.admin-upload-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  min-height: 170px;
+  padding: 30px 24px;
+  margin-bottom: 24px;
+  border: 2px dashed var(--t400);
+  background: var(--t50);
+  cursor: pointer;
+  transition: .2s;
+}
+
+.admin-upload-dropzone:hover,
+.admin-upload-dropzone.has-file {
+  border-color: var(--t600);
+  background: #e9f6f5;
+  box-shadow: 5px 5px 0 var(--t200);
+}
+
+.admin-upload-icon {
+  font-size: 38px;
+  line-height: 1;
+}
+
+.admin-upload-title {
+  font: 700 16px/1.35 var(--sans);
+  color: var(--t900);
+}
+
+.admin-upload-sub {
+  font: 500 13.5px/1.4 var(--sans);
+  color: var(--t700);
+}
+
+.admin-upload-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-sign-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-sign-stack .f {
+  margin: 0;
+}
+
+.admin-sign-submit-wrap {
+  padding-top: 6px;
+}
+
+.admin-sign-submit-btn {
+  width: 100%;
+  padding: 13px 22px;
+  font-size: 13px;
+}
+
+.doc-mode-btn {
+  cursor: pointer;
+}
+
+.doc-mode-btn.active {
+  background: var(--t600);
+  border-color: var(--t600);
+  color: var(--t50);
+}
+
+@media (max-width: 640px) {
+  .admin-sign-panel.shell {
+    padding: 24px 18px 28px;
+  }
+  .admin-upload-dropzone {
+    min-height: 145px;
+    padding: 22px 16px;
+  }
+}
+
+/* ============ 9. TABEL LEBAR OUTBOUND, INBOUND, & PDLN ADMIN TANPA SCROLL HORIZONTAL ============ */
+#tab-outbound .wrap,
+#tab-inbound .wrap,
+#tab-pdln .admin-pdln-wide {
+  max-width: 1380px;
+}
+
+#tab-outbound .ptbl,
+#tab-inbound .ptbl,
+#tab-pdln .ptbl {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+#tab-outbound .ptbl th,
+#tab-outbound .ptbl td,
+#tab-inbound .ptbl th,
+#tab-inbound .ptbl td,
+#tab-pdln .ptbl th,
+#tab-pdln .ptbl td {
+  padding: 13px 12px;
+  white-space: normal;
+  word-break: break-word;
+  vertical-align: top;
+}
+
+#tab-outbound .ptbl th,
+#tab-inbound .ptbl th,
+#tab-pdln .ptbl th {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ============ 10. PENYELARASAN FONT (SAMA SEPERTI USER), KOTAK NOMOR, & JARAK SECTION ============ */
+.doc-readonly-pane .sec {
+  margin: 36px 0 20px;
+}
+
+.doc-readonly-pane .sec:first-child {
+  margin-top: 0;
+}
+
+.doc-readonly-pane .sec .num {
+  flex-shrink: 0;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font: 600 16px var(--sans);
+}
+
+.doc-readonly-pane .sec h3 {
+  font: 700 23px/1.25 var(--serif);
+}
+
+.doc-readonly-pane .f label,
+.admin-sign-stack .f label {
+  font: 600 13px/1.35 var(--sans);
+}
+
+.doc-readonly-pane .f input.readonly-field,
+.admin-sign-stack .f input,
+.admin-sign-stack .f select,
+.admin-sign-stack .f textarea {
+  font: 400 16px/1.45 var(--sans);
+  padding: 13px 16px;
+}
+
+.doc-attachment-item {
+  padding: 14px 16px;
+}
+
+.doc-attachment-item b {
+  font: 600 15.5px/1.35 var(--sans);
+}
+
+.doc-attachment-item small {
+  font: 400 14px/1.45 var(--sans);
+  margin-top: 3px;
+}
+
+#page-admin-pdln-detail .doc-readonly-pane > p {
+  font: 400 16px/1.55 var(--sans) !important;
+  margin-top: 4px;
+}
+
+.admin-sign-head h3 {
+  font: 700 23px/1.25 var(--serif);
+}
+
+.admin-sign-head p {
+  font: 400 15px/1.5 var(--sans);
+}
+>>>>>>> Stashed changes

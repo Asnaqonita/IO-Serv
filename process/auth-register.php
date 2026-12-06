@@ -145,9 +145,13 @@ function registerInternal(PDO $conn, array $data): array
             $alamat        = !empty($data['alamat']) ? trim($data['alamat']) : null;
             $tahunAkademik = !empty($data['tahun_akademik']) ? trim((string)$data['tahun_akademik']) : null;
 
+<<<<<<< Updated upstream
             ensureProfilSchema($conn);
 
             $sqlMhs = "INSERT INTO mahasiswa (
+=======
+            $sqlSimpanMahasiswa = "INSERT INTO mahasiswa (
+>>>>>>> Stashed changes
                             nim, id_user, nama_lengkap, tempat_lahir, tanggal_lahir, 
                             jenis_kelamin, jurusan, prodi, angkatan, tahun_akademik, ipk, no_paspor, no_hp, alamat
                        ) VALUES (
@@ -594,8 +598,8 @@ include __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="f">
-              <label for="regMhsPaspor">Nomor Paspor (Jika Ada)</label>
-              <input type="text" name="no_paspor" id="regMhsPaspor" maxlength="30" placeholder="Contoh: C1234567 (Opsional)" disabled>
+              <label for="regMhsPaspor">Nomor Paspor</label>
+              <input type="text" name="no_paspor" id="regMhsPaspor" maxlength="30" placeholder="Contoh: C1234567" disabled>
             </div>
 
             <div class="f">
@@ -650,12 +654,12 @@ include __DIR__ . '/../includes/header.php';
 
             <div class="f">
               <label for="regDsnGelarDepan">Gelar Depan</label>
-              <input type="text" name="gelar_depan" id="regDsnGelarDepan" maxlength="30" placeholder="Contoh: Dr. / Prof. / Ir. (Opsional)" disabled>
+              <input type="text" name="gelar_depan" id="regDsnGelarDepan" maxlength="30" placeholder="Contoh: Dr. / Prof. / Ir." disabled>
             </div>
 
             <div class="f">
               <label for="regDsnGelarBelakang">Gelar Belakang</label>
-              <input type="text" name="gelar_belakang" id="regDsnGelarBelakang" maxlength="50" placeholder="Contoh: S.T., M.T., Ph.D. (Opsional)" disabled>
+              <input type="text" name="gelar_belakang" id="regDsnGelarBelakang" maxlength="50" placeholder="Contoh: S.T., M.T., Ph.D." disabled>
             </div>
 
             <div class="f">
@@ -680,8 +684,8 @@ include __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="f">
-              <label for="regDsnPaspor">Nomor Paspor (Jika Ada)</label>
-              <input type="text" name="no_paspor" id="regDsnPaspor" maxlength="30" placeholder="Contoh: C1234567 (Opsional)" disabled>
+              <label for="regDsnPaspor">Nomor Paspor</label>
+              <input type="text" name="no_paspor" id="regDsnPaspor" maxlength="30" placeholder="Contoh: C1234567" disabled>
             </div>
 
             <div class="f">
@@ -718,12 +722,12 @@ include __DIR__ . '/../includes/header.php';
 
             <div class="f">
               <label for="regTdkGelarDepan">Gelar Depan</label>
-              <input type="text" name="gelar_depan" id="regTdkGelarDepan" maxlength="30" placeholder="Contoh: Drs. / Ir. (Opsional)" disabled>
+              <input type="text" name="gelar_depan" id="regTdkGelarDepan" maxlength="30" placeholder="Contoh: Drs. / Ir." disabled>
             </div>
 
             <div class="f">
               <label for="regTdkGelarBelakang">Gelar Belakang</label>
-              <input type="text" name="gelar_belakang" id="regTdkGelarBelakang" maxlength="50" placeholder="Contoh: S.Kom., M.M. (Opsional)" disabled>
+              <input type="text" name="gelar_belakang" id="regTdkGelarBelakang" maxlength="50" placeholder="Contoh: S.Kom., M.M." disabled>
             </div>
 
             <div class="f">
@@ -734,7 +738,7 @@ include __DIR__ . '/../includes/header.php';
 
             <div class="f">
               <label for="regTdkPangkat">Pangkat / Golongan</label>
-              <input type="text" name="pangkat_golongan" id="regTdkPangkat" maxlength="50" placeholder="Contoh: Penata Muda Tk. I / III/b (Opsional)" disabled>
+              <input type="text" name="pangkat_golongan" id="regTdkPangkat" maxlength="50" placeholder="Contoh: Penata Muda Tk. I / III/b" disabled>
             </div>
 
             <div class="f">
@@ -758,8 +762,8 @@ include __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="f">
-              <label for="regTdkPaspor">Nomor Paspor (Jika Ada)</label>
-              <input type="text" name="no_paspor" id="regTdkPaspor" maxlength="30" placeholder="Contoh: C1234567 (Opsional)" disabled>
+              <label for="regTdkPaspor">Nomor Paspor</label>
+              <input type="text" name="no_paspor" id="regTdkPaspor" maxlength="30" placeholder="Contoh: C1234567" disabled>
             </div>
 
             <div class="f">

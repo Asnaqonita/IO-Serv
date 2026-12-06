@@ -1,37 +1,143 @@
 <?php
 /**
  * ============================================================================
- * HALAMAN LOGIN KHUSUS ADMINISTRATOR KUI (page-admin/login.php)
+ * HALAMAN & PROSES LOGIN ADMINISTRATOR KUI (page-admin/login.php)
  * ============================================================================
- * Halo Tim! File ini adalah halaman autentikasi khusus untuk petugas/admin KUI PNJ.
- *
- * ALUR KERJA FILE INI:
- * 1. Mengambil pesan error atau sukses dari session (jika ada), lalu menghapusnya
- *    dari session agar tidak muncul terus saat halaman di-refresh.
- * 2. Menampilkan kartu login admin (`.admin-login-card`) berisi input Email Admin,
- *    Kata Sandi (dilengkapi tombol mata untuk melihat ketikan password), serta
- *    kotak Akun Pengujian (`fillAdminDemo()`) untuk memudahkan testing kelompok.
- * 3. Dilengkapi kamus bahasa `ADMIN_LOGIN_I18N` agar halaman login admin juga
- *    bisa berganti bahasa Indonesia (ID) <-> Inggris (EN) secara instan.
+ * Autentikasi khusus Administrator KUI PNJ berbasis PostgreSQL (tabel `admin`):
+ * - Hanya memiliki 2 kolom input: Email dan Kata Sandi.
+ * - Jika sudah login (`$_SESSION['admin_logged_in']`), otomatis diarahkan ke
+ *   `dashboard.php`.
+ * - Password diverifikasi dengan `password_verify()` (Bcrypt). Jika admin baru
+ *   dimasukkan manual secara plain-text di phpPgAdmin, sistem otomatis
+ *   memverifikasi lalu meng-upgrade password tersebut ke hash Bcrypt.
  * ============================================================================
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+<<<<<<< Updated upstream
 $errorMessage   = $errorMessage ?? ($_SESSION['error'] ?? null);
 $successMessage = $successMessage ?? ($_SESSION['success'] ?? null);
+=======
+
+require_once __DIR__ . '/../config/database.php';
+
+// 1. Jika admin sudah login, langsung arahkan ke dashboard
+if (!empty($_SESSION['admin_logged_in']) && !empty($_SESSION['admin_user'])) {
+    header('Location: dashboard.php');
+    exit;
+}
+
+// 2. Proses submit form login (POST)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $emailAdmin = trim((string)($_POST['email'] ?? ''));
+    $kataSandi  = (string)($_POST['password'] ?? '');
+
+    if ($emailAdmin === '' || $kataSandi === '') {
+        $_SESSION['error'] = 'Silakan masukkan Email dan Kata Sandi administrator.';
+        header('Location: login.php');
+        exit;
+    }
+
+    try {
+        // PENJELASAN QUERY LOGIN ADMIN:
+        // LOWER(email_admin) = LOWER(:email) dipakai supaya pengecekan email tidak
+        // peduli huruf besar/kecil (misal "Admin@PNJ.ac.id" tetap cocok dengan "admin@pnj.ac.id").
+        // Parameter :email menggunakan Prepared Statement agar aman dari serangan SQL Injection.
+        $stmtAdmin = $koneksiDatabase->prepare(
+            "SELECT id_admin, email_admin, password, nama_admin, jabatan_kui
+             FROM admin
+             WHERE LOWER(email_admin) = LOWER(:email)
+             LIMIT 1"
+        );
+        $stmtAdmin->execute([':email' => $emailAdmin]);
+        $dataAdmin = $stmtAdmin->fetch(PDO::FETCH_ASSOC);
+
+        // PENJELASAN VERIFIKASI PASSWORD & AUTO-UPGRADE BCRYPT:
+        // 1. Secara standar, password di database disimpan dalam bentuk acak (hash Bcrypt, diawali $2y$).
+        //    Fungsi password_verify() mencocokkan ketikan admin dengan hash tersebut secara aman.
+        // 2. Jika akun admin baru saja dimasukkan manual lewat pgAdmin/phpPgAdmin dengan teks biasa
+        //    (belum di-hash, tidak diawali $2y$/$2a$/$argon2), sistem tetap mencocokkan dengan
+        //    hash_equals() lalu menandai $perluRehash = true agar otomatis dienkripsi ke Bcrypt.
+        $sandiCocok = false;
+        $perluRehash = false;
+        if ($dataAdmin && !empty($dataAdmin['password'])) {
+            $hashTersimpan = (string)$dataAdmin['password'];
+            if (password_verify($kataSandi, $hashTersimpan)) {
+                $sandiCocok = true;
+            } elseif (strpos($hashTersimpan, '$2y$') !== 0 && strpos($hashTersimpan, '$2a$') !== 0 && strpos($hashTersimpan, '$argon2') !== 0) {
+                if (hash_equals($hashTersimpan, $kataSandi)) {
+                    $sandiCocok = true;
+                    $perluRehash = true;
+                }
+            }
+        }
+
+        if ($sandiCocok) {
+            // Simpan hash Bcrypt baru (jika sebelumnya masih teks biasa) dan perbarui waktu login terakhir (last_sync)
+            try {
+                if ($perluRehash) {
+                    $hashBaru = password_hash($kataSandi, PASSWORD_BCRYPT);
+                    $stmtUpd = $koneksiDatabase->prepare(
+                        "UPDATE admin SET password = :pw, last_sync = CURRENT_TIMESTAMP WHERE id_admin = :id"
+                    );
+                    $stmtUpd->execute([':pw' => $hashBaru, ':id' => (int)$dataAdmin['id_admin']]);
+                } else {
+                    $stmtSync = $koneksiDatabase->prepare(
+                        "UPDATE admin SET last_sync = CURRENT_TIMESTAMP WHERE id_admin = :id"
+                    );
+                    $stmtSync->execute([':id' => (int)$dataAdmin['id_admin']]);
+                }
+            } catch (Throwable $abaikanUpdate) {
+            }
+
+            // session_regenerate_id(true) membuat ID sesi baru setelah login berhasil
+            // untuk mencegah celah keamanan pembajakan sesi (Session Fixation).
+            // Kolom password dihapus dari array sebelum disimpan ke $_SESSION demi keamanan.
+            session_regenerate_id(true);
+            unset($dataAdmin['password']);
+
+            $_SESSION['admin_logged_in'] = true;
+            $_SESSION['admin_user'] = [
+                'id_admin'    => (int)$dataAdmin['id_admin'],
+                'email_admin' => (string)$dataAdmin['email_admin'],
+                'nama_admin'  => (string)$dataAdmin['nama_admin'],
+                'jabatan_kui' => (string)($dataAdmin['jabatan_kui'] ?? 'Staf KUI PNJ'),
+            ];
+
+            $_SESSION['success'] = 'Selamat datang, ' . $_SESSION['admin_user']['nama_admin'] . '!';
+            header('Location: dashboard.php');
+            exit;
+        }
+
+        $_SESSION['error'] = 'Email atau Kata Sandi administrator salah.';
+        header('Location: login.php');
+        exit;
+    } catch (Throwable $kesalahanDb) {
+        $_SESSION['error'] = 'Gagal memverifikasi akun administrator. Silakan coba lagi.';
+        header('Location: login.php');
+        exit;
+    }
+}
+
+$pesanKesalahan = $_SESSION['error'] ?? null;
+$pesanBerhasil  = $_SESSION['success'] ?? null;
+>>>>>>> Stashed changes
 unset($_SESSION['error'], $_SESSION['success']);
+
+$lokasiFileCss = __DIR__ . '/../assets/admin.css';
+$versiFileCss  = file_exists($lokasiFileCss) ? filemtime($lokasiFileCss) : time();
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>I/O Service — Login Administrator KUI</title>
+<title>Masuk Admin — I/O Service PNJ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500..700;1,8..60,500..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/admin.css">
+<link rel="stylesheet" href="../assets/admin.css?v=<?= $versiFileCss ?>">
 </head>
 <body>
 
@@ -56,9 +162,8 @@ unset($_SESSION['error'], $_SESSION['success']);
       <button type="button" data-lang="id" class="on" onclick="setAdminLoginLang('id')">ID</button>
       <button type="button" data-lang="en" onclick="setAdminLoginLang('en')">EN</button>
     </div>
-    <span class="bdg" style="padding:4px 12px;font-size:11px">PORTAL ADMINISTRATOR</span>
     <a href="../index.php" class="btn ghost" style="padding:8px 18px;font-size:12px;text-decoration:none">
-      ← Portal Pemohon
+      &larr; Portal Pemohon
     </a>
   </div>
 </header>
@@ -67,17 +172,18 @@ unset($_SESSION['error'], $_SESSION['success']);
 <main class="admin-auth-wrap">
   <div class="admin-login-card">
 
-    <!-- Header Kartu Login -->
+    <!-- Header Kartu Login (Simpel, selaras dengan login user) -->
     <div class="admin-login-head">
       <div class="admin-login-badge">
         <svg class="ic" width="24" height="24" style="stroke:currentColor"><use href="#i-shield"/></svg>
       </div>
       <div>
-        <h2 class="admin-login-title">Masuk Administrator</h2>
-        <p class="admin-login-sub">Panel Kendali Layanan Internasional KUI PNJ</p>
+        <h2 class="admin-login-title">Masuk Admin</h2>
+        <p class="admin-login-sub">Masukkan email dan kata sandi administrator KUI PNJ</p>
       </div>
     </div>
 
+<<<<<<< Updated upstream
     <!-- Alert Notifikasi Error -->
     <?php if (!empty($errorMessage)): ?>
       <div class="alert-box alert-error">
@@ -91,52 +197,51 @@ unset($_SESSION['error'], $_SESSION['success']);
       <div class="alert-box alert-success">
         <svg width="20" height="20" style="stroke:currentColor;flex-shrink:0"><use href="#i-check"/></svg>
         <span><?= htmlspecialchars($successMessage) ?></span>
+=======
+    <?php if (!empty($pesanKesalahan)): ?>
+      <div class="alert-box alert-error">
+        <svg width="20" height="20" style="stroke:currentColor;flex-shrink:0"><use href="#i-alert"/></svg>
+        <span><?= htmlspecialchars($pesanKesalahan, ENT_QUOTES, 'UTF-8') ?></span>
       </div>
     <?php endif; ?>
 
-    <!-- Formulir Login Admin -->
-    <form action="../process/auth-login.php" method="POST" id="adminLoginForm" novalidate>
-      <input type="hidden" name="login_source" value="admin">
+    <?php if (!empty($pesanBerhasil)): ?>
+      <div class="alert-box alert-success">
+        <svg width="20" height="20" style="stroke:currentColor;flex-shrink:0"><use href="#i-check"/></svg>
+        <span><?= htmlspecialchars($pesanBerhasil, ENT_QUOTES, 'UTF-8') ?></span>
+>>>>>>> Stashed changes
+      </div>
+    <?php endif; ?>
 
-      <!-- Kolom 1: Email -->
+    <!-- Formulir Login Admin (2 Kolom: Email & Password) -->
+    <form action="login.php" method="POST" id="adminLoginForm">
       <div class="f">
-        <label for="adminEmail">Email Administrator</label>
+        <label for="adminEmail">Email</label>
         <div class="input-with-icon">
           <svg class="input-ico ic"><use href="#i-user"/></svg>
           <input type="email" name="email" id="adminEmail" required placeholder="admin@pnj.ac.id" autocomplete="email" autofocus>
         </div>
       </div>
 
-      <!-- Kolom 2: Password -->
       <div class="f">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <label for="adminPassword">Kata Sandi</label>
-        </div>
+        <label for="adminPassword">Kata Sandi</label>
         <div class="input-with-icon pass-field">
           <svg class="input-ico ic"><use href="#i-lock"/></svg>
           <input type="password" name="password" id="adminPassword" required placeholder="••••••••" autocomplete="current-password">
-          <button type="button" class="btn-eye" id="toggleAdminPass" aria-label="Tampilkan / Sembunyikan Kata Sandi" onclick="togglePasswordVisibility()">
+          <button type="button" class="btn-eye" id="toggleAdminPass" aria-label="Lihat kata sandi" onclick="togglePasswordVisibility()">
             <svg class="ic" width="18" height="18"><use href="#i-eye"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- Tombol Masuk ke Dashboard -->
       <button type="submit" class="btn main" style="width:100%;margin-top:10px">
-        <span>MASUK KE DASHBOARD ADMIN</span>
+        <span>MASUK KE SISTEM</span>
         <svg class="ic" width="16" height="16"><use href="#i-arrow-r"/></svg>
       </button>
     </form>
 
-    <!-- Kotak Demo Kredensial untuk Kemudahan Pengujian -->
-    <div class="demo-box">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
-        <svg width="14" height="14" style="stroke:var(--t600)"><use href="#i-shield"/></svg>
-        <b>Akun Pengujian Admin:</b>
-      </div>
-      <div>Email: <code style="background:#fff;padding:2px 6px;border:1px solid var(--t300);font-weight:700">admin@pnj.ac.id</code></div>
-      <div style="margin-top:3px">Kata Sandi: <code style="background:#fff;padding:2px 6px;border:1px solid var(--t300);font-weight:700">admin123</code></div>
-      <button type="button" class="demo-btn" onclick="fillAdminDemo()">Gunakan Kredensial Cepat</button>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px dashed var(--t300);text-align:center">
+      <a href="../index.php" style="font-size:13px;font-weight:600;color:var(--t700)">&larr; Kembali ke Beranda</a>
     </div>
 
   </div>
@@ -154,23 +259,14 @@ function togglePasswordVisibility() {
   passInput.type = (passInput.type === 'password') ? 'text' : 'password';
 }
 
-function fillAdminDemo() {
-  const emailInput = document.getElementById('adminEmail');
-  const passInput = document.getElementById('adminPassword');
-  if (emailInput) emailInput.value = 'admin@pnj.ac.id';
-  if (passInput) passInput.value = 'admin123';
-}
-
 const ADMIN_LOGIN_I18N = {
-  'PORTAL ADMINISTRATOR': 'ADMINISTRATOR PORTAL',
   '← Portal Pemohon': '← Applicant Portal',
-  'Masuk Administrator': 'Administrator Sign In',
-  'Panel Kendali Layanan Internasional KUI PNJ': 'PNJ KUI International Services Control Panel',
-  'Email Administrator': 'Administrator Email',
+  'Masuk Admin': 'Admin Sign In',
+  'Masukkan email dan kata sandi administrator KUI PNJ': 'Enter your KUI PNJ administrator email and password',
+  'Email': 'Email',
   'Kata Sandi': 'Password',
-  'MASUK KE DASHBOARD ADMIN': 'SIGN IN TO ADMIN DASHBOARD',
-  'Akun Pengujian Admin:': 'Admin Test Account:',
-  'Gunakan Kredensial Cepat': 'Use Quick Credentials',
+  'MASUK KE SISTEM': 'SIGN IN',
+  '← Kembali ke Beranda': '← Back to Home',
 };
 
 function setAdminLoginLang(l) {

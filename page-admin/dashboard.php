@@ -18,7 +18,237 @@
  * 6. Menyertakan `modal-check.php` dan `admin-footer.php` di bagian bawah.
  * ============================================================================
  */
+<<<<<<< Updated upstream
 $statistikKpi = $statistikKpi ?? [];
+=======
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../process/pdln-statistik.php';
+
+// Klasifikasi status Outbound & Inbound secara konsisten (case-insensitive)
+function classifyServiceStatus(string $statusMentah): string
+{
+    $teksStatus = strtolower(trim($statusMentah));
+    if ($teksStatus === '' || strpos($teksStatus, 'baru') !== false || strpos($teksStatus, 'draft') !== false || strpos($teksStatus, 'verifikasi') !== false || strpos($teksStatus, 'dicek') !== false || strpos($teksStatus, 'tahap 1') !== false || strpos($teksStatus, 'tahap 2') !== false) {
+        return 'dicek';
+    }
+    if (strpos($teksStatus, 'selesai') !== false || strpos($teksStatus, 'disetujui') !== false || strpos($teksStatus, 'terbit') !== false || strpos($teksStatus, 'siap diambil') !== false) {
+        return 'selesai';
+    }
+    if (strpos($teksStatus, 'tolak') !== false || strpos($teksStatus, 'revisi') !== false || strpos($teksStatus, 'perbaikan') !== false) {
+        return 'revisi';
+    }
+    return 'ttd';
+}
+
+$jumlahOutbound = 0;
+$jumlahInbound  = 0;
+$jumlahPdln     = 0;
+
+$jumlahBaruOutbound = 0;
+$jumlahBaruInbound  = 0;
+$jumlahBaruPdln     = 0;
+
+$jumlahStatusSelesai     = 0;
+$jumlahStatusDicek       = 0;
+$jumlahStatusTandaTangan = 0;
+$jumlahStatusRevisi      = 0;
+
+$jumlahAkunMahasiswa = 0;
+$jumlahAkunSivitas   = 0;
+$jumlahAkunEksternal = 0;
+$jumlahTiketMasuk    = 0;
+$daftarTiketTerbaru  = [];
+$daftarTanyaJawab    = require __DIR__ . '/../includes/faq-items.php';
+
+$pengajuanTerbaru = null;
+
+try {
+    // 1. Statistik PDLN (menggunakan mesin pemetaan konsisten dari process/pdln-statistik.php)
+    $statistikPdln  = getPdlnDashboardStats($koneksiDatabase, null);
+    $daftarItemPdln = $statistikPdln['items'] ?? [];
+    $jumlahPdln     = count($daftarItemPdln);
+
+    foreach ($daftarItemPdln as $itemPdln) {
+        $kunciStatus = $itemPdln['st'] ?? 'baru';
+        if (in_array($kunciStatus, ['baru', 'verifikasi'], true)) {
+            $jumlahStatusDicek++;
+            $jumlahBaruPdln++;
+        } elseif (in_array($kunciStatus, ['proses_kampus', 'setneg', 'proses_akhir'], true)) {
+            $jumlahStatusTandaTangan++;
+        } elseif ($kunciStatus === 'disetujui') {
+            $jumlahStatusSelesai++;
+        } elseif ($kunciStatus === 'ditolak') {
+            $jumlahStatusRevisi++;
+        } else {
+            $jumlahStatusDicek++;
+            $jumlahBaruPdln++;
+        }
+
+        $waktuPengajuan = strtotime((string)($itemPdln['tgl_pengajuan_full'] ?? $itemPdln['tgl_pengajuan'] ?? '')) ?: 0;
+        if ($pengajuanTerbaru === null || $waktuPengajuan > $pengajuanTerbaru['ts']) {
+            $adalahMahasiswaPdln = ($itemPdln['kategori_asli'] ?? '') === 'mahasiswa';
+            $pengajuanTerbaru = [
+                'ts'      => $waktuPengajuan,
+                'nama'    => $itemPdln['nama_lengkap'] ?? 'Pemohon PDLN',
+                'layanan' => 'PDLN',
+                'role'    => $adalahMahasiswaPdln
+                    ? 'Mahasiswa PNJ (NIM: ' . ($itemPdln['nip_nim'] ?? '-') . ')'
+                    : 'Sivitas PNJ (NIP: ' . ($itemPdln['nip_nim'] ?? '-') . ')',
+                'judul'   => $itemPdln['nama_kegiatan'] ?? 'Pengajuan PDLN',
+                'negara'  => $itemPdln['negara_tujuan'] ?? '-',
+                'status'  => strtoupper($itemPdln['status_label'] ?? 'BARU MASUK'),
+            ];
+        }
+    }
+
+    // 2. Statistik Outbound
+    $pernyataanCekKolomHapus = $koneksiDatabase->query("SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'outbound' AND column_name = 'deleted_at'");
+    $syaratOutboundAktif     = $pernyataanCekKolomHapus->fetch() ? " WHERE o.deleted_at IS NULL " : "";
+    $daftarBarisOutbound     = $koneksiDatabase->query(
+        "SELECT o.id_outbound, o.jenis_layanan, o.judul_surat, o.nama_program, o.negara_tujuan,
+                o.status_outbound, o.tgl_pengajuan, m.nama_lengkap, m.nim
+         FROM outbound o
+         LEFT JOIN mahasiswa m ON o.nim = m.nim
+         {$syaratOutboundAktif}
+         ORDER BY o.tgl_pengajuan DESC, o.id_outbound DESC"
+    )->fetchAll(PDO::FETCH_ASSOC);
+
+    $jumlahOutbound = count($daftarBarisOutbound);
+    foreach ($daftarBarisOutbound as $barisOutbound) {
+        $kelompokStatus = classifyServiceStatus((string)($barisOutbound['status_outbound'] ?? ''));
+        if ($kelompokStatus === 'dicek') {
+            $jumlahStatusDicek++;
+            $jumlahBaruOutbound++;
+        } elseif ($kelompokStatus === 'selesai') {
+            $jumlahStatusSelesai++;
+        } elseif ($kelompokStatus === 'revisi') {
+            $jumlahStatusRevisi++;
+        } else {
+            $jumlahStatusTandaTangan++;
+        }
+
+        $waktuPengajuan = strtotime((string)($barisOutbound['tgl_pengajuan'] ?? '')) ?: 0;
+        if ($pengajuanTerbaru === null || $waktuPengajuan > $pengajuanTerbaru['ts']) {
+            $judulOutbound = trim((string)($barisOutbound['judul_surat'] ?? $barisOutbound['jenis_layanan'] ?? 'Pengajuan Outbound'));
+            $pengajuanTerbaru = [
+                'ts'      => $waktuPengajuan,
+                'nama'    => $barisOutbound['nama_lengkap'] ?? 'Mahasiswa PNJ',
+                'layanan' => 'Outbound',
+                'role'    => 'Mahasiswa PNJ (NIM: ' . ($barisOutbound['nim'] ?? '-') . ')',
+                'judul'   => $judulOutbound,
+                'negara'  => $barisOutbound['negara_tujuan'] ?? '-',
+                'status'  => 'BARU MASUK',
+            ];
+        }
+    }
+
+    // 3. Statistik Inbound
+    $daftarBarisInbound = $koneksiDatabase->query(
+        "SELECT i.id_inbound, i.jenis_kegiatan, i.nama_program, i.negara_asal,
+                i.status_inbound, i.tgl_pengajuan, ml.full_name, i.no_paspor
+         FROM inbound i
+         LEFT JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+         ORDER BY i.tgl_pengajuan DESC, i.id_inbound DESC"
+    )->fetchAll(PDO::FETCH_ASSOC);
+
+    $jumlahInbound = count($daftarBarisInbound);
+    foreach ($daftarBarisInbound as $barisInbound) {
+        $kelompokStatus = classifyServiceStatus((string)($barisInbound['status_inbound'] ?? ''));
+        if ($kelompokStatus === 'dicek') {
+            $jumlahStatusDicek++;
+            $jumlahBaruInbound++;
+        } elseif ($kelompokStatus === 'selesai') {
+            $jumlahStatusSelesai++;
+        } elseif ($kelompokStatus === 'revisi') {
+            $jumlahStatusRevisi++;
+        } else {
+            $jumlahStatusTandaTangan++;
+        }
+
+        $waktuPengajuan = strtotime((string)($barisInbound['tgl_pengajuan'] ?? '')) ?: 0;
+        if ($pengajuanTerbaru === null || $waktuPengajuan > $pengajuanTerbaru['ts']) {
+            $pengajuanTerbaru = [
+                'ts'      => $waktuPengajuan,
+                'nama'    => $barisInbound['full_name'] ?? 'Tamu Inbound',
+                'layanan' => 'Inbound',
+                'role'    => 'Eksternal (Paspor: ' . ($barisInbound['no_paspor'] ?? '-') . ')',
+                'judul'   => $barisInbound['nama_program'] ?? $barisInbound['jenis_kegiatan'] ?? 'Program Inbound',
+                'negara'  => $barisInbound['negara_asal'] ?? '-',
+                'status'  => 'BARU MASUK',
+            ];
+        }
+    }
+
+    // 4. Jumlah akun terdaftar per role di tabel `users`
+    $daftarBarisPeran = $koneksiDatabase->query(
+        "SELECT LOWER(TRIM(role)) AS role_key, COUNT(*) AS total
+         FROM users
+         GROUP BY LOWER(TRIM(role))"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($daftarBarisPeran as $barisPeran) {
+        $kunciPeran     = (string)($barisPeran['role_key'] ?? '');
+        $jumlahPerPeran = (int)($barisPeran['total'] ?? 0);
+        if ($kunciPeran === 'mahasiswa') {
+            $jumlahAkunMahasiswa += $jumlahPerPeran;
+        } elseif (in_array($kunciPeran, ['sivitas', 'civitas', 'dosen', 'tendik'], true)) {
+            $jumlahAkunSivitas += $jumlahPerPeran;
+        } elseif (in_array($kunciPeran, ['eksternal', 'mhl', 'mahasiswa_luar'], true)) {
+            $jumlahAkunEksternal += $jumlahPerPeran;
+        }
+    }
+
+    // 5. Jumlah tiket pertanyaan FAQ pengguna yang belum dibalas
+    try {
+        $jumlahTiketMasuk = (int)$koneksiDatabase->query(
+            "SELECT COUNT(*) FROM tiket_bantuan WHERE status_tiket = 'Belum Dibalas'"
+        )->fetchColumn();
+        $daftarTiketTerbaru = $koneksiDatabase->query(
+            "SELECT kode_tiket, nama_lengkap, subjek, pesan, status_tiket, tgl_kirim
+             FROM tiket_bantuan
+             ORDER BY tgl_kirim DESC, id_tiket DESC
+             LIMIT 2"
+        )->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $abaikanKesalahanTiket) {
+    }
+} catch (Throwable $abaikanKesalahan) {
+}
+
+$totalPengajuanMasuk = $jumlahOutbound + $jumlahInbound + $jumlahPdln;
+$statistikKpi = [
+    'total_masuk'  => $totalPengajuanMasuk,
+    'perlu_dicek'  => $jumlahStatusDicek,
+    'siap_diambil' => $jumlahStatusSelesai,
+];
+
+// Perhitungan geometri Donut SVG (r = 70 -> keliling C = 2 * pi * 70 ≈ 439.82)
+$kelilingLingkaran = 2 * M_PI * 70;
+$pembagiAman       = $totalPengajuanMasuk > 0 ? $totalPengajuanMasuk : 1;
+
+$panjangBusurSelesai     = $totalPengajuanMasuk > 0 ? round(($jumlahStatusSelesai / $pembagiAman) * $kelilingLingkaran, 2) : 0;
+$panjangBusurDicek       = $totalPengajuanMasuk > 0 ? round(($jumlahStatusDicek / $pembagiAman) * $kelilingLingkaran, 2) : 0;
+$panjangBusurTandaTangan = $totalPengajuanMasuk > 0 ? round(($jumlahStatusTandaTangan / $pembagiAman) * $kelilingLingkaran, 2) : 0;
+$panjangBusurRevisi      = $totalPengajuanMasuk > 0 ? round(($jumlahStatusRevisi / $pembagiAman) * $kelilingLingkaran, 2) : 0;
+
+$geserBusurDicek       = -$panjangBusurSelesai;
+$geserBusurTandaTangan = -($panjangBusurSelesai + $panjangBusurDicek);
+$geserBusurRevisi      = -($panjangBusurSelesai + $panjangBusurDicek + $panjangBusurTandaTangan);
+
+$persentaseSelesai     = $totalPengajuanMasuk > 0 ? (int)round(($jumlahStatusSelesai / $pembagiAman) * 100) : 0;
+$persentaseDicek       = $totalPengajuanMasuk > 0 ? (int)round(($jumlahStatusDicek / $pembagiAman) * 100) : 0;
+$persentaseTandaTangan = $totalPengajuanMasuk > 0 ? (int)round(($jumlahStatusTandaTangan / $pembagiAman) * 100) : 0;
+$persentaseRevisi      = $totalPengajuanMasuk > 0 ? (int)round(($jumlahStatusRevisi / $pembagiAman) * 100) : 0;
+
+// Lebar bar proporsional Rincian per Layanan
+$jumlahLayananTertinggi = max($jumlahOutbound, $jumlahInbound, $jumlahPdln, 1);
+$lebarBarOutbound       = (int)round(($jumlahOutbound / $jumlahLayananTertinggi) * 100);
+$lebarBarInbound        = (int)round(($jumlahInbound / $jumlahLayananTertinggi) * 100);
+$lebarBarPdln           = (int)round(($jumlahPdln / $jumlahLayananTertinggi) * 100);
+
+>>>>>>> Stashed changes
 include '../includes/admin-header.php';
 include '../includes/admin-sidebar.php';
 ?>
@@ -215,7 +445,9 @@ include '../includes/admin-sidebar.php';
         </div>
       </section>
     </div>
+  </div>
 
+<<<<<<< Updated upstream
     <!-- SHORTCUTS -->
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:60px">
       <div onclick="switchTab('loket')" style="background:#fff;border:1.5px solid var(--t200);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.25s" onmouseover="this.style.borderColor='var(--t600)';this.style.boxShadow='4px 4px 0 var(--t200)'" onmouseout="this.style.borderColor='var(--t200)';this.style.boxShadow='none'">
@@ -227,20 +459,51 @@ include '../includes/admin-sidebar.php';
           </div>
         </div>
         <span class="btn ghost" style="padding:6px 14px;font-size:11px">Buka &rarr;</span>
+=======
+  <section class="admin-faq-ticket" id="faq">
+    <div class="admin-faq-ticket-grid">
+      <div class="admin-faq-list">
+        <h2 class="sec-title">Pertanyaan Umum</h2>
+        <?php foreach ($daftarTanyaJawab as $indeksUrutan => $itemTanyaJawab): ?>
+          <details class="qa" <?= $indeksUrutan === 0 ? 'open' : '' ?>>
+            <summary><?= htmlspecialchars($itemTanyaJawab['question'], ENT_QUOTES, 'UTF-8') ?></summary>
+            <p><?= htmlspecialchars($itemTanyaJawab['answer'], ENT_QUOTES, 'UTF-8') ?></p>
+          </details>
+        <?php endforeach; ?>
+>>>>>>> Stashed changes
       </div>
 
-      <div onclick="switchTab('faq')" style="background:#fff;border:1.5px solid var(--t200);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.25s" onmouseover="this.style.borderColor='var(--t600)';this.style.boxShadow='4px 4px 0 var(--t200)'" onmouseout="this.style.borderColor='var(--t200)';this.style.boxShadow='none'">
-        <div style="display:flex;align-items:center;gap:14px">
-          <span style="width:32px;height:32px;background:var(--t600);color:#fff;display:grid;place-items:center;font-weight:700">&gt;</span>
-          <div>
-            <h4 style="font:700 17px var(--serif);color:var(--t800)">Kelola Pertanyaan Umum (FAQ)</h4>
-            <span style="font-size:13px;color:var(--muted)">Atur FAQ dan pertanyaan di landing page user</span>
+      <div class="panel admin-ticket-latest">
+        <h3>Tiket Pertanyaan Terbaru</h3>
+        <p class="admin-ticket-count"><b><?= (int)$jumlahTiketMasuk ?></b> <span>tiket belum dibalas</span></p>
+        <?php if (!empty($daftarTiketTerbaru)): ?>
+          <div class="admin-ticket-list">
+            <?php foreach ($daftarTiketTerbaru as $itemTiket):
+              $statusTiket = (string)($itemTiket['status_tiket'] ?? 'Belum Dibalas');
+              $waktuTiket = strtotime((string)($itemTiket['tgl_kirim'] ?? ''));
+              $pesanTiket = mb_strimwidth((string)($itemTiket['pesan'] ?? ''), 0, 100, '...', 'UTF-8');
+            ?>
+              <article class="admin-ticket-preview">
+                <div class="admin-ticket-preview-meta">
+                  <strong><?= htmlspecialchars((string)($itemTiket['kode_tiket'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></strong>
+                  <time><?= $waktuTiket ? date('d M Y, H:i', $waktuTiket) : '-' ?></time>
+                </div>
+                <b><?= htmlspecialchars((string)($itemTiket['nama_lengkap'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></b>
+                <span><?= htmlspecialchars((string)($itemTiket['subjek'] ?? 'Umum'), ENT_QUOTES, 'UTF-8') ?></span>
+                <p><?= htmlspecialchars($pesanTiket, ENT_QUOTES, 'UTF-8') ?></p>
+                <small class="st <?= $statusTiket === 'Sudah Dibalas' ? 'g-disetujui' : 'g-proses' ?>">
+                  <?= htmlspecialchars($statusTiket, ENT_QUOTES, 'UTF-8') ?>
+                </small>
+              </article>
+            <?php endforeach; ?>
           </div>
-        </div>
-        <span class="btn ghost" style="padding:6px 14px;font-size:11px">Buka &rarr;</span>
+        <?php else: ?>
+          <p class="admin-ticket-empty">Belum ada tiket pertanyaan yang masuk.</p>
+        <?php endif; ?>
+        <a href="ticketing.php" onclick="switchTab('ticketing'); return false;" class="btn main admin-ticket-manage">Kelola Tiket Pertanyaan</a>
       </div>
     </div>
-  </div>
+  </section>
 </section>
 <?php
 include 'modal-check.php';

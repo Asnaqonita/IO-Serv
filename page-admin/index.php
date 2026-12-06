@@ -3,15 +3,18 @@
  * ============================================================================
  * PINTU MASUK UTAMA FOLDER ADMIN (page-admin/index.php)
  * ============================================================================
- * Halo Tim! File ini berfungsi sebagai pengarah otomatis ketika seseorang
- * mengakses URL `localhost/PBL-IO_SERVICE/page-admin/` tanpa menyebut nama file.
- * Pengguna langsung diarahkan (`header('Location: dashboard.php')`) menuju
- * halaman Dashboard Utama Administrator KUI PNJ.
+ * Mengarahkan pengunjung `page-admin/`:
+ * - Jika sudah login admin -> `dashboard.php`
+ * - Jika belum login admin -> `login.php`
  * ============================================================================
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-// Arahkan langsung ke dashboard.php agar halaman utama Panel Admin langsung terbuka
-header('Location: dashboard.php');
+
+if (!empty($_SESSION['admin_logged_in']) && !empty($_SESSION['admin_user'])) {
+    header('Location: dashboard.php');
+} else {
+    header('Location: login.php');
+}
 exit;

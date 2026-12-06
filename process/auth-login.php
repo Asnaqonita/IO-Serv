@@ -36,20 +36,11 @@ if (!empty($_SESSION['user_id']) || !empty($_SESSION['user']['id_user'])) {
     exit;
 }
 
-// 2. Mode Login cepat menggunakan tombol Single Sign-On (SSO) PNJ
+// 2. Mode Single Sign-On (SSO) PNJ — tidak lagi membuat sesi dummy;
+// mengarahkan user masuk memakai akun terdaftar di PostgreSQL sampai SSO resmi UPT TIK aktif.
 if (isset($_GET['mode']) && $_GET['mode'] === 'sso') {
-    $_SESSION['user_id'] = '197804122005011002';
-    $_SESSION['role']    = 'sivitas';
-    $_SESSION['user']    = [
-        'id_user'      => '197804122005011002',
-        'id'           => '197804122005011002',
-        'nip'          => '197804122005011002',
-        'nama_lengkap' => 'Sivitas PNJ',
-        'email'        => 'sivitas@pnj.ac.id',
-        'role'         => 'sivitas'
-    ];
-    $_SESSION['success'] = 'Berhasil masuk melalui Single Sign-On (SSO) PNJ.';
-    header('Location: ../profil-user/index.php');
+    $_SESSION['error'] = 'Integrasi Single Sign-On (SSO) PNJ sedang dalam tahap konfigurasi UPT TIK. Silakan masuk menggunakan Email / NIM / NIP dan Kata Sandi akun terdaftar Anda.';
+    header('Location: auth-login.php');
     exit;
 }
 
@@ -201,7 +192,11 @@ include __DIR__ . '/../includes/header.php';
           <div class="f">
             <div class="lrow">
               <label for="loginPassword">Kata Sandi</label>
+<<<<<<< Updated upstream
               <a href="<?= $prefix ?>faq-user.php" data-go="faq" class="auth-link-sm">Lupa kata sandi?</a>
+=======
+              <a href="<?= $awalanJalur ?>index.php#faq" data-go="faq" class="auth-link-sm">Lupa kata sandi?</a>
+>>>>>>> Stashed changes
             </div>
             <div class="input-with-icon pass-field">
               <svg class="input-ico ic"><use href="#i-lock"/></svg>

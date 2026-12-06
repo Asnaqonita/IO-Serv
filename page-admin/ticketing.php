@@ -3,9 +3,14 @@
  * ============================================================================
  * HALAMAN LOKET PENGAMBILAN DOKUMEN FISIK — ADMIN KUI (page-admin/ticketing.php)
  * ============================================================================
+<<<<<<< Updated upstream
  * Halo Tim! File ini digunakan oleh petugas di meja Loket KUI untuk mencatat
  * dokumen fisik (surat rekomendasi, pengantar visa, surat tugas Setneg) yang
  * sudah dicetak & ditandatangani dan siap diambil oleh pemohon.
+=======
+ * Menampilkan daftar pertanyaan yang dikirim pengguna melalui formulir bantuan
+ * pada section FAQ di halaman Beranda (`index.php`).
+>>>>>>> Stashed changes
  *
  * ALUR KERJA FILE INI:
  * 1. Menampilkan tabel daftar surat yang sudah selesai beserta status ambilnya

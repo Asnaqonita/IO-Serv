@@ -1,0 +1,30 @@
+# Matikan daftar isi direktori (directory listing)
+Options -Indexes
+
+# Blokir akses langsung ke file tersembunyi (.git, .gitignore, .env, .htaccess)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Blokir akses langsung ke file sensitif/internal (SQL, Markdown, Composer, log)
+<FilesMatch "(?i)(\.(sql|md|log|bak|ini|sh)|composer\.(json|lock))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Blokir akses langsung lewat URL ke folder internal
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(\.git|config|includes|template|vendor|docs|database-postgree)(/|$) - [F,L,NC]
+</IfModule>

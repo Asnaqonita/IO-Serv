@@ -36,6 +36,12 @@ require_once __DIR__ . '/../config/database.php';
 // Dibungkus try-catch supaya kalau terjadi apa-apa program tetap jalan terus tanpa macet.
 function ensureProfilSchema(PDO $conn): void
 {
+    static $sudahDicek = false;
+    if ($sudahDicek || $koneksiDatabase->inTransaction()) {
+        return;
+    }
+    $sudahDicek = true;
+
     try {
         $conn->exec("ALTER TABLE mahasiswa ADD COLUMN IF NOT EXISTS tahun_akademik VARCHAR(30)");
     } catch (Exception $ignore) {}

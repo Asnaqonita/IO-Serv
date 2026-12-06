@@ -37,6 +37,9 @@ const EN = {
   s_input: 'Submit Request',
   s_progress: 'Progress',
   s_laporan: 'Activity Report',
+  s_paspor: 'Passport & Exit Permit',
+  pm_note_t: 'Submission Eligibility Note',
+  pm_note_d: 'This Official Passport and Exit Permit form can only be filled out if you selected "Yes" for Official Passport needs in the initial PDLN request form (Submit Request) and the Setneg approval letter has been issued by the admin.',
   s_panduan: 'Guide',
   s_template: 'Templates',
   d_sub:
@@ -309,6 +312,23 @@ const EN = {
   d_regis: 'Registration Proof',
   d_clear: 'Clearance Letter',
   b_ada: 'If any',
+  l_wajib_paspor: 'Do you require Official Passport / Exit Permit processing?',
+  opt_tidak: 'No',
+  opt_ya: 'Yes',
+  pm_title: 'Apply Official Passport / Exit Permit',
+  pm_sub: 'Select the processing type and upload the Official Passport or Exit Permit requirement document.',
+  pm_jenis: 'Processing Type',
+  pm_opt_exit: 'Exit Permit',
+  pm_opt_paspor: 'New Official Passport',
+  pm_file: 'Passport / Exit Permit Requirement Document',
+  pm_exit_paspor: 'Physical Official Passport Scan (Bio Page)',
+  pm_sp_setneg: 'State Secretariat Approval Letter (SP Setneg)',
+  pm_exit_pendukung: 'Assignment / Invitation Letter',
+  pm_baru_ktp: 'National ID (KTP) Scan',
+  pm_baru_sk: 'Employment Decree / Assignment Letter',
+  pm_baru_foto: 'Color Passport Photo (White Background)',
+  pm_baru_pendukung: 'Employee ID / Student ID / Birth Certificate',
+  pm_submit: 'Submit Application',
   o_s1: 'Student Details',
   o_nama: 'Full Name',
   o_nim: 'Student ID (NIM)',
@@ -638,7 +658,7 @@ const AUTO_I18N = {
   'Identitas Pemohon (Mahasiswa PNJ)': 'Applicant Identity (PNJ Student)',
   'Identitas Pemohon (Sivitas PNJ — Dosen & Tendik)': 'Applicant Identity (PNJ Community — Lecturer & Staff)',
   'Identitas Pemohon (Sivitas PNJ — Dosen &amp; Tendik)': 'Applicant Identity (PNJ Community — Lecturer &amp; Staff)',
-  'NIDN (Khusus Dosen / Opsional)': 'NIDN (For Lecturers / Optional)',
+  'NIDN (Khusus Dosen)': 'NIDN (For Lecturers)',
   'NIDN (Jika Dosen)': 'NIDN (If Lecturer)',
   'Unit Kerja / Jurusan / Program Studi': 'Work Unit / Department / Study Program',
   'NIP / NIM': 'Employee ID (NIP) / Student ID (NIM)',
@@ -732,6 +752,51 @@ const AUTO_I18N = {
   'Unduh SP PDF': 'Download SP PDF',
   'Pemberitahuan Sistem & Progres Berkas': 'System Notifications & File Progress',
   'Pemberitahuan Sistem &amp; Progres Berkas': 'System Notifications &amp; File Progress',
+  'Pusat Notifikasi & Pengumuman KUI': 'KUI Notification & Announcement Center',
+  'Pusat Notifikasi &amp; Pengumuman KUI': 'KUI Notification &amp; Announcement Center',
+  'Notifikasi & pengumuman resmi dari Admin KUI akan tampil di sini.': 'Official notifications & announcements from KUI Admin will appear here.',
+  'Notifikasi &amp; pengumuman resmi dari Admin KUI akan tampil di sini.': 'Official notifications &amp; announcements from KUI Admin will appear here.',
+  'Belum ada notifikasi atau pengumuman dari Admin KUI untuk akun Anda.': 'No notifications or announcements from KUI Admin for your account yet.',
+  'Unduh Surat Resmi (TTD)': 'Download Official Letter (Signed)',
+  'Lihat Resmi ↗': 'View Official ↗',
+  'Lihat Draf': 'View Draft',
+  'Surat Resmi (Sudah Ditandatangani KUI) Telah Terbit!': 'Official Letter (Signed by KUI) Has Been Issued!',
+  'Unduh Surat Resmi (PDF)': 'Download Official Letter (PDF)',
+  'Lihat Surat Resmi ↗': 'View Official Letter ↗',
+  'Disetujui - Surat Resmi Terbit': 'Approved - Official Letter Issued',
+  'Paspor Dinas<em>& Exit Permit</em>': 'Official Passport<em>& Exit Permit</em>',
+  'Paspor Dinas<em>&amp; Exit Permit</em>': 'Official Passport<em>&amp; Exit Permit</em>',
+  'Pilih Pengajuan PDLN & Jenis Pengurusan': 'Select PDLN Application & Processing Type',
+  'Pilih Pengajuan PDLN &amp; Jenis Pengurusan': 'Select PDLN Application &amp; Processing Type',
+  'Pengajuan PDLN Terkait (Disetujui 100%)': 'Related PDLN Application (Approved 100%)',
+  'Unggah Berkas Persyaratan': 'Upload Requirement Documents',
+  'Belum ada pengajuan PDLN berstatus Disetujui (100%) dengan kebutuhan Paspor Dinas / Exit Permit yang siap diajukan.': 'No Approved (100%) PDLN application requiring an Official Passport / Exit Permit is ready for submission yet.',
+  'Kembali ke Progress PDLN': 'Back to PDLN Progress',
+  'Preview & Edit Dokumen': 'Preview & Edit Document',
+  'Preview &amp; Edit Dokumen': 'Preview &amp; Edit Document',
+  'Preview<em>& Edit Surat</em>': 'Preview<em>& Edit Letter</em>',
+  'Preview<em>&amp; Edit Surat</em>': 'Preview<em>&amp; Edit Letter</em>',
+  'Finalisasi & Unduh Dokumen Surat': 'Finalize & Download Letter Document',
+  'Finalisasi &amp; Unduh Dokumen Surat': 'Finalize &amp; Download Letter Document',
+  'Sudah yakin seluruh data pada surat di bawah tidak ada typo? Silakan unduh dokumen PDF atau Word (.docx) Anda.': 'Sure there are no typos in the letter below? Please download your PDF or Word (.docx) document.',
+  'Download / Cetak PDF': 'Download / Print PDF',
+  'Lihat Riwayat di Profil': 'View History in Profile',
+  'Pratinjau Dokumen Surat Terisi': 'Filled Letter Document Preview',
+  'Buka PDF Penuh ↗': 'Open Full PDF ↗',
+  'Periksa & Edit Data Pemohon': 'Review & Edit Applicant Data',
+  'Periksa &amp; Edit Data Pemohon': 'Review &amp; Edit Applicant Data',
+  'Data Program & Tujuan': 'Program & Destination Data',
+  'Data Program &amp; Tujuan': 'Program &amp; Destination Data',
+  'Data Program di PNJ': 'Program Data at PNJ',
+  'Informasi Tambahan Surat': 'Additional Letter Information',
+  'Dokumen resmi Anda sudah disahkan oleh KUI PNJ dan siap digunakan.': 'Your official document has been approved by KUI PNJ and is ready to use.',
+  'Catatan Admin KUI': 'KUI Admin Note',
+  'Preview & Edit': 'Preview & Edit',
+  'Preview &amp; Edit': 'Preview &amp; Edit',
+  'Lihat Progress': 'View Progress',
+  'Belum ada riwayat pengajuan yang tercatat untuk akun Anda.': 'No application history recorded for your account yet.',
+  'Pantau progres verifikasi atau unduh dokumen layanan yang telah selesai.': 'Track verification progress or download your completed service documents.',
+  'Belum ada berkas pengajuan aktif. Klik tombol di bawah untuk membuat pengajuan baru.': 'No active application files yet. Click the button below to create a new application.',
   'Menampilkan notifikasi terbaru terkait verifikasi berkas:': 'Showing latest notifications regarding document verification:',
   'Tandai Semua Dibaca': 'Mark All as Read',
   'Verifikasi Berkas Outbound Sedang Berjalan': 'Outbound Document Verification in Progress',
@@ -763,7 +828,7 @@ const AUTO_I18N_PH = {
   'Cth. 2024': 'e.g. 2024',
   'Contoh: D4 Teknik Informatika': 'e.g. D4 Informatics Engineering',
   'Contoh: 3.85': 'e.g. 3.85',
-  'Contoh: C1234567 (Opsional)': 'e.g. C1234567 (Optional)',
+  'Contoh: C1234567': 'e.g. C1234567',
   'Cth. C1234567 atau -': 'e.g. C1234567 or -',
   'Cth. C1234567 atau .': 'e.g. C1234567 or -',
   'Cth. C1234567': 'e.g. C1234567',
@@ -775,19 +840,19 @@ const AUTO_I18N_PH = {
   'Contoh: 0012047802': 'e.g. 0012047802',
   'Cth. 0012047802': 'e.g. 0012047802',
   'Contoh: Hendra Wijaya': 'e.g. Hendra Wijaya',
-  'Contoh: Dr. / Prof. / Ir. (Opsional)': 'e.g. Dr. / Prof. / Ir. (Optional)',
-  'Contoh: S.T., M.T., Ph.D. (Opsional)': 'e.g. S.T., M.T., Ph.D. (Optional)',
+  'Contoh: Dr. / Prof. / Ir.': 'e.g. Dr. / Prof. / Ir.',
+  'Contoh: S.T., M.T., Ph.D.': 'e.g. S.T., M.T., Ph.D.',
   'Contoh: Pembina / IV/a atau Penata Tk. I / III/d': 'e.g. Pembina / IV/a or Penata Tk. I / III/d',
-  'Contoh: Pembina / IV/a (Opsional)': 'e.g. Pembina / IV/a (Optional)',
+  'Contoh: Pembina / IV/a': 'e.g. Pembina / IV/a',
   'Cth. Pembina / IV/a (Opsional)': 'e.g. Pembina / IV/a (Optional)',
   'Cth. Pembina / IV/a': 'e.g. Pembina / IV/a',
   'nama.dosen@pnj.ac.id': 'lecturer.name@pnj.ac.id',
   'Contoh: 198806152014031001': 'e.g. 198806152014031001',
   'Contoh: Siti Rahmawati': 'e.g. Siti Rahmawati',
-  'Contoh: Drs. / Ir. (Opsional)': 'e.g. Drs. / Ir. (Optional)',
-  'Contoh: S.Kom., M.M. (Opsional)': 'e.g. S.Kom., M.M. (Optional)',
+  'Contoh: Drs. / Ir.': 'e.g. Drs. / Ir.',
+  'Contoh: S.Kom., M.M.': 'e.g. S.Kom., M.M.',
   'Contoh: Tendik - Kepegawaian / Pranata Laboratorium': 'e.g. Education Staff - HR / Laboratory Technician',
-  'Contoh: Penata Muda Tk. I / III/b (Opsional)': 'e.g. Penata Muda Tk. I / III/b (Optional)',
+  'Contoh: Penata Muda Tk. I / III/b': 'e.g. Penata Muda Tk. I / III/b',
   'nama.pegawai@pnj.ac.id': 'staff.name@pnj.ac.id',
   'Contoh: farhan_pnj24 atau hendra.wijaya': 'e.g. farhan_pnj24 or hendra.wijaya',
   'Minimal 8 karakter': 'Minimum 8 characters',
@@ -829,7 +894,6 @@ const AUTO_I18N_ARIA = {
 const AUTO_I18N_ONCLICK = {
   'Membuka rincian pengajuan rekomendasi paspor...': 'Opening passport recommendation application details...',
   'Mengunduh Surat Persetujuan (SP) PDF...': 'Downloading Approval Letter (SP) PDF...',
-  'Semua notifikasi telah ditandai sudah dibaca.': 'All notifications have been marked as read.',
 };
 
 // Kamus teks dinamis dua bahasa (Indonesia & Inggris) untuk label status, tombol tabel, dan pesan pop-up notifikasi
@@ -855,6 +919,11 @@ const J = {
     more: 'Selengkapnya',
     less: 'Sembunyikan',
     fill: 'Isi Laporan',
+    btn_sp_setneg: 'Unduh SP Setneg',
+    btn_paspor: 'Ajukan Paspor / Exit Permit',
+    pm_need_file: 'Harap unggah berkas persyaratan (PDF/JPG/PNG, maks 5 MB).',
+    pm_bad_ext: 'Format berkas harus PDF, JPG, JPEG, atau PNG.',
+    pm_for_prefix: 'Pengajuan untuk',
     show: 'Menampilkan',
     of: 'dari',
     prev: 'Sebelumnya',
@@ -916,6 +985,11 @@ const J = {
     more: 'Read more',
     less: 'Show less',
     fill: 'Submit Report',
+    btn_sp_setneg: 'Download SP Setneg',
+    btn_paspor: 'Apply Passport / Exit Permit',
+    pm_need_file: 'Please upload the requirement document (PDF/JPG/PNG, max 5 MB).',
+    pm_bad_ext: 'File format must be PDF, JPG, JPEG, or PNG.',
+    pm_for_prefix: 'Application for',
     show: 'Showing',
     of: 'of',
     prev: 'Previous',
@@ -1312,15 +1386,15 @@ function go(p) {
     outbound: appPrefix + 'outbound-user.php',
     inbound: appPrefix + 'inbound-user.php',
     pdln: appPrefix + 'pdln-user.php',
-    faq: appPrefix + 'faq-user.php',
+    faq: appPrefix + 'index.php#faq',
     login: appPrefix + 'process/auth-login.php',
     register: appPrefix + 'process/auth-register.php',
     profile: appPrefix + 'profil-user/index.php',
   };
 
   if (base === 'faq') {
-    const faqEl = $('#faq');
-    if (faqEl) {
+    const faqEl = $('#page-home #faq');
+    if (faqEl && curPage === 'home') {
       faqEl.scrollIntoView({ behavior: 'smooth' });
       setNav();
       return;
@@ -1332,17 +1406,17 @@ function go(p) {
   if (base === 'profile') {
     if (sub === 'pengajuan') {
       if (!$('#pane-pengajuan')) {
-        window.location.href = appPrefix + 'profil-user/pengajuan.php';
+        window.location.href = appPrefix + 'profil-user/index.php?tab=pengajuan';
         return;
       }
     } else if (sub === 'notifikasi') {
       if (!$('#pane-notifikasi')) {
-        window.location.href = appPrefix + 'profil-user/notifikasi.php';
+        window.location.href = appPrefix + 'profil-user/index.php?tab=notifikasi';
         return;
       }
     } else {
       if (!$('#pane-profil')) {
-        window.location.href = appPrefix + 'profil-user/index.php';
+        window.location.href = appPrefix + 'profil-user/index.php?tab=profil';
         return;
       }
     }
@@ -1835,7 +1909,11 @@ function toggleRegisterPnjRole(roleVal) {
 })();
 
 /**
+<<<<<<< Updated upstream
  * KOMPONEN PENGIRIMAN TIKET PERTANYAAN FAQ (#tktForm)
+=======
+ * PROSES PENGIRIMAN TIKET PERTANYAAN FAQ (index.php -> process/ticket-submit.php)
+>>>>>>> Stashed changes
  * ----------------------------------------------------------------------------
  * Memvalidasi input Nama, Email, Topik, dan Isi Pertanyaan pada kotak bantuan FAQ.
  * Jika semua terisi valid, sistem membuat nomor tiket acak (`TKT-2026-XXXX`)
@@ -2152,13 +2230,18 @@ function validate(form) {
 function resetForm(form) {
   const pl = $('.plist', form);
   if (pl) {
+    const isOptional = pl.dataset.optional === 'true';
     $$('.pcard', pl).forEach((card, idx) => {
-      if (idx > 0) card.remove();
+      if (isOptional || idx > 0) card.remove();
     });
-    if (!$$('.pcard', pl).length) {
+    if (!isOptional && !$$('.pcard', pl).length) {
       addP(pl, false);
     }
     renumber(pl);
+    if (isOptional) {
+      const secWrap = pl.closest('#pdln-sec4-wrap');
+      if (secWrap) secWrap.classList.toggle('is-hidden', $$('.pcard', pl).length === 0);
+    }
   }
   form.reset();
   $$('input:not([type=file]):not([type=checkbox]):not([type=radio]),textarea', form).forEach((el) => {
@@ -2326,12 +2409,21 @@ function addP(pl, rm) {
     add = $('#add-' + mod);
   if (!pl || !add) return;
   const form = pl.closest('form');
-  if (!$$('.pcard', pl).length) {
+  const isOptional = pl.dataset.optional === 'true';
+  const secWrap = pl.closest('#pdln-sec4-wrap');
+  const syncOptionalWrap = () => {
+    if (isOptional && secWrap) {
+      secWrap.classList.toggle('is-hidden', $$('.pcard', pl).length === 0);
+    }
+  };
+  if (!isOptional && !$$('.pcard', pl).length) {
     addP(pl, false);
   } else {
     $$('.pcard', pl).forEach((c) => enhance(c));
     renumber(pl);
   }
+  syncOptionalWrap();
+  if (form) updateProgress(form);
   add.onclick = () => {
     if (!window.AUTH_STATE?.isLoggedIn) {
       const loginModal = document.getElementById('loginModal');
@@ -2340,6 +2432,7 @@ function addP(pl, rm) {
     }
     if ($$('.pcard', pl).length >= 10) return toast(T('max'), true);
     const c = addP(pl, true);
+    syncOptionalWrap();
     if (form) updateProgress(form);
     c.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
@@ -2348,6 +2441,7 @@ function addP(pl, rm) {
     if (!r) return;
     r.closest('.pcard').remove();
     renumber(pl);
+    syncOptionalWrap();
     if (form) updateProgress(form);
   });
 });
@@ -2614,9 +2708,22 @@ function renderDash() {
     });
   });
 
+  const normCountry = (raw) => {
+    const clean = String(raw || '').trim().replace(/\s+/g, ' ');
+    if (!clean || clean === '-') return '';
+    const acr = { usa: 'USA', uk: 'UK', uae: 'UAE', uea: 'UEA', us: 'US' };
+    const low = clean.toLowerCase();
+    if (acr[low]) return acr[low];
+    return low
+      .split(' ')
+      .map((w) => acr[w] || (w ? w[0].toUpperCase() + w.slice(1) : ''))
+      .join(' ');
+  };
   const cnt = {};
   D.forEach((x) => {
-    cnt[x.neg] = (cnt[x.neg] || 0) + 1;
+    const label = normCountry(x.neg);
+    if (!label) return;
+    cnt[label] = (cnt[label] || 0) + 1;
   });
   const top = Object.entries(cnt)
       .sort((a, b) => b[1] - a[1] || negName(a[0]).localeCompare(negName(b[0])))
@@ -2728,10 +2835,32 @@ function renderProgress() {
       const act = n
         ? `<div class="nt">${esc(n)}</div>${n.length > 70 ? `<button type="button" class="lnk" data-more>${L10('more')}</button>` : ''}`
         : '';
-      const rep =
-        x.st === 'disetujui' && !x.lap
-          ? `<button type="button" class="mini" data-rep="${PDLN_DATA.indexOf(x)}">${L10('fill')}</button>`
-          : '';
+      const isApproved = x.st === 'disetujui' || Number(x.prog) === 100;
+      const actionItems = [];
+      if (isApproved && x.file_sp_final) {
+        actionItems.push(
+          `<a href="${esc(x.file_sp_final)}" target="_blank" rel="noopener" class="mini mini-sp">${L10('btn_sp_setneg')}</a>`,
+        );
+      }
+      if (isApproved && String(x.wajib_paspor || '').toLowerCase() === 'ya') {
+        if (!x.has_paspor_dinas) {
+          actionItems.push(
+            `<a href="process/pdln-paspor-submit.php?id_pdln=${encodeURIComponent(String(x.id_pdln || ''))}" class="mini mini-paspor">${L10('btn_paspor')}</a>`,
+          );
+        } else {
+          const jenisLabel = x.paspor_jenis_proses || 'Exit Permit';
+          const statusLabel = x.paspor_status || 'Menunggu Fisik di KUI';
+          actionItems.push(
+            `<span class="paspor-badge">${esc(jenisLabel)} — ${esc(statusLabel)}</span>`,
+          );
+        }
+      }
+      if (x.st === 'disetujui' && !x.lap) {
+        actionItems.push(
+          `<button type="button" class="mini" data-rep="${PDLN_DATA.indexOf(x)}">${L10('fill')}</button>`,
+        );
+      }
+      const actionsHtml = actionItems.length ? `<div class="ptbl-acts">${actionItems.join('')}</div>` : '';
       return (
         `<tr><td data-l="${L10('th_no')}">${from + i + 1}</td>` +
         `<td class="cv" data-l="${L10('th_keg')}"><span class="t-keg">${esc(x.kegiatan)}</span></td>` +
@@ -2741,7 +2870,7 @@ function renderProgress() {
         `<td data-l="${L10('th_aju')}">${fmtD(x.d)}</td>` +
         `<td data-l="${L10('th_st')}">${stChip(x)}</td>` +
         `<td data-l="${L10('th_prog')}"><div class="pb g-${g}"><span class="pbt"><i style="width:${x.prog}%"></i></span><em>${x.prog}%</em></div></td>` +
-        `<td class="cv" data-l="${L10('th_cat')}">${act || (rep ? '' : '<span class="dsh">–</span>')}${rep}</td></tr>`
+        `<td class="cv" data-l="${L10('th_cat')}">${act || (actionsHtml ? '' : '<span class="dsh">–</span>')}${actionsHtml}</td></tr>`
       );
     })
     .join('');
@@ -2848,6 +2977,74 @@ function renderPdln() {
           const fl = $('#f-laporan');
           if (fl) updateProgress(fl);
         }, 80);
+      }
+    });
+  }
+})();
+
+(function () {
+  const formPaspor = $('#f-paspor-pdln');
+  function syncPasporModalFields() {
+    if (!formPaspor) return;
+    const jenisChecked = $('input[name="jenis_proses"]:checked', formPaspor);
+    const isBaru = jenisChecked && jenisChecked.value === 'Paspor Baru';
+    const blkExit = $('#pmFieldsExit', formPaspor);
+    const blkBaru = $('#pmFieldsBaru', formPaspor);
+    if (blkExit) {
+      blkExit.classList.toggle('is-hidden', isBaru);
+      $$('input[type="file"]', blkExit).forEach((inp) => {
+        inp.disabled = isBaru;
+      });
+    }
+    if (blkBaru) {
+      blkBaru.classList.toggle('is-hidden', !isBaru);
+      $$('input[type="file"]', blkBaru).forEach((inp) => {
+        inp.disabled = !isBaru;
+      });
+    }
+    $$('.f.invalid', formPaspor).forEach((f) => f.classList.remove('invalid'));
+  }
+
+  if (formPaspor) {
+    enhance(formPaspor);
+    $$('input[name="jenis_proses"]', formPaspor).forEach((rad) => {
+      rad.addEventListener('change', syncPasporModalFields);
+    });
+    syncPasporModalFields();
+
+    formPaspor.addEventListener('submit', (e) => {
+      const idInp = $('#pmIdPdln');
+      const jenisChecked = $('input[name="jenis_proses"]:checked', formPaspor);
+      if (!idInp || !idInp.value || !jenisChecked) {
+        e.preventDefault();
+        toast(T('invalid'), true);
+        return;
+      }
+      const activeFiles = $$('input[type="file"]:not(:disabled)', formPaspor);
+      for (const fileInp of activeFiles) {
+        const wrapF = fileInp.closest('.f');
+        if (fileInp.required && (!fileInp.files || fileInp.files.length === 0)) {
+          e.preventDefault();
+          if (wrapF) wrapF.classList.add('invalid');
+          toast(T('pm_need_file'), true);
+          return;
+        }
+        if (fileInp.files && fileInp.files.length > 0) {
+          const f = fileInp.files[0];
+          const ext = (f.name.split('.').pop() || '').toLowerCase();
+          if (!['pdf', 'jpg', 'jpeg', 'png'].includes(ext)) {
+            e.preventDefault();
+            if (wrapF) wrapF.classList.add('invalid');
+            toast(T('pm_bad_ext'), true);
+            return;
+          }
+          if (f.size > 5 * 1024 * 1024) {
+            e.preventDefault();
+            if (wrapF) wrapF.classList.add('invalid');
+            toast(T('big'), true);
+            return;
+          }
+        }
       }
     });
   }
@@ -2969,7 +3166,14 @@ document.addEventListener(
     if (!trigger) return;
 
     const tujuan = trigger.getAttribute('data-go');
+<<<<<<< Updated upstream
     const halamanTerproteksi = ['outbound', 'pdln', 'inbound', 'profile/profil', 'profile'];
+=======
+    // Pengunjung belum login tetap boleh masuk ke menu Outbound, Inbound, dan PDLN
+    // (form & kontrolnya dikunci di dalam halaman dan pop-up muncul saat diklik).
+    // Hanya halaman Profil yang tetap dicegat sebelum pindah karena butuh sesi login.
+    const halamanWajibLoginLangsung = ['profile/profil', 'profile/pengajuan', 'profile'];
+>>>>>>> Stashed changes
 
     if (halamanTerproteksi.includes(tujuan) && !window.AUTH_STATE?.isLoggedIn) {
       e.preventDefault();
@@ -2986,9 +3190,180 @@ document.addEventListener(
 /**
  * PENGUNCIAN SELURUH INPUT FORM JIKA PENGGUNA BELUM LOGIN
  * ----------------------------------------------------------------------------
+<<<<<<< Updated upstream
  * Sebagai lapisan pengaman kedua: apabila pengguna yang belum login membuka
  * halaman form secara paksa, kode di bawah mengosongkan dan mengunci (`el.disabled = true`)
  * semua kotak input dan tombol submit di form Outbound, PDLN, Inbound, dan Profil.
+=======
+ * Menentukan role mana saja yang berhak mengisi form Outbound, Inbound, dan PDLN.
+ * Jika user yang sudah login membuka form di luar hak aksesnya, seluruh input
+ * dikunci dan pop-up `#roleAccessModal` akan muncul saat user mencoba mengisi.
+ */
+const ROLE_FORM_RULES = {
+  outbound: {
+    selector: '#page-outbound form',
+    allowed: ['mahasiswa'],
+    titleId: 'Pemberitahuan: Akses Dibatasi',
+    titleEn: 'Notice: Access Restricted',
+    msgId: 'Maaf, formulir Outbound hanya dapat diisi oleh akun Mahasiswa PNJ. Akun Anda saat ini tidak memiliki akses untuk mengisi formulir ini.',
+    msgEn: 'Sorry, the Outbound form can only be filled out by PNJ Student accounts. Your current account does not have access to fill out this form.',
+  },
+  inbound: {
+    selector: '#page-inbound form',
+    allowed: ['eksternal'],
+    titleId: 'Pemberitahuan: Akses Dibatasi',
+    titleEn: 'Notice: Access Restricted',
+    msgId: 'Maaf, formulir Inbound hanya dapat diisi oleh akun Mahasiswa Asing / Tamu Internasional (Eksternal). Akun Mahasiswa / Sivitas PNJ tidak dapat mengisi formulir ini.',
+    msgEn: 'Sorry, the Inbound form can only be filled out by International Student / External Guest accounts. PNJ Student / Community accounts cannot fill out this form.',
+  },
+  pdln: {
+    selector: '#page-pdln form',
+    allowed: ['mahasiswa', 'sivitas'],
+    titleId: 'Pemberitahuan: Akses Dibatasi',
+    titleEn: 'Notice: Access Restricted',
+    msgId: 'Maaf, formulir PDLN hanya dapat diisi oleh akun Mahasiswa dan Sivitas (Dosen / Tendik) PNJ. Akun Eksternal tidak dapat mengisi formulir ini.',
+    msgEn: 'Sorry, the PDLN form can only be filled out by PNJ Student and Community (Lecturer / Staff) accounts. External accounts cannot fill out this form.',
+  },
+};
+
+// Proses pembuka pop-up pemberitahuan pembatasan akses role (#roleAccessModal)
+function openRoleAccessModal(formKey) {
+  const rule = ROLE_FORM_RULES[formKey];
+  const modal = document.getElementById('roleAccessModal');
+  if (!modal || !rule) return;
+
+  const titleEl = document.getElementById('roleModalTitle');
+  const msgEl = document.getElementById('roleModalMsg');
+  if (titleEl) titleEl.textContent = lang === 'en' ? rule.titleEn : rule.titleId;
+  if (msgEl) msgEl.textContent = lang === 'en' ? rule.msgEn : rule.msgId;
+  modal.classList.add('open');
+}
+
+// Proses penguncian seluruh input, pengosongan nilai, dan reset progress bar 0%
+// pada form yang tidak sesuai hak akses role atau saat pengguna belum login
+function lockFormElements(form, onBlocked) {
+  if (!form) return;
+  form.classList.add('form-locked');
+  const elemenInput = form.querySelectorAll('input, select, textarea, button');
+  elemenInput.forEach(function (el) {
+    if (el.tagName !== 'BUTTON' && el.type !== 'hidden' && el.type !== 'submit') {
+      el.value = '';
+      el.defaultValue = '';
+      if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    }
+    el.disabled = true;
+  });
+  updateProgress(form);
+
+  if (form.dataset.lockBound !== '1') {
+    form.dataset.lockBound = '1';
+    form.addEventListener(
+      'click',
+      function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        onBlocked();
+      },
+      true,
+    );
+    form.addEventListener(
+      'submit',
+      function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        onBlocked();
+      },
+      true,
+    );
+  }
+}
+
+function lockPdlnControls(onBlocked) {
+  const pdlnPage = document.getElementById('page-pdln');
+  if (!pdlnPage) return;
+
+  pdlnPage
+    .querySelectorAll('[data-go="pdln/input"], [data-go="pdln/laporan"], [data-go="pdln/panduan"], [data-go="pdln/template"], [data-pdln-paspor-link="1"]')
+    .forEach(function (ctrl) {
+    ctrl.classList.add('pdln-locked-ctrl');
+    if (ctrl.dataset.pdlnLockBound !== '1') {
+      ctrl.dataset.pdlnLockBound = '1';
+      ctrl.addEventListener(
+        'click',
+        function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          onBlocked();
+        },
+        true,
+      );
+    }
+  });
+
+  pdlnPage.querySelectorAll('#acc-panduan, #acc-template').forEach(function (acc) {
+    acc.open = false;
+    acc.classList.add('pdln-locked-ctrl');
+    if (acc.dataset.pdlnLockBound !== '1') {
+      acc.dataset.pdlnLockBound = '1';
+      acc.addEventListener(
+        'click',
+        function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          acc.open = false;
+          onBlocked();
+        },
+        true,
+      );
+    }
+  });
+}
+
+function enforceRoleFormRestrictions() {
+  if (!window.AUTH_STATE?.isLoggedIn) {
+    const openLoginModal = function () {
+      const loginModal = document.getElementById('loginModal');
+      if (loginModal) loginModal.classList.add('open');
+    };
+    const semuaFormTerproteksi = document.querySelectorAll(
+      '#page-outbound form, #page-pdln form, #page-inbound form, #page-profile form',
+    );
+    semuaFormTerproteksi.forEach(function (form) {
+      lockFormElements(form, openLoginModal);
+    });
+    lockPdlnControls(openLoginModal);
+    return;
+  }
+
+  const activeRole = String(window.AUTH_STATE.role || user?.role || '').toLowerCase();
+  if (!activeRole) return;
+
+  Object.keys(ROLE_FORM_RULES).forEach(function (formKey) {
+    const rule = ROLE_FORM_RULES[formKey];
+    if (rule.allowed.includes(activeRole)) return;
+
+    const forms = document.querySelectorAll(rule.selector);
+    forms.forEach(function (form) {
+      lockFormElements(form, function () {
+        openRoleAccessModal(formKey);
+      });
+    });
+
+    if (formKey === 'pdln') {
+      lockPdlnControls(function () {
+        openRoleAccessModal('pdln');
+      });
+    }
+  });
+}
+
+/**
+ * PENGUNCIAN SELURUH INPUT FORM JIKA PENGGUNA BELUM LOGIN / BUKAN HAK ROLE
+ * ----------------------------------------------------------------------------
+ * Pengguna tetap dapat masuk ke halaman Outbound, Inbound, dan PDLN terlebih
+ * dahulu, namun seluruh input/tombol form dan kontrol PDLN dikunci (`disabled`)
+ * dan pop-up modal notifikasi muncul ketika pengguna mengkliknya.
+>>>>>>> Stashed changes
  */
 document.addEventListener('DOMContentLoaded', function () {
   if (window.AUTH_STATE?.isLoggedIn) return;
@@ -3284,6 +3659,10 @@ function changeSystemRole(roleKey, customData, showToast = true) {
     updateProgress(fIn);
   }
 
+<<<<<<< Updated upstream
+=======
+  // Proses Auto-Fill Nama & Email pada Form Tiket Bantuan FAQ di halaman Beranda
+>>>>>>> Stashed changes
   const fTkt = document.getElementById('tktForm');
   if (fTkt) {
     const tktNama = fTkt.querySelector('input[name="nama_lengkap"]');
@@ -3321,10 +3700,6 @@ function changeSystemRole(roleKey, customData, showToast = true) {
   const hMhs = document.getElementById('history-items-mahasiswa'); if (hMhs) hMhs.style.display = (roleKey === 'mahasiswa') ? 'block' : 'none';
   const hCiv = document.getElementById('history-items-civitas'); if (hCiv) hCiv.style.display = isSivitas ? 'block' : 'none';
   const hExt = document.getElementById('history-items-eksternal'); if (hExt) hExt.style.display = (roleKey === 'eksternal') ? 'block' : 'none';
-
-  const nMhs = document.getElementById('notif-items-mahasiswa'); if (nMhs) nMhs.style.display = (roleKey === 'mahasiswa') ? 'block' : 'none';
-  const nCiv = document.getElementById('notif-items-civitas'); if (nCiv) nCiv.style.display = isSivitas ? 'block' : 'none';
-  const nExt = document.getElementById('notif-items-eksternal'); if (nExt) nExt.style.display = (roleKey === 'eksternal') ? 'block' : 'none';
 
   const cardB = document.getElementById('card-badge'); if (cardB) setDynText(cardB, data.cardBadge);
   const cardN = document.getElementById('card-name'); if (cardN) cardN.textContent = fullName.toUpperCase();
@@ -3366,7 +3741,7 @@ function initUserRole() {
   }
 }
 
-// Berpindah antar 3 tab di halaman Akun Pengguna (01 Profil Pengguna, 02 Riwayat Pengajuan, 03 Pusat Notifikasi)
+// Berpindah antar 2 tab di halaman Akun Pengguna (01 Profil Pengguna, 02 Riwayat Pengajuan)
 function switchProfileTab(tabId) {
   const panes = ['profil', 'pengajuan', 'notifikasi'];
   if (!panes.includes(tabId)) tabId = 'profil';
@@ -3459,7 +3834,20 @@ if (pnjRoleSelect) {
   let h = (location.hash || '').slice(1);
   if (!h && pages.length === 1 && pages[0].id) {
     const rawId = pages[0].id.replace('page-', '');
+<<<<<<< Updated upstream
     if (rawId === 'profile') {
+=======
+    if (rawId === 'preview-surat') {
+      const urlType = new URLSearchParams(location.search).get('type');
+      curPage = urlType && urlType.toLowerCase() === 'inbound' ? 'inbound' : 'outbound';
+      setNav();
+      h = '';
+    } else if (rawId === 'paspor-pdln') {
+      curPage = 'pdln';
+      setNav();
+      h = '';
+    } else if (rawId === 'profile') {
+>>>>>>> Stashed changes
       if ($('#pane-pengajuan')) h = 'profile/pengajuan';
       else if ($('#pane-notifikasi')) h = 'profile/notifikasi';
       else h = 'profile';

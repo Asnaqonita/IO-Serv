@@ -692,6 +692,10 @@ const AUTO_I18N = {
   // === OUTBOUND, INBOUND & PDLN FORM OPTIONS ===
   'Izin Belajar': 'Study Permit (Izin Belajar)',
   'SP Penjamin': 'Guarantor Statement Letter (SP Penjamin)',
+  'Recommendation Letter for Visa Application (Surat Pengantar Visa)': 'Recommendation Letter for Visa Application',
+  'Rekomendasi Pembuatan Paspor': 'Passport Application Recommendation Letter',
+  'Director Recommendation Letter': 'Director Recommendation Letter',
+  'Lainnya': 'Other',
   'Surat Rekomendasi Mobilitas': 'Mobility Recommendation Letter',
   'Surat Pengantar Visa': 'Visa Cover Letter',
   'Clearance Letter': 'Clearance Letter',
@@ -779,9 +783,28 @@ const AUTO_I18N = {
   '1 Berkas Selesai': '1 Completed File',
   '1 Active Request': '1 Active Request',
   'Dokumen permohonan sedang dalam proses verifikasi tim KUI PNJ.': 'Your application documents are currently being verified by the PNJ KUI team.',
+  '+ BUAT PENGAJUAN': '+ CREATE APPLICATION',
   '+ BUAT PENGAJUAN OUTBOUND': '+ CREATE OUTBOUND REQUEST',
   '+ PENGAJUAN PDLN BARU': '+ NEW PDLN REQUEST',
   '+ APPLY INBOUND REQUEST': '+ APPLY INBOUND REQUEST',
+  'IPK Terakhir (Skala 4.00)': 'Latest GPA (4.00 Scale)',
+  'Tahun Angkatan': 'Enrollment Year',
+  'Nomor Paspor': 'Passport Number',
+  'Email Resmi PNJ (@pnj.ac.id)': 'Official PNJ Email (@pnj.ac.id)',
+  'Pangkat / Golongan': 'Rank / Grade',
+  'Gelar Depan': 'Front Academic Title',
+  'Gelar Belakang': 'Back Academic Title',
+  'Kewarganegaraan': 'Nationality',
+  'Laki-Laki': 'Male',
+  '-- Pilih Jenis Kelamin --': '-- Select Gender --',
+  '-- Pilih Jabatan --': '-- Select Position --',
+  'Tahap 1 - Baru Masuk': 'Stage 1 - Newly Submitted',
+  'Tahap 2 - Verifikasi Berkas': 'Stage 2 - Document Verification',
+  'Tahap 3 - Menunggu TTD Pimpinan': 'Stage 3 - Awaiting Leadership Signature',
+  'Tahap 4 - Selesai / Surat Terbit': 'Stage 4 - Completed / Letter Issued',
+  'Sedang Diproses': 'In Progress',
+  'Ditolak / Perlu Revisi': 'Rejected / Needs Revision',
+  'Catatan Admin KUI:': 'KUI Admin Note:',
   'MAHASISWA': 'STUDENT',
   'SIVITAS': 'COMMUNITY',
   'DOSEN / SIVITAS': 'LECTURER / STAFF',
@@ -1137,12 +1160,47 @@ Object.keys(AUTO_I18N).forEach((k) => {
   AUTO_I18N_NORM[k.replace(/\s+/g, ' ').trim()] = AUTO_I18N[k];
 });
 
+function translateAutoText(raw) {
+  if (!raw) return null;
+  if (AUTO_I18N_NORM[raw]) return AUTO_I18N_NORM[raw];
+
+  let m;
+  if ((m = raw.match(/^(\d+)\s+Berkas$/i))) {
+    const n = parseInt(m[1], 10);
+    return `${n} ${n === 1 ? 'File' : 'Files'}`;
+  }
+  if ((m = raw.match(/^(\d+)\s+Berkas\s+Terdaftar$/i))) {
+    const n = parseInt(m[1], 10);
+    return `${n} Registered ${n === 1 ? 'File' : 'Files'}`;
+  }
+  if ((m = raw.match(/^(\d+)\s+Berkas\s+Aktif$/i))) {
+    const n = parseInt(m[1], 10);
+    return `${n} Active ${n === 1 ? 'File' : 'Files'}`;
+  }
+  if ((m = raw.match(/^(\d+)\s+Berkas\s+Selesai$/i))) {
+    const n = parseInt(m[1], 10);
+    return `${n} Completed ${n === 1 ? 'File' : 'Files'}`;
+  }
+  if ((m = raw.match(/^(\d+)\s+Baru$/i))) {
+    return `${m[1]} New`;
+  }
+  if ((m = raw.match(/^Menampilkan\s+(\d+)\s+notifikasi\s+\((\d+)\s+belum\s+dibaca\):$/i))) {
+    const total = parseInt(m[1], 10);
+    return `Showing ${total} ${total === 1 ? 'notification' : 'notifications'} (${m[2]} unread):`;
+  }
+  if ((m = raw.match(/^<b>Catatan Admin KUI:<\/b>\s*(.*)$/i))) {
+    return `<b>KUI Admin Note:</b> ${m[1]}`;
+  }
+  return null;
+}
+
 function applyLang(root = document) {
   $$('[data-i18n]', root).forEach((el) => {
     if (el.dataset.id === undefined) el.dataset.id = el.innerHTML;
     const key = el.dataset.i18n;
     const rawTrim = el.dataset.id.replace(/\s+/g, ' ').trim();
     if (lang === 'en') {
+      const autoHit = translateAutoText(rawTrim);
       if (rawTrim.includes('(0%)') && EN.st_baru_0) el.innerHTML = EN.st_baru_0;
       else if (rawTrim.includes('(20%)') && EN.st_verifikasi_20) el.innerHTML = EN.st_verifikasi_20;
       else if (rawTrim.includes('(40%)') && EN.st_proses_kampus_40) el.innerHTML = EN.st_proses_kampus_40;
@@ -1150,7 +1208,7 @@ function applyLang(root = document) {
       else if (rawTrim.includes('(80%)') && EN.st_proses_akhir_80) el.innerHTML = EN.st_proses_akhir_80;
       else if (rawTrim.includes('(100%)') && EN.st_disetujui_100) el.innerHTML = EN.st_disetujui_100;
       else if (EN[key]) el.innerHTML = EN[key];
-      else if (AUTO_I18N_NORM[rawTrim]) el.innerHTML = AUTO_I18N_NORM[rawTrim];
+      else if (autoHit) el.innerHTML = autoHit;
     } else {
       el.innerHTML = el.dataset.id;
     }
@@ -1161,14 +1219,16 @@ function applyLang(root = document) {
   $$(autoSelectors, root).forEach((el) => {
     if (el.hasAttribute('data-i18n')) return;
     if (el.dataset.autoId !== undefined) {
-      el.innerHTML = lang === 'en' && AUTO_I18N_NORM[el.dataset.autoKey] ? AUTO_I18N_NORM[el.dataset.autoKey] : el.dataset.autoId;
+      const translated = lang === 'en' ? translateAutoText(el.dataset.autoKey) : null;
+      el.innerHTML = translated || el.dataset.autoId;
       return;
     }
     const raw = el.innerHTML.replace(/\s+/g, ' ').trim();
-    if (raw && AUTO_I18N_NORM[raw]) {
+    const translated = translateAutoText(raw);
+    if (raw && translated) {
       el.dataset.autoId = el.innerHTML;
       el.dataset.autoKey = raw;
-      if (lang === 'en') el.innerHTML = AUTO_I18N_NORM[raw];
+      if (lang === 'en') el.innerHTML = translated;
     }
   });
 

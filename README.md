@@ -300,7 +300,7 @@ PBL-IO_SERVICE/
 | Asna Qonita | `25074110xx` | Fullstack Developer — Database, Panel Admin & Alur Dokumen |
 | Chelsea Glorya | `2507411048` | Frontend Developer — UI/UX & Integrasi FAQ |
 | Anggota 3 | `25074110xx` | Backend Developer — Autentikasi, Formulir & Pengujian |
-| Anggota 4 | `25074110xx` | Dokumentasi & Quality Assurance |
+| Gabriel Halomoan Reyvanka T | `2407411034` | UI/UX Designer, Dokumentasi & Quality Assurance |
 
 ---
 

@@ -1,7 +1,9 @@
 <?php
 /**
  * ============================================================================
- * HALAMAN SPLIT-SCREEN PRATINJAU & EDIT DOKUMEN SURAT (preview-surat.php)
+ * HALAMAN SP
+ * LIT-SCREEN PRATINJAU & EDIT DOKUMEN SURAT (preview-surat.php)
+ * 
  * ============================================================================
  * Halo Tim! Halaman ini menampilkan antarmuka 2 kolom berdampingan (Split-Screen):
  * - KOLOM KIRI  : Formulir Edit Data Outbound yang sudah terisi otomatis (pre-filled)

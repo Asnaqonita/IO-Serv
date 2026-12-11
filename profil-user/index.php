@@ -44,6 +44,7 @@ if (empty($idPengguna)) {
     header('Location: ../process/auth-login.php');
     exit;
 }
+ensureInboundOwnershipSchema($koneksiDatabase);
 
 // PENJELASAN $idDatabaseValid:
 // Kenapa kita mengecek `ctype_digit((string)$idPengguna) && (int)$idPengguna <= 2147483647`?
@@ -396,8 +397,7 @@ if ($idDatabaseValid) {
                     i.progress,
                     i.tgl_pengajuan
              FROM inbound i
-             INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
-             WHERE ml.id_user = :id_user
+             WHERE i.id_user = :id_user
              ORDER BY i.tgl_pengajuan DESC, i.id_inbound DESC"
         );
         $pernyataanRiwayatInbound->execute([':id_user' => (int)$idPengguna]);

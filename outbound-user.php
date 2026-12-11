@@ -134,7 +134,7 @@ include 'includes/header.php';
 
         <div class="f">
           <label data-i18n="p_paspor">Nomor Paspor</label>
-          <input type="text" name="no_paspor" required placeholder="Contoh: C1234567" value="<?= $nilaiNomorPaspor ?>">
+          <input type="text" name="no_paspor" placeholder="Contoh: C1234567" value="<?= $nilaiNomorPaspor ?>">
         </div>
 
         <div class="f">

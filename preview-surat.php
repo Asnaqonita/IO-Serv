@@ -45,20 +45,23 @@ if (!in_array($jenisDokumen, ['outbound', 'inbound'], true) || $idPengajuan <= 0
     header('Location: profil-user/index.php?tab=pengajuan');
     exit;
 }
+if ($apakahInbound) {
+    ensureInboundOwnershipSchema($koneksiDatabase);
+}
 
 if ($apakahInbound) {
     $pernyataanDokumen = $koneksiDatabase->prepare(
         "SELECT i.*,
                 ml.id_user AS owner_user_id,
                 ml.full_name AS ext_nama,
-                ml.no_paspor AS ext_paspor,
+                COALESCE(ml.no_paspor, i.no_paspor) AS ext_paspor,
                 ml.nationality AS ext_nationality,
                 ml.country_origin AS ext_country_origin,
                 ml.home_institution AS ext_home_institution,
                 ml.phone_number AS ext_phone,
                 u.email AS user_email
          FROM inbound i
-         INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+         INNER JOIN mahasiswa_luar ml ON i.id_user = ml.id_user
          INNER JOIN users u ON ml.id_user = u.id_user
          WHERE i.id_inbound = :id_dok
          LIMIT 1"

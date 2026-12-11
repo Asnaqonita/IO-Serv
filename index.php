@@ -60,24 +60,24 @@ include __DIR__ . '/includes/header.php';
       <div class="band">
         <div class="track" id="galTrack">
           <figure class="slide" tabindex="0">
-            <div class="pic p1" data-slot="1" style="--img:url('<?= $awalanJalur ?>assets/images/opening_confe.jpeg')"></div>
-            <figcaption><b data-i18n="g1t">Grand Opening</b><span data-i18n="g1d">Pembukaan program kerja sama dengan mitra internasional.</span></figcaption>
+            <div class="pic p1" data-slot="1" style="--img:url('<?= $awalanJalur ?>../assets/images/1.jpg')"></div>
+            <figcaption><b data-i18n="g1t">Program Magang ke Jepang</b><span data-i18n="g1d">PNJ dan Prefektur Mie membuka peluang magang bagi mahasiswa.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p2" data-slot="2" style="--img:url('<?= $awalanJalur ?>assets/images/green_camp.jpeg')"></div>
-            <figcaption><b data-i18n="g2t">Summer Camp</b><span data-i18n="g2d">Pertukaran pelajar dalam program Green Summer Camp 2026.</span></figcaption>
+            <div class="pic p2" data-slot="2" style="--img:url('<?= $awalanJalur ?>../assets/images/2.jpg')"></div>
+            <figcaption><b data-i18n="g2t">Kerja Sama Vokasi China–Indonesia</b><span data-i18n="g2d">Seminar dan penandatanganan kerja sama di kantor pusat Houpu International, Wuhan.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p3" data-slot="3" style="--img:url('<?= $awalanJalur ?>assets/images/tech_pro.jpeg')"></div>
-            <figcaption><b data-i18n="g3t">Future Tech Seminar</b><span data-i18n="g3d">Seminar teknologi masa depan dengan berbagai tamu luar dan dalam negeri.</span></figcaption>
+            <div class="pic p3" data-slot="3" style="--img:url('<?= $awalanJalur ?>../assets/images/3.jpeg')"></div>
+            <figcaption><b data-i18n="g3t">Empat Penghargaan Diktisaintek 2026</b><span data-i18n="g3d">PNJ berkomitmen pada kinerja yang berdampak bagi masyarakat.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p4" data-slot="4" style="--img:url('<?= $awalanJalur ?>assets/images/international_cs.jpeg')"></div>
-            <figcaption><b data-i18n="g4t">International Computer Students</b><span data-i18n="g4d">Kerja sama dengan perguruan tinggi global rumpun TIK.</span></figcaption>
+            <div class="pic p4" data-slot="4" style="--img:url('<?= $awalanJalur ?>../assets/images/4.jpg')"></div>
+            <figcaption><b data-i18n="g4t">Kolaborasi PNJ–NUU Taiwan</b><span data-i18n="g4d">Kerja sama dengan National United University membuka peluang belajar dan magang di luar negeri.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p5" data-slot="5" style="--img:url('<?= $awalanJalur ?>assets/images/gse.jpeg')"></div>
-            <figcaption><b data-i18n="g5t">Space Exhibition</b><span data-i18n="g5d">Pameran dan klub penelitian luar angkasa global.</span></figcaption>
+            <div class="pic p5" data-slot="5" style="--img:url('<?= $awalanJalur ?>../assets/images/5.jpg')"></div>
+            <figcaption><b data-i18n="g5t">Kolaborasi PNJ, LiuGong, dan LVTC</b><span data-i18n="g5d">MoA dengan mitra China untuk mendirikan Customer Experience Center (CEC).</span></figcaption>
           </figure>
         </div>
       </div>

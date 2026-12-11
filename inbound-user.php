@@ -1,24 +1,24 @@
 <?php
 /**
- * ============================================================================
- * HALAMAN FORMULIR PENGAJUAN INBOUND TAMU / MAHASISWA ASING (inbound-user.php)
- * ============================================================================
- * Halo Tim! File ini adalah halaman formulir khusus untuk Mahasiswa Luar Negeri,
- * Tamu Internasional, atau Mitra Eksternal yang ingin mengajukan program kunjungan,
- * pertukaran pelajar, atau riset di Politeknik Negeri Jakarta (PNJ).
+- ============================================================================
+- HALAMAN FORMULIR PENGAJUAN INBOUND TAMU / MAHASISWA ASING (inbound-user.php)
+- ============================================================================
+- Halo Tim! File ini adalah halaman formulir khusus untuk Mahasiswa Luar Negeri,
+- Tamu Internasional, atau Mitra Eksternal yang ingin mengajukan program kunjungan,
+- pertukaran pelajar, atau riset di Politeknik Negeri Jakarta (PNJ).
  *
- * ALUR KERJA FILE INI:
- * 1. Mengambil data profil akun eksternal yang sedang login dari database
- *    supaya kolom Nama Lengkap, Negara Asal, Nomor Paspor, Tanggal Lahir, Email,
- *    Nomor Telepon, dan Universitas Asal langsung terisi otomatis (Auto-Fill).
- * 2. Menyajikan formulir `#f-inbound` dalam 4 bagian berurutan:
- *    - Bagian A (Data Pribadi Pemohon)      : Identitas sesuai paspor & kontak.
- *    - Bagian B (Latar Belakang Akademik)   : Kampus asal, jurusan, prodi, & jenjang.
- *    - Bagian C (Pilihan Program di PNJ)    : Jenis program Inbound, jurusan tujuan di PNJ, & periode.
- *    - Bagian D (Upload Dokumen PDF/JPG)    : 4 kotak upload untuk Scan Paspor,
- *                                             Proposal/TOR/Transkrip, CV/Foto, dan Surat Instansi.
- * 3. Saat di-submit, form dikirimkan ke `process/inbound-submit.php`.
- * ============================================================================
+- ALUR KERJA FILE INI:
+- 1. Mengambil data profil akun eksternal yang sedang login dari database
+-    supaya kolom Nama Lengkap, Negara Asal, Nomor Paspor, Tanggal Lahir, Email,
+-    Nomor Telepon, dan Universitas Asal langsung terisi otomatis (Auto-Fill).
+- 2. Menyajikan formulir `#f-inbound` dalam 4 bagian berurutan:
+-    - Bagian A (Data Pribadi Pemohon)      : Identitas sesuai paspor & kontak.
+-    - Bagian B (Latar Belakang Akademik)   : Kampus asal, jurusan, prodi, & jenjang.
+-    - Bagian C (Pilihan Program di PNJ)    : Jenis program Inbound, jurusan tujuan di PNJ, & periode.
+-    - Bagian D (Upload Dokumen PDF/JPG)    : 4 kotak upload untuk Scan Paspor,
+-                                             Proposal/TOR/Transkrip, CV/Foto, dan Surat Instansi.
+- 3. Saat di-submit, form dikirimkan ke `process/inbound-submit.php`.
+- ============================================================================
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -50,12 +50,12 @@ $valInDepartment      = htmlspecialchars((string)($dataEksternalAktif['departmen
 include 'includes/header.php';
 ?>
 <!-- PENJELASAN KODE YANG MUNGKIN BIKIN BINGUNG DI BAWAH INI:
-     1. value="<?= htmlspecialchars((string)($profilPengguna['full_name'] ?? $profilPengguna['nama_lengkap'] ?? '')) ?>"
+1. value="<?= htmlspecialchars((string)($profilPengguna['full_name'] ?? $profilPengguna['nama_lengkap'] ?? '')) ?>"
         Artinya: Coba ambil nama dari kolom 'full_name' (tabel mahasiswa_luar). Kalau kosong, coba ambil dari
         'nama_lengkap'. Kalau masih kosong juga (belum login), isi dengan teks kosong ''.
-     2. enctype="multipart/form-data"
+2. enctype="multipart/form-data"
         Wajib ada pada <form> agar ke-4 file dokumen (Scan Paspor, Proposal/TOR, CV, Surat Instansi) bisa di-upload.
-     3. accept=".pdf,.jpg,.jpeg,.png"
+3. accept=".pdf,.jpg,.jpeg,.png"
         Membatasi jendela pilih file di komputer user agar hanya menampilkan file PDF dan Gambar (JPG/PNG). -->
 <section class="page active" id="page-inbound">
   <div class="wrap">
@@ -104,7 +104,7 @@ include 'includes/header.php';
 
         <div class="f">
           <label data-i18n="p_paspor">Nomor Paspor</label>
-          <input type="text" name="no_paspor" required value="<?= $valInNoPaspor ?>">
+          <input type="text" name="no_paspor" value="<?= $valInNoPaspor ?>">
         </div>
 
         <div class="f">
@@ -146,7 +146,6 @@ include 'includes/header.php';
             <option value="" data-i18n="i_jl_pilih">Pilih Jenis Layanan</option>
             <option value="izin_belajar" data-i18n="i_jl1">Izin Belajar</option>
             <option value="sp_penjamin" data-i18n="i_jl2">SP Penjamin</option>
-            <option value="lainnya" data-i18n="i_jl3">Lainnya</option>
           </select>
         </div>
 

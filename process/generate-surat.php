@@ -80,6 +80,34 @@ function formatIndonesianDate(string $tanggalMentah): string
     return $hari . ' ' . $bulan . ' ' . $tahun;
 }
 
+function formatEnglishDepartment(string $jurusan, bool $includeDepartmentWord = false): string
+{
+    $jurusan = trim($jurusan);
+    if ($jurusan === '') {
+        return '-';
+    }
+
+    $petaJurusan = [
+        'teknik sipil'                    => 'Civil Engineering',
+        'teknik mesin'                    => 'Mechanical Engineering',
+        'teknik elektro'                  => 'Electrical Engineering',
+        'teknik informatika dan komputer' => 'Information Technology and Computer Engineering',
+        'akuntansi'                       => 'Accounting',
+        'administrasi niaga'              => 'Business Administration',
+        'teknik grafika dan penerbitan'   => 'Graphic Arts and Publishing Engineering',
+        'pascasarjana'                    => 'Graduate Program',
+    ];
+
+    $kunci = strtolower($jurusan);
+    $hasil = $petaJurusan[$kunci] ?? $jurusan;
+
+    if ($includeDepartmentWord && stripos($hasil, 'department') === false && stripos($hasil, 'program') === false) {
+        $hasil .= ' Department';
+    }
+
+    return $hasil;
+}
+
 // ============================================================================
 // FUNGSI PEMBANTU: KONVERSI LANGSUNG FILE .DOCX HASIL PHPWORD KE .PDF
 // (Murni dari file .docx yang sudah diisi TemplateProcessor, BUKAN buat HTML manual)
@@ -159,6 +187,10 @@ $petaNamaLayanan = [
     'rekomendasi_visa'                           => 'rekomendasi_visa',
     'Recommendation Letter for Visa Application' => 'rekomendasi_visa',
     'Surat Pengantar Visa'                       => 'rekomendasi_visa',
+    'director_recommendation_letter'             => 'director_recommendation_letter',
+    'Director Recommendation Letter'             => 'director_recommendation_letter',
+    'statement_of_enrollment'                    => 'statement_of_enrollment',
+    'Statement of Enrollment'                    => 'statement_of_enrollment',
     'izin_belajar'                               => 'surat_izin_belajar',
     'surat_izin_belajar'                         => 'surat_izin_belajar',
 ];
@@ -216,10 +248,16 @@ foreach ($konfigurasiLayanan['fields'] as $kunciKolom => $informasiKolom) {
             $nilaiInput = trim((string)($profilTerbaru['nama_lengkap'] ?? ''));
         } elseif ($kunciKolom === 'nim') {
             $nilaiInput = trim((string)($profilTerbaru['nim'] ?? ''));
+        } elseif ($kunciKolom === 'tempat_lahir') {
+            $nilaiInput = trim((string)($profilTerbaru['tempat_lahir'] ?? ''));
+        } elseif ($kunciKolom === 'tanggal_lahir') {
+            $nilaiInput = trim((string)($profilTerbaru['tanggal_lahir'] ?? ''));
         } elseif ($kunciKolom === 'program_studi') {
             $nilaiInput = trim((string)($profilTerbaru['prodi'] ?? ''));
         } elseif ($kunciKolom === 'jurusan') {
             $nilaiInput = trim((string)($profilTerbaru['jurusan'] ?? ''));
+        } elseif ($kunciKolom === 'tahun_akademik') {
+            $nilaiInput = trim((string)($profilTerbaru['tahun_akademik'] ?? ''));
         } elseif ($kunciKolom === 'no_paspor') {
             $nilaiInput = trim((string)($profilTerbaru['no_paspor'] ?? ''));
         } elseif ($kunciKolom === 'no_hp') {
@@ -227,6 +265,10 @@ foreach ($konfigurasiLayanan['fields'] as $kunciKolom => $informasiKolom) {
         } elseif ($kunciKolom === 'email') {
             $nilaiInput = trim((string)($profilTerbaru['email'] ?? ''));
         }
+    }
+
+    if ($nilaiInput === '' && isset($informasiKolom['default'])) {
+        $nilaiInput = trim((string)$informasiKolom['default']);
     }
 
     $dataFormulirBersih[$kunciKolom] = $nilaiInput;
@@ -269,6 +311,10 @@ foreach ($konfigurasiLayanan['fields'] as $kunciKolom => $infoKolom) {
         $nilai = formatEnglishDate($nilai);
     } elseif ($format === 'date_id') {
         $nilai = formatIndonesianDate($nilai);
+    } elseif ($format === 'dept_en') {
+        $nilai = formatEnglishDepartment($nilai, false);
+    } elseif ($format === 'dept_en_full') {
+        $nilai = formatEnglishDepartment($nilai, true);
     }
 
     $nilaiPlaceholderDocx[$docxVar] = $nilai;

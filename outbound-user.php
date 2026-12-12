@@ -171,8 +171,8 @@ include 'includes/header.php';
             <option value="" data-i18n="o_jl_pilih">Pilih Jenis Layanan</option>
             <option value="rekomendasi_visa">Recommendation Letter for Visa Application (Surat Pengantar Visa)</option>
             <option value="rekomendasi_pembuatan_paspor">Rekomendasi Pembuatan Paspor</option>
-            <option value="statement_of_enrollment">Clearance Letter</option>
-            <option value="Lainnya">Lainnya</option>
+            <option value="director_recommendation_letter">Director Recommendation Letter</option>
+            <option value="statement_of_enrollment">Statement of Enrollment</option>
           </select>
         </div>
 

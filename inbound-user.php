@@ -146,7 +146,6 @@ include 'includes/header.php';
             <option value="" data-i18n="i_jl_pilih">Pilih Jenis Layanan</option>
             <option value="izin_belajar" data-i18n="i_jl1">Izin Belajar</option>
             <option value="sp_penjamin" data-i18n="i_jl2">SP Penjamin</option>
-            <option value="lainnya" data-i18n="i_jl3">Lainnya</option>
           </select>
         </div>
 

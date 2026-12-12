@@ -71,20 +71,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($sandiCocok) {
             // Simpan hash Bcrypt baru (jika sebelumnya masih teks biasa) dan perbarui waktu login terakhir (last_sync)
-            try {
-                if ($perluRehash) {
+            if ($perluRehash) {
+                try {
                     $hashBaru = password_hash($kataSandi, PASSWORD_BCRYPT);
                     $stmtUpd = $koneksiDatabase->prepare(
-                        "UPDATE admin SET password = :pw, last_sync = CURRENT_TIMESTAMP WHERE id_admin = :id"
+                        "UPDATE admin SET password = :pw WHERE id_admin = :id"
                     );
                     $stmtUpd->execute([':pw' => $hashBaru, ':id' => (int)$dataAdmin['id_admin']]);
-                } else {
-                    $stmtSync = $koneksiDatabase->prepare(
-                        "UPDATE admin SET last_sync = CURRENT_TIMESTAMP WHERE id_admin = :id"
-                    );
-                    $stmtSync->execute([':id' => (int)$dataAdmin['id_admin']]);
+                } catch (Throwable $abaikanUpdatePw) {
                 }
-            } catch (Throwable $abaikanUpdate) {
+            }
+            try {
+                $stmtSync = $koneksiDatabase->prepare(
+                    "UPDATE admin SET last_sync = CURRENT_TIMESTAMP WHERE id_admin = :id"
+                );
+                $stmtSync->execute([':id' => (int)$dataAdmin['id_admin']]);
+            } catch (Throwable $abaikanUpdateSync) {
             }
 
             // session_regenerate_id(true) membuat ID sesi baru setelah login berhasil

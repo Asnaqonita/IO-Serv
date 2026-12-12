@@ -206,7 +206,8 @@ ALTER SEQUENCE public.faq_id_faq_seq OWNED BY public.faq.id_faq;
 CREATE TABLE public.inbound (
     id_inbound integer NOT NULL,
     kode_pengajuan character varying(30) NOT NULL,
-    no_paspor character varying(30) NOT NULL,
+    id_user integer NOT NULL,
+    no_paspor character varying(30),
     jenis_kegiatan character varying(100) NOT NULL,
     nama_program character varying(150) NOT NULL,
     unit_host_pnj character varying(100) NOT NULL,
@@ -363,7 +364,7 @@ CREATE TABLE public.mahasiswa (
 --
 
 CREATE TABLE public.mahasiswa_luar (
-    no_paspor character varying(30) NOT NULL,
+    no_paspor character varying(30),
     id_user integer NOT NULL,
     full_name character varying(100) NOT NULL,
     nationality character varying(50) NOT NULL,
@@ -446,7 +447,6 @@ CREATE TABLE public.outbound (
     file_pdf character varying(255),
     progress integer DEFAULT 40
 );
-
 
 --
 -- TOC entry 224 (class 1259 OID 16473)
@@ -1233,11 +1233,11 @@ ALTER TABLE ONLY public.mahasiswa_luar
 
 --
 -- TOC entry 4885 (class 2606 OID 16450)
--- Name: mahasiswa_luar mahasiswa_luar_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: mahasiswa_luar mahasiswa_luar_no_paspor_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.mahasiswa_luar
-    ADD CONSTRAINT mahasiswa_luar_pkey PRIMARY KEY (no_paspor);
+    ADD CONSTRAINT mahasiswa_luar_no_paspor_key UNIQUE (no_paspor);
 
 
 --
@@ -1422,11 +1422,11 @@ ALTER TABLE ONLY public.faq
 
 --
 -- TOC entry 4940 (class 2606 OID 16526)
--- Name: inbound inbound_no_paspor_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: inbound inbound_id_user_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.inbound
-    ADD CONSTRAINT inbound_no_paspor_fkey FOREIGN KEY (no_paspor) REFERENCES public.mahasiswa_luar(no_paspor) ON DELETE CASCADE;
+    ADD CONSTRAINT inbound_id_user_fkey FOREIGN KEY (id_user) REFERENCES public.users(id_user) ON DELETE CASCADE;
 
 
 --

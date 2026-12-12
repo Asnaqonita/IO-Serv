@@ -21,7 +21,7 @@
  *    - Jika statusnya `dosen` atau `tendik`, simpan biodata ke tabel `civitas`.
  * 3. Fungsi `registerExternal()`:
  *    - Menyimpan akun tamu asing ke tabel `users` (role `'eksternal'`) dan
- *      biodata paspor/kampus asalnya ke tabel `mahasiswa_luar`.
+ *      biodata termasuk nomor paspor opsional ke tabel `mahasiswa_luar`.
  * 4. Setelah pendaftaran berhasil, akun langsung dibuatkan session login otomatis
  *    dan diarahkan ke `profil-user/index.php`.
  * ============================================================================
@@ -266,6 +266,7 @@ function registerInternal(PDO $koneksiDatabase, array $dataMasukan): array
 function registerEksternal(PDO $koneksiDatabase, array $dataMasukan): array
 {
     try {
+        ensureInboundOwnershipSchema($koneksiDatabase);
         $koneksiDatabase->beginTransaction();
 
         $nomorPaspor      = trim($dataMasukan['no_paspor'] ?? '');
@@ -287,7 +288,7 @@ function registerEksternal(PDO $koneksiDatabase, array $dataMasukan): array
             $namaPengguna = strtolower(explode('@', $alamatEmail)[0]);
         }
 
-        if (empty($nomorPaspor) || empty($alamatEmail) || empty($namaLengkapTamu) || empty($kataSandi)) {
+        if (empty($alamatEmail) || empty($namaLengkapTamu) || empty($kataSandi)) {
             throw new Exception("Please complete all required fields for external registration.");
         }
 
@@ -317,7 +318,7 @@ function registerEksternal(PDO $koneksiDatabase, array $dataMasukan): array
                    )";
         $pernyataanEksternal = $koneksiDatabase->prepare($sqlSimpanEksternal);
         $pernyataanEksternal->execute([
-            ':no_paspor'        => $nomorPaspor,
+            ':no_paspor'        => $nomorPaspor !== '' ? $nomorPaspor : null,
             ':id_user'          => $idPenggunaBaru,
             ':full_name'        => $namaLengkapTamu,
             ':nationality'      => $kewarganegaraan ?: 'International',
@@ -332,8 +333,8 @@ function registerEksternal(PDO $koneksiDatabase, array $dataMasukan): array
             'id_user'          => $idPenggunaBaru,
             'username'         => $namaPengguna,
             'role'             => 'eksternal',
-            'id'               => $nomorPaspor,
-            'no_paspor'        => $nomorPaspor,
+            'id'               => $nomorPaspor !== '' ? $nomorPaspor : null,
+            'no_paspor'        => $nomorPaspor !== '' ? $nomorPaspor : null,
             'full_name'        => $namaLengkapTamu,
             'nama_lengkap'     => $namaLengkapTamu,
             'email'            => $alamatEmail,
@@ -890,8 +891,7 @@ include __DIR__ . '/../includes/header.php';
 
             <div class="f">
               <label for="extIdNo">Nomor Paspor / Identitas Resmi (Passport / ID Number)</label>
-              <input type="text" name="no_paspor" id="extIdNo" required placeholder="Contoh: TK1234567 atau NIK">
-              <span class="err">Nomor paspor atau identitas wajib diisi.</span>
+              <input type="text" name="no_paspor" id="extIdNo" placeholder="Contoh: TK1234567 atau NIK">
             </div>
 
             <div class="f">

@@ -8,9 +8,9 @@
  * `inbound-user.php`, `pdln-user.php`, dan `profil-user/`).
  *
  * ALUR KERJA FILE INI:
- * 1. Fungsi `ensureProfilSchema()`:
- *    Memastikan kolom `tahun_akademik` sudah ada di tabel `mahasiswa` supaya
- *    query tidak error meskipun database baru di-import.
+ * 1. Fungsi `ensureProfilSchema()` dan `ensureInboundOwnershipSchema()`:
+ *    Memastikan kolom profil tersedia dan pengajuan inbound terhubung ke akun
+ *    berdasarkan `id_user`, sehingga nomor paspor boleh kosong.
  * 2. Fungsi `getFreshUserProfile($conn, $id_user)`:
  *    - Menggabungkan (`LEFT JOIN`) tabel `users` dengan tabel `mahasiswa`,
  *      `civitas`, dan `mahasiswa_luar` berdasarkan `id_user`.
@@ -52,6 +52,72 @@ function ensureProfilSchema(PDO $koneksiDatabase): void
         $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS prodi VARCHAR(100)");
         $koneksiDatabase->exec("ALTER TABLE mahasiswa_luar ADD COLUMN IF NOT EXISTS department VARCHAR(100)");
     } catch (Exception $abaikanKesalahan) {}
+
+    ensureInboundOwnershipSchema($koneksiDatabase);
+}
+
+function ensureInboundOwnershipSchema(PDO $koneksiDatabase): void
+{
+    static $sudahDicek = false;
+    if ($sudahDicek) {
+        return;
+    }
+
+    $transaksiDimulaiDiSini = !$koneksiDatabase->inTransaction();
+    if ($transaksiDimulaiDiSini) {
+        $koneksiDatabase->beginTransaction();
+    }
+
+    try {
+        $perintahMigrasi = [
+            "ALTER TABLE inbound ADD COLUMN IF NOT EXISTS id_user INTEGER",
+            "UPDATE inbound i
+             SET id_user = ml.id_user
+             FROM mahasiswa_luar ml
+             WHERE i.id_user IS NULL AND i.no_paspor = ml.no_paspor",
+            "ALTER TABLE inbound DROP CONSTRAINT IF EXISTS inbound_no_paspor_fkey",
+            "ALTER TABLE mahasiswa_luar DROP CONSTRAINT IF EXISTS mahasiswa_luar_pkey",
+            "ALTER TABLE mahasiswa_luar ALTER COLUMN no_paspor DROP NOT NULL",
+            "ALTER TABLE inbound ALTER COLUMN no_paspor DROP NOT NULL",
+            "ALTER TABLE inbound ALTER COLUMN id_user SET NOT NULL",
+            "DO $$ BEGIN
+                IF NOT EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conname = 'mahasiswa_luar_no_paspor_key'
+                      AND conrelid = 'public.mahasiswa_luar'::regclass
+                ) THEN
+                    ALTER TABLE public.mahasiswa_luar
+                    ADD CONSTRAINT mahasiswa_luar_no_paspor_key UNIQUE (no_paspor);
+                END IF;
+            END $$",
+            "DO $$ BEGIN
+                IF NOT EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conname = 'inbound_id_user_fkey'
+                      AND conrelid = 'public.inbound'::regclass
+                ) THEN
+                    ALTER TABLE public.inbound
+                    ADD CONSTRAINT inbound_id_user_fkey
+                    FOREIGN KEY (id_user) REFERENCES public.users(id_user) ON DELETE CASCADE;
+                END IF;
+            END $$",
+            "CREATE INDEX IF NOT EXISTS inbound_id_user_idx ON inbound (id_user)",
+        ];
+
+        foreach ($perintahMigrasi as $sqlMigrasi) {
+            $koneksiDatabase->exec($sqlMigrasi);
+        }
+
+        if ($transaksiDimulaiDiSini) {
+            $koneksiDatabase->commit();
+        }
+        $sudahDicek = true;
+    } catch (Throwable $kesalahanMigrasi) {
+        if ($transaksiDimulaiDiSini && $koneksiDatabase->inTransaction()) {
+            $koneksiDatabase->rollBack();
+        }
+        throw $kesalahanMigrasi;
+    }
 }
 
 // Fungsi utama penarik biodata lengkap user dari database (getFreshUserProfile):

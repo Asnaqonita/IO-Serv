@@ -67,7 +67,6 @@ return [
                 'i18n'        => 'p_paspor',
                 'type'        => 'text',
                 'placeholder' => 'Contoh: C1234567',
-                'required'    => true,
                 'docx_var'    => 'no_paspor',
             ],
             'kategori_program' => [
@@ -430,7 +429,6 @@ return [
                 'i18n'        => 'p_paspor',
                 'type'        => 'text',
                 'placeholder' => 'Contoh: C1234567',
-                'required'    => true,
                 'docx_var'    => 'no_paspor',
             ],
             'passport_expiry' => [
@@ -586,7 +584,6 @@ return [
                 'i18n'        => 'p_paspor',
                 'type'        => 'text',
                 'placeholder' => 'Contoh: C1234567',
-                'required'    => true,
                 'docx_var'    => 'no_paspor',
             ],
             'passport_expiry' => [

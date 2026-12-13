@@ -1,24 +1,24 @@
 <?php
 /**
- * ============================================================================
- * HALAMAN FORMULIR PENGAJUAN INBOUND TAMU / MAHASISWA ASING (inbound-user.php)
- * ============================================================================
- * Halo Tim! File ini adalah halaman formulir khusus untuk Mahasiswa Luar Negeri,
- * Tamu Internasional, atau Mitra Eksternal yang ingin mengajukan program kunjungan,
- * pertukaran pelajar, atau riset di Politeknik Negeri Jakarta (PNJ).
+- ============================================================================
+- HALAMAN FORMULIR PENGAJUAN INBOUND TAMU / MAHASISWA ASING (inbound-user.php)
+- ============================================================================
+- Halo Tim! File ini adalah halaman formulir khusus untuk Mahasiswa Luar Negeri,
+- Tamu Internasional, atau Mitra Eksternal yang ingin mengajukan program kunjungan,
+- pertukaran pelajar, atau riset di Politeknik Negeri Jakarta (PNJ).
  *
- * ALUR KERJA FILE INI:
- * 1. Mengambil data profil akun eksternal yang sedang login dari database
- *    supaya kolom Nama Lengkap, Negara Asal, Nomor Paspor, Tanggal Lahir, Email,
- *    Nomor Telepon, dan Universitas Asal langsung terisi otomatis (Auto-Fill).
- * 2. Menyajikan formulir `#f-inbound` dalam 4 bagian berurutan:
- *    - Bagian A (Data Pribadi Pemohon)      : Identitas sesuai paspor & kontak.
- *    - Bagian B (Latar Belakang Akademik)   : Kampus asal, jurusan, prodi, & jenjang.
- *    - Bagian C (Pilihan Program di PNJ)    : Jenis program Inbound, jurusan tujuan di PNJ, & periode.
- *    - Bagian D (Upload Dokumen PDF/JPG)    : 4 kotak upload untuk Scan Paspor,
- *                                             Proposal/TOR/Transkrip, CV/Foto, dan Surat Instansi.
- * 3. Saat di-submit, form dikirimkan ke `process/inbound-submit.php`.
- * ============================================================================
+- ALUR KERJA FILE INI:
+- 1. Mengambil data profil akun eksternal yang sedang login dari database
+-    supaya kolom Nama Lengkap, Negara Asal, Nomor Paspor, Tanggal Lahir, Email,
+-    Nomor Telepon, dan Universitas Asal langsung terisi otomatis (Auto-Fill).
+- 2. Menyajikan formulir `#f-inbound` dalam 4 bagian berurutan:
+-    - Bagian A (Data Pribadi Pemohon)      : Identitas sesuai paspor & kontak.
+-    - Bagian B (Latar Belakang Akademik)   : Kampus asal, jurusan, prodi, & jenjang.
+-    - Bagian C (Pilihan Program di PNJ)    : Jenis program Inbound, jurusan tujuan di PNJ, & periode.
+-    - Bagian D (Upload Dokumen PDF/JPG)    : 4 kotak upload untuk Scan Paspor,
+-                                             Proposal/TOR/Transkrip, CV/Foto, dan Surat Instansi.
+- 3. Saat di-submit, form dikirimkan ke `process/inbound-submit.php`.
+- ============================================================================
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -50,12 +50,12 @@ $valInDepartment      = htmlspecialchars((string)($dataEksternalAktif['departmen
 include 'includes/header.php';
 ?>
 <!-- PENJELASAN KODE YANG MUNGKIN BIKIN BINGUNG DI BAWAH INI:
-     1. value="<?= htmlspecialchars((string)($profilPengguna['full_name'] ?? $profilPengguna['nama_lengkap'] ?? '')) ?>"
+1. value="<?= htmlspecialchars((string)($profilPengguna['full_name'] ?? $profilPengguna['nama_lengkap'] ?? '')) ?>"
         Artinya: Coba ambil nama dari kolom 'full_name' (tabel mahasiswa_luar). Kalau kosong, coba ambil dari
         'nama_lengkap'. Kalau masih kosong juga (belum login), isi dengan teks kosong ''.
-     2. enctype="multipart/form-data"
+2. enctype="multipart/form-data"
         Wajib ada pada <form> agar ke-4 file dokumen (Scan Paspor, Proposal/TOR, CV, Surat Instansi) bisa di-upload.
-     3. accept=".pdf,.jpg,.jpeg,.png"
+3. accept=".pdf,.jpg,.jpeg,.png"
         Membatasi jendela pilih file di komputer user agar hanya menampilkan file PDF dan Gambar (JPG/PNG). -->
 <section class="page active" id="page-inbound">
   <div class="wrap">
@@ -75,12 +75,12 @@ include 'includes/header.php';
       <div class="grid">
         <div class="f">
           <label data-i18n="i_nama">Nama Lengkap (Sesuai Paspor)</label>
-          <input type="text" name="full_name" required data-auto="name" value="<?= $valInNama ?>">
+          <input type="text" name="full_name" required placeholder="e.g. Kenji Tanaka / John Michael Doe" data-auto="name" value="<?= $valInNama ?>">
         </div>
 
         <div class="f">
           <label data-i18n="i_nat">Kewarganegaraan</label>
-          <input type="text" name="nationality" required placeholder="Contoh: Jepang" data-i18n-ph="i_ph_nat" value="<?= $valInNationality ?>">
+          <input type="text" name="nationality" required placeholder="e.g. Japanese / Malaysian" data-i18n-ph="i_ph_nat" value="<?= $valInNationality ?>">
         </div>
 
         <div class="f">
@@ -94,7 +94,7 @@ include 'includes/header.php';
 
         <div class="f">
           <label data-i18n="i_birth_place">Tempat Lahir</label>
-          <input type="text" name="birth_place" required placeholder="Contoh: Tokyo" data-i18n-ph="i_ph_birth_place" value="<?= $valInBirthPlace ?>">
+          <input type="text" name="birth_place" required placeholder="e.g. Tokyo, Japan" data-i18n-ph="i_ph_birth_place" value="<?= $valInBirthPlace ?>">
         </div>
 
         <div class="f">
@@ -104,7 +104,7 @@ include 'includes/header.php';
 
         <div class="f">
           <label data-i18n="p_paspor">Nomor Paspor</label>
-          <input type="text" name="no_paspor" required value="<?= $valInNoPaspor ?>">
+          <input type="text" name="no_paspor" placeholder="e.g. TK1234567" value="<?= $valInNoPaspor ?>">
         </div>
 
         <div class="f">
@@ -114,22 +114,22 @@ include 'includes/header.php';
 
         <div class="f">
           <label data-i18n="i_email">Email Pribadi</label>
-          <input type="email" name="email" required placeholder="name@email.com" data-auto="email" value="<?= $valInEmail ?>">
+          <input type="email" name="email" required placeholder="e.g. kenji.tanaka@university.ac.jp" data-auto="email" value="<?= $valInEmail ?>">
         </div>
 
         <div class="f">
           <label data-i18n="i_wa">Nomor Telepon / HP</label>
-          <input type="tel" name="phone_number" required placeholder="+62 8xx xxxx xxxx" inputmode="tel" value="<?= $valInPhone ?>">
+          <input type="tel" name="phone_number" required placeholder="e.g. +81 90-1234-5678" inputmode="tel" value="<?= $valInPhone ?>">
         </div>
 
         <div class="f">
           <label data-i18n="i_addr">Alamat di Luar Negeri</label>
-          <input type="text" name="address" required placeholder="Alamat lengkap di negara asal" data-i18n-ph="i_ph_addr" value="<?= $valInAddress ?>">
+          <input type="text" name="address" required placeholder="e.g. 1-1-1 Tennodai, Tsukuba, Ibaraki 305-8577, Japan" data-i18n-ph="i_ph_addr" value="<?= $valInAddress ?>">
         </div>
 
         <div class="f">
           <label data-i18n="i_addr_id">Alamat di Indonesia</label>
-          <input type="text" name="address_in_indo" required placeholder="Alamat domisili selama di Indonesia" data-i18n-ph="i_ph_addr_id">
+          <input type="text" name="address_in_indo" required placeholder="e.g. Jl. Margonda Raya No. 100, Depok, West Java 16424" data-i18n-ph="i_ph_addr_id">
         </div>
       </div>
 
@@ -146,23 +146,22 @@ include 'includes/header.php';
             <option value="" data-i18n="i_jl_pilih">Pilih Jenis Layanan</option>
             <option value="izin_belajar" data-i18n="i_jl1">Izin Belajar</option>
             <option value="sp_penjamin" data-i18n="i_jl2">SP Penjamin</option>
-            <option value="lainnya" data-i18n="i_jl3">Lainnya</option>
           </select>
         </div>
 
         <div class="f">
           <label data-i18n="i_univ">Nama Universitas Asal</label>
-          <input type="text" name="home_institution" required value="<?= $valInHomeInstitution ?>">
+          <input type="text" name="home_institution" required placeholder="e.g. University of Tsukuba / Gumi University" value="<?= $valInHomeInstitution ?>">
         </div>
 
         <div class="f">
           <label data-i18n="i_major">Program Studi (Major)</label>
-          <input type="text" name="prodi" required value="<?= $valInProdi ?>">
+          <input type="text" name="prodi" required placeholder="e.g. Computer Science / Mechanical Engineering" value="<?= $valInProdi ?>">
         </div>
 
         <div class="f">
           <label data-i18n="i_dept">Jurusan</label>
-          <input type="text" name="department" required value="<?= $valInDepartment ?>">
+          <input type="text" name="department" required placeholder="e.g. Faculty of Engineering, Information and Systems" value="<?= $valInDepartment ?>">
         </div>
 
         <div class="f">
@@ -211,17 +210,17 @@ include 'includes/header.php';
 
         <div class="f full">
           <label data-i18n="i_period">Periode Studi yang Diinginkan</label>
-          <input type="text" name="nama_program" required placeholder="Contoh: Semester Ganjil 2026/2027" data-i18n-ph="i_ph_period">
+          <input type="text" name="nama_program" required placeholder="e.g. Fall Semester 2026/2027 (Sep 2026 – Jan 2027)" data-i18n-ph="i_ph_period">
         </div>
 
         <div class="f">
           <label data-i18n="i_lama_izin">Lama Izin Belajar</label>
-          <input type="text" name="lama_izin_belajar" required placeholder="Contoh: 6 Bulan / 1 Tahun" data-i18n-ph="i_ph_lama_izin">
+          <input type="text" name="lama_izin_belajar" required placeholder="e.g. 6 Months / 1 Year" data-i18n-ph="i_ph_lama_izin">
         </div>
 
         <div class="f">
           <label data-i18n="i_biaya">Pembiayaan</label>
-          <input type="text" name="pembiayaan" required placeholder="Contoh: Mandiri / Beasiswa" data-i18n-ph="i_ph_biaya">
+          <input type="text" name="pembiayaan" required placeholder="e.g. Self-Funded / Home University Scholarship" data-i18n-ph="i_ph_biaya">
         </div>
       </div>
 

@@ -18,6 +18,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../process/get-profil.php';
 
 // 1. Validasi Parameter URL (?type=outbound|inbound&id=...)
 // ctype_digit() memastikan parameter id murni berupa angka bulat positif agar aman
@@ -34,6 +35,9 @@ if (!in_array($jenisDokumen, ['outbound', 'inbound'], true) || $idPengajuan <= 0
     header('Location: ' . $tautanKembali);
     exit;
 }
+if ($apakahInbound) {
+    ensureInboundOwnershipSchema($koneksiDatabase);
+}
 
 // 2. Tarik Data Riil Pengajuan + Biodata Pemohon + Berkas Lampiran
 $barisDokumen = null;
@@ -44,14 +48,14 @@ try {
         $stmtDok = $koneksiDatabase->prepare(
             "SELECT i.*,
                     ml.full_name AS ext_nama,
-                    ml.no_paspor AS ext_paspor,
+                    COALESCE(ml.no_paspor, i.no_paspor) AS ext_paspor,
                     ml.nationality AS ext_nationality,
                     ml.country_origin AS ext_country_origin,
                     ml.home_institution AS ext_home_institution,
                     ml.phone_number AS ext_phone,
                     u.email AS user_email
              FROM inbound i
-             LEFT JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+             LEFT JOIN mahasiswa_luar ml ON i.id_user = ml.id_user
              LEFT JOIN users u ON ml.id_user = u.id_user
              WHERE i.id_inbound = :id_dok
              LIMIT 1"
@@ -510,40 +514,5 @@ include '../includes/admin-sidebar.php';
 
   </div>
 </section>
-
-<script>
-// Menampilkan nama file & ukuran (MB) secara langsung di kotak dropzone
-// begitu admin memilih file PDF surat resmi dari komputernya.
-function updateAdminUploadLabel(input) {
-  const lbl = document.getElementById('adminUploadFileName');
-  const zone = document.getElementById('adminUploadZone');
-  if (!lbl || !input) return;
-  if (input.files && input.files.length > 0) {
-    const file = input.files[0];
-    const mb = (file.size / (1024 * 1024)).toFixed(2);
-    lbl.textContent = 'File dipilih: ' + file.name + ' (' + mb + ' MB)';
-    if (zone) zone.classList.add('has-file');
-  } else {
-    lbl.textContent = 'Format PDF (.pdf) · Ukuran maksimal 10 MB';
-    if (zone) zone.classList.remove('has-file');
-  }
-}
-
-// Mengganti dokumen PDF di dalam <iframe> pratinjau kanan antara "Surat Resmi (Sudah TTD)"
-// dan "Draf Awal" tanpa perlu memuat ulang halaman. Parameter ?v=Date.now() dipakai untuk
-// mencegah browser menampilkan cache PDF lama.
-function switchAdminPdf(url, label, filename, btn) {
-  const iframe = document.getElementById('adminPreviewIframe');
-  const heading = document.getElementById('adminPreviewHeading');
-  const fname = document.getElementById('adminPreviewFilename');
-  const openLink = document.getElementById('adminPreviewOpenLink');
-  if (iframe) iframe.src = url + '?v=' + Date.now() + '#toolbar=1&view=FitH';
-  if (heading) heading.textContent = 'Pratinjau: ' + label;
-  if (fname) fname.textContent = filename;
-  if (openLink) openLink.href = url;
-  document.querySelectorAll('#btnPrevResmi, #btnPrevDraf').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-}
-</script>
 
 <?php include '../includes/admin-footer.php'; ?>

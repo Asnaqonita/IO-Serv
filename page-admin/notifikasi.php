@@ -57,43 +57,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         try {
-            if ($targetRole === 'mahasiswa') {
-                $stmtUsers = $koneksiDatabase->query("SELECT id_user FROM users WHERE LOWER(role) = 'mahasiswa'");
-            } elseif ($targetRole === 'sivitas') {
-                $stmtUsers = $koneksiDatabase->query("SELECT id_user FROM users WHERE LOWER(role) IN ('sivitas', 'civitas', 'dosen', 'tendik')");
-            } elseif ($targetRole === 'eksternal') {
-                $stmtUsers = $koneksiDatabase->query("SELECT id_user FROM users WHERE LOWER(role) IN ('eksternal', 'mhl', 'mahasiswa_luar')");
-            } else {
-                $stmtUsers = $koneksiDatabase->query("SELECT id_user FROM users");
-            }
-            $daftarIdUser = $stmtUsers->fetchAll(PDO::FETCH_COLUMN);
-
-            if (empty($daftarIdUser)) {
-                $_SESSION['error'] = 'Tidak ada akun pengguna yang cocok dengan target sasaran tersebut.';
-                header('Location: notifikasi.php');
-                exit;
-            }
-
-            $koneksiDatabase->beginTransaction();
-            $stmtIns = $koneksiDatabase->prepare(
-                "INSERT INTO notifikasi (id_user, id_admin, judul, pesan, is_read)
-                 VALUES (:id_user, :id_admin, :judul, :pesan, false)"
+            // Memanggil Stored Procedure PostgreSQL `sp_broadcast_notifikasi`
+            // agar insert massal ke tabel `notifikasi` berdasarkan target role berjalan atomik di sisi DB.
+            $stmtProc = $koneksiDatabase->prepare(
+                "CALL public.sp_broadcast_notifikasi(:id_admin, :target_role, :judul, :pesan, 0)"
             );
-            foreach ($daftarIdUser as $idUserTarget) {
-                $stmtIns->execute([
-                    ':id_user'  => (int)$idUserTarget,
-                    ':id_admin' => $idAdminAktif > 0 ? $idAdminAktif : null,
-                    ':judul'    => $judul,
-                    ':pesan'    => $pesan,
-                ]);
-            }
-            $koneksiDatabase->commit();
+            $stmtProc->execute([
+                ':id_admin'    => $idAdminAktif > 0 ? $idAdminAktif : null,
+                ':target_role' => $targetRole,
+                ':judul'       => $judul,
+                ':pesan'       => $pesan,
+            ]);
+            $hasilProc      = $stmtProc->fetch(PDO::FETCH_ASSOC);
+            $jumlahTerkirim = (int)($hasilProc['p_jumlah_terkirim'] ?? 0);
 
-            $_SESSION['success'] = 'Pengumuman berhasil dikirim ke ' . count($daftarIdUser) . ' akun pengguna.';
-        } catch (Throwable $kesalahanDb) {
-            if ($koneksiDatabase->inTransaction()) {
-                $koneksiDatabase->rollBack();
+            if ($jumlahTerkirim > 0) {
+                $_SESSION['success'] = 'Pengumuman berhasil dikirim ke ' . $jumlahTerkirim . ' akun pengguna.';
+            } else {
+                $_SESSION['error'] = 'Tidak ada akun pengguna yang cocok dengan target sasaran tersebut.';
             }
+        } catch (Throwable $kesalahanDb) {
             $_SESSION['error'] = 'Gagal menyiarkan pengumuman: ' . $kesalahanDb->getMessage();
         }
         header('Location: notifikasi.php');

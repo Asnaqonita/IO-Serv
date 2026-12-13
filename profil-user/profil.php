@@ -129,7 +129,7 @@ $daftarPilihanJabatanStandar = [
 
           <div class="f full">
             <label for="profMhsAlamat">Alamat Domisili Lengkap</label>
-            <textarea name="alamat" id="profMhsAlamat" rows="2" required><?= htmlspecialchars((string)($profilPengguna['alamat'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+            <textarea name="alamat" id="profMhsAlamat" rows="2"><?= htmlspecialchars((string)($profilPengguna['alamat'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
           </div>
         </div>
 
@@ -219,7 +219,7 @@ $daftarPilihanJabatanStandar = [
 
           <div class="f full">
             <label for="profCivAlamat">Alamat Domisili / Rumah</label>
-            <textarea name="alamat" id="profCivAlamat" rows="2" required><?= htmlspecialchars((string)($profilPengguna['alamat'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+            <textarea name="alamat" id="profCivAlamat" rows="2"><?= htmlspecialchars((string)($profilPengguna['alamat'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
           </div>
         </div>
 

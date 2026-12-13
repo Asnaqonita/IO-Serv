@@ -1,0 +1,17 @@
+# 1. File upload hasil uji coba user (PDF, gambar, paspor, dll)
+uploads/*
+!uploads/.htaccess
+
+# 2. File dump data akun & konfigurasi kredensial database (jangan di-push ke GitHub)
+database-postgree/
+config/database.php
+
+# 3. File log error & environment lokal
+error_log
+*.log
+.env
+
+# 4. Folder dependency & file sampah sistem operasi
+vendor/
+.DS_Store
+Thumbs.db

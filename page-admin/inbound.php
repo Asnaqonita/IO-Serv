@@ -14,6 +14,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../process/get-profil.php';
 
 $daftarKonfigurasiTemplate = require __DIR__ . '/../config/docx-templates.php';
 $daftarInbound = [];
@@ -24,10 +25,12 @@ $pesanErrorDb  = null;
 // tamu/mahasiswa asing tetap tampil di tabel admin meskipun sebagian kolom profil belum
 // lengkap, dengan cadangan data otomatis dari kolom JSONB `data_form`.
 try {
+    ensureInboundOwnershipSchema($koneksiDatabase);
+
     $stmtInbound = $koneksiDatabase->query(
         "SELECT i.id_inbound,
                 i.kode_pengajuan,
-                i.no_paspor,
+                COALESCE(ml.no_paspor, i.no_paspor) AS no_paspor,
                 i.jenis_kegiatan,
                 i.jenis_layanan,
                 i.judul_surat,
@@ -47,7 +50,7 @@ try {
                 ml.nationality,
                 u.email AS user_email
          FROM inbound i
-         LEFT JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+         LEFT JOIN mahasiswa_luar ml ON i.id_user = ml.id_user
          LEFT JOIN users u ON ml.id_user = u.id_user
          ORDER BY i.tgl_pengajuan DESC, i.id_inbound DESC"
     );

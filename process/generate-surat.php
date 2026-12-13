@@ -80,6 +80,34 @@ function formatIndonesianDate(string $tanggalMentah): string
     return $hari . ' ' . $bulan . ' ' . $tahun;
 }
 
+function formatEnglishDepartment(string $jurusan, bool $includeDepartmentWord = false): string
+{
+    $jurusan = trim($jurusan);
+    if ($jurusan === '') {
+        return '-';
+    }
+
+    $petaJurusan = [
+        'teknik sipil'                    => 'Civil Engineering',
+        'teknik mesin'                    => 'Mechanical Engineering',
+        'teknik elektro'                  => 'Electrical Engineering',
+        'teknik informatika dan komputer' => 'Information Technology and Computer Engineering',
+        'akuntansi'                       => 'Accounting',
+        'administrasi niaga'              => 'Business Administration',
+        'teknik grafika dan penerbitan'   => 'Graphic Arts and Publishing Engineering',
+        'pascasarjana'                    => 'Graduate Program',
+    ];
+
+    $kunci = strtolower($jurusan);
+    $hasil = $petaJurusan[$kunci] ?? $jurusan;
+
+    if ($includeDepartmentWord && stripos($hasil, 'department') === false && stripos($hasil, 'program') === false) {
+        $hasil .= ' Department';
+    }
+
+    return $hasil;
+}
+
 // ============================================================================
 // FUNGSI PEMBANTU: KONVERSI LANGSUNG FILE .DOCX HASIL PHPWORD KE .PDF
 // (Murni dari file .docx yang sudah diisi TemplateProcessor, BUKAN buat HTML manual)
@@ -159,6 +187,10 @@ $petaNamaLayanan = [
     'rekomendasi_visa'                           => 'rekomendasi_visa',
     'Recommendation Letter for Visa Application' => 'rekomendasi_visa',
     'Surat Pengantar Visa'                       => 'rekomendasi_visa',
+    'director_recommendation_letter'             => 'director_recommendation_letter',
+    'Director Recommendation Letter'             => 'director_recommendation_letter',
+    'statement_of_enrollment'                    => 'statement_of_enrollment',
+    'Statement of Enrollment'                    => 'statement_of_enrollment',
     'izin_belajar'                               => 'surat_izin_belajar',
     'surat_izin_belajar'                         => 'surat_izin_belajar',
 ];
@@ -216,10 +248,16 @@ foreach ($konfigurasiLayanan['fields'] as $kunciKolom => $informasiKolom) {
             $nilaiInput = trim((string)($profilTerbaru['nama_lengkap'] ?? ''));
         } elseif ($kunciKolom === 'nim') {
             $nilaiInput = trim((string)($profilTerbaru['nim'] ?? ''));
+        } elseif ($kunciKolom === 'tempat_lahir') {
+            $nilaiInput = trim((string)($profilTerbaru['tempat_lahir'] ?? ''));
+        } elseif ($kunciKolom === 'tanggal_lahir') {
+            $nilaiInput = trim((string)($profilTerbaru['tanggal_lahir'] ?? ''));
         } elseif ($kunciKolom === 'program_studi') {
             $nilaiInput = trim((string)($profilTerbaru['prodi'] ?? ''));
         } elseif ($kunciKolom === 'jurusan') {
             $nilaiInput = trim((string)($profilTerbaru['jurusan'] ?? ''));
+        } elseif ($kunciKolom === 'tahun_akademik') {
+            $nilaiInput = trim((string)($profilTerbaru['tahun_akademik'] ?? ''));
         } elseif ($kunciKolom === 'no_paspor') {
             $nilaiInput = trim((string)($profilTerbaru['no_paspor'] ?? ''));
         } elseif ($kunciKolom === 'no_hp') {
@@ -227,6 +265,10 @@ foreach ($konfigurasiLayanan['fields'] as $kunciKolom => $informasiKolom) {
         } elseif ($kunciKolom === 'email') {
             $nilaiInput = trim((string)($profilTerbaru['email'] ?? ''));
         }
+    }
+
+    if ($nilaiInput === '' && isset($informasiKolom['default'])) {
+        $nilaiInput = trim((string)$informasiKolom['default']);
     }
 
     $dataFormulirBersih[$kunciKolom] = $nilaiInput;
@@ -269,6 +311,10 @@ foreach ($konfigurasiLayanan['fields'] as $kunciKolom => $infoKolom) {
         $nilai = formatEnglishDate($nilai);
     } elseif ($format === 'date_id') {
         $nilai = formatIndonesianDate($nilai);
+    } elseif ($format === 'dept_en') {
+        $nilai = formatEnglishDepartment($nilai, false);
+    } elseif ($format === 'dept_en_full') {
+        $nilai = formatEnglishDepartment($nilai, true);
     }
 
     $nilaiPlaceholderDocx[$docxVar] = $nilai;
@@ -336,11 +382,14 @@ try {
         $pernyataanEksternal->execute([':id_user' => (int)$idPengguna]);
         $barisEksternal = $pernyataanEksternal->fetch(PDO::FETCH_ASSOC);
 
-        if (!$barisEksternal || empty($barisEksternal['no_paspor'])) {
+        if (!$barisEksternal) {
             throw new Exception('Data profil Mahasiswa Luar / Eksternal untuk akun Anda belum ditemukan di database.');
         }
 
-        $noPasporPemilik = (string)$barisEksternal['no_paspor'];
+        $noPasporPemilik = trim((string)($dataFormulirBersih['no_paspor'] ?? ''));
+        if ($noPasporPemilik === '') {
+            $noPasporPemilik = trim((string)($barisEksternal['no_paspor'] ?? ''));
+        }
         $negaraAsalInb   = ($dataFormulirBersih['country_origin'] ?? '')
             ?: (($dataFormulirBersih['nationality'] ?? '') ?: ($barisEksternal['country_origin'] ?? $barisEksternal['nationality'] ?? 'International'));
         $tglDefaultInb   = date('Y-m-d');
@@ -354,8 +403,7 @@ try {
             $pernyataanCekInb = $koneksiDatabase->prepare(
                 "SELECT i.id_inbound, i.jenis_kegiatan, i.nama_program, i.unit_host_pnj, i.data_form, i.file_docx, i.file_pdf
                  FROM inbound i
-                 INNER JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
-                 WHERE i.id_inbound = :id_inbound AND ml.id_user = :id_user
+                 WHERE i.id_inbound = :id_inbound AND i.id_user = :id_user
                  LIMIT 1"
             );
             $pernyataanCekInb->execute([
@@ -383,6 +431,7 @@ try {
                 "UPDATE inbound
                  SET jenis_layanan     = :jenis_layanan,
                      judul_surat       = :judul_surat,
+                     no_paspor         = :no_paspor,
                      jenis_kegiatan    = :jenis_kegiatan,
                      nama_program      = :nama_program,
                      unit_host_pnj     = :unit_host_pnj,
@@ -391,7 +440,7 @@ try {
                      file_docx         = :file_docx,
                      file_pdf          = :file_pdf,
                      hasil_convert_pdf = :hasil_convert_pdf
-                 WHERE id_inbound = :id_inbound AND no_paspor = :no_paspor"
+                 WHERE id_inbound = :id_inbound AND id_user = :id_user"
             );
             $pernyataanUpdateInb->execute([
                 ':jenis_layanan'     => $kunciJenisLayanan,
@@ -405,7 +454,8 @@ try {
                 ':file_pdf'          => $lokasiRelatifPdf,
                 ':hasil_convert_pdf' => $lokasiRelatifPdf,
                 ':id_inbound'        => $idEditInbound,
-                ':no_paspor'         => $noPasporPemilik,
+                ':no_paspor'         => $noPasporPemilik !== '' ? $noPasporPemilik : null,
+                ':id_user'           => (int)$idPengguna,
             ]);
 
             foreach (['file_docx', 'file_pdf'] as $namaKolomFileLama) {
@@ -428,6 +478,7 @@ try {
         $pernyataanInsertInb = $koneksiDatabase->prepare(
             "INSERT INTO inbound (
                 kode_pengajuan,
+                id_user,
                 no_paspor,
                 jenis_kegiatan,
                 nama_program,
@@ -445,6 +496,7 @@ try {
                 progress
             ) VALUES (
                 :kode_pengajuan,
+                :id_user,
                 :no_paspor,
                 :jenis_kegiatan,
                 :nama_program,
@@ -464,7 +516,8 @@ try {
         );
         $pernyataanInsertInb->execute([
             ':kode_pengajuan'    => $kodePengajuanInb,
-            ':no_paspor'         => $noPasporPemilik,
+            ':id_user'           => (int)$idPengguna,
+            ':no_paspor'         => $noPasporPemilik !== '' ? $noPasporPemilik : null,
             ':jenis_kegiatan'    => ($dataFormulirBersih['jenis_kegiatan'] ?? '') ?: (trim((string)($_POST['jenis_kegiatan'] ?? '')) ?: 'Inbound Program'),
             ':nama_program'      => ($dataFormulirBersih['nama_program'] ?? '') ?: (trim((string)($_POST['nama_program'] ?? '')) ?: '-'),
             ':unit_host_pnj'     => ($dataFormulirBersih['unit_host_pnj'] ?? '') ?: (trim((string)($_POST['unit_host_pnj'] ?? '')) ?: '-'),

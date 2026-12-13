@@ -14,6 +14,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../process/get-profil.php';
 require_once __DIR__ . '/../process/pdln-statistik.php';
 
 // Klasifikasi status Outbound & Inbound secara konsisten (case-insensitive)
@@ -55,6 +56,8 @@ $daftarTanyaJawab    = require __DIR__ . '/../includes/faq-items.php';
 $pengajuanTerbaru = null;
 
 try {
+    ensureInboundOwnershipSchema($koneksiDatabase);
+
     // 1. Statistik PDLN (menggunakan mesin pemetaan konsisten dari process/pdln-statistik.php)
     $statistikPdln  = getPdlnDashboardStats($koneksiDatabase, null);
     $daftarItemPdln = $statistikPdln['items'] ?? [];
@@ -137,9 +140,10 @@ try {
     // 3. Statistik Inbound
     $daftarBarisInbound = $koneksiDatabase->query(
         "SELECT i.id_inbound, i.jenis_kegiatan, i.nama_program, i.negara_asal,
-                i.status_inbound, i.tgl_pengajuan, ml.full_name, i.no_paspor
+                i.status_inbound, i.tgl_pengajuan, ml.full_name,
+                COALESCE(ml.no_paspor, i.no_paspor) AS no_paspor
          FROM inbound i
-         LEFT JOIN mahasiswa_luar ml ON i.no_paspor = ml.no_paspor
+         LEFT JOIN mahasiswa_luar ml ON i.id_user = ml.id_user
          ORDER BY i.tgl_pengajuan DESC, i.id_inbound DESC"
     )->fetchAll(PDO::FETCH_ASSOC);
 
@@ -163,7 +167,9 @@ try {
                 'ts'      => $waktuPengajuan,
                 'nama'    => $barisInbound['full_name'] ?? 'Tamu Inbound',
                 'layanan' => 'Inbound',
-                'role'    => 'Eksternal (Paspor: ' . ($barisInbound['no_paspor'] ?? '-') . ')',
+                'role'    => !empty($barisInbound['no_paspor'])
+                    ? 'Eksternal (Paspor: ' . $barisInbound['no_paspor'] . ')'
+                    : 'Eksternal',
                 'judul'   => $barisInbound['nama_program'] ?? $barisInbound['jenis_kegiatan'] ?? 'Program Inbound',
                 'negara'  => $barisInbound['negara_asal'] ?? '-',
                 'status'  => 'BARU MASUK',
@@ -255,24 +261,24 @@ include '../includes/admin-sidebar.php';
         <!-- GALERI GESER -->
         <div class="track" id="galTrack">
           <figure class="slide" tabindex="0">
-            <div class="pic p1" data-slot="1" style="--img:url('../assets/images/opening_confe.jpeg')"></div>
-            <figcaption><b>Grand Opening</b><span>Pembukaan program kerja sama dengan mitra internasional.</span></figcaption>
+            <div class="pic p1" data-slot="1" style="--img:url('../assets/images/1.jpg')"></div>
+            <figcaption><b>Program Magang ke Jepang</b><span>PNJ dan Prefektur Mie membuka peluang magang bagi mahasiswa.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p2" data-slot="2" style="--img:url('../assets/images/green_camp.jpeg')"></div>
-            <figcaption><b>Summer Camp</b><span>Pertukaran pelajar dalam program Green Summer Camp 2026.</span></figcaption>
+            <div class="pic p2" data-slot="2" style="--img:url('../assets/images/2.jpg')"></div>
+            <figcaption><b>Kerja Sama Vokasi China–Indonesia</b><span>Seminar dan penandatanganan kerja sama di kantor pusat Houpu International, Wuhan.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p3" data-slot="3" style="--img:url('../assets/images/tech_pro.jpeg')"></div>
-            <figcaption><b>Future Tech Seminar</b><span>Seminar teknologi masa depan dengan berbagai tamu luar dan dalam negeri.</span></figcaption>
+            <div class="pic p3" data-slot="3" style="--img:url('../assets/images/3.jpeg')"></div>
+            <figcaption><b>Empat Penghargaan Diktisaintek 2026</b><span>PNJ berkomitmen pada kinerja yang berdampak bagi masyarakat.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p4" data-slot="4" style="--img:url('../assets/images/international_cs.jpeg')"></div>
-            <figcaption><b>International Students</b><span>Kerja sama dengan perguruan tinggi global rumpun TIK.</span></figcaption>
+            <div class="pic p4" data-slot="4" style="--img:url('../assets/images/4.jpg')"></div>
+            <figcaption><b>Kolaborasi PNJ–NUU Taiwan</b><span>Kerja sama dengan National United University membuka peluang belajar dan magang di luar negeri.</span></figcaption>
           </figure>
           <figure class="slide" tabindex="0">
-            <div class="pic p5" data-slot="5" style="--img:url('../assets/images/gse.jpeg')"></div>
-            <figcaption><b>Space Exhibition</b><span>Pameran dan klub penelitian luar angkasa global.</span></figcaption>
+            <div class="pic p5" data-slot="5" style="--img:url('../assets/images/5.jpg')"></div>
+            <figcaption><b>Kolaborasi PNJ, LiuGong, dan LVTC</b><span>MoA dengan mitra China untuk mendirikan Customer Experience Center (CEC).</span></figcaption>
           </figure>
         </div>
       </div>

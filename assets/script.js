@@ -39,7 +39,7 @@ const EN = {
   s_laporan: 'Activity Report',
   s_paspor: 'Passport & Exit Permit',
   pm_note_t: 'Submission Eligibility Note',
-  pm_note_d: 'This Official Passport and Exit Permit form can only be filled out if you selected "Yes" for Official Passport needs in the initial PDLN request form (Submit Request) and the Setneg approval letter has been issued by the admin.',
+  pm_note_d: 'This form is specifically for Official Passport (blue cover) and Exit Permit processing via the Ministry of Foreign Affairs — not a regular/personal passport, and is primarily intended for Lecturers & Staff (or official student delegates with SP Setneg). It can only be filled out if you selected "Yes" for Official Passport needs in the initial PDLN request form and SP Setneg has been issued by the admin.',
   s_panduan: 'Guide',
   s_template: 'Templates',
   d_sub:
@@ -97,9 +97,9 @@ const EN = {
   lp_mulai: 'Activity Start Date',
   lp_selesai: 'Activity End Date',
   lp_hasil: 'Summary of Activity Results',
-  lp_ph1: 'Describe the activity carried out and its main results...',
+  lp_ph1: 'e.g. Paper presentation, laboratory visit, and research collaboration discussion...',
   lp_capaian: 'Outcomes & Benefits for PNJ',
-  lp_ph2: 'Write the outcomes, collaborations or benefits gained...',
+  lp_ph2: 'e.g. Drafting MoA for student exchange and joint research in 2027...',
   lp_d_lap: 'Activity Report',
   lp_d_doc: 'Activity Documentation (photos)',
   lp_d_sert: 'Certificate / Proof of Attendance',
@@ -168,7 +168,7 @@ const EN = {
   l_inst: 'Destination Institution',
   l_tempat: 'Venue (City, Country)',
   l_rtl: 'Follow-up Plan',
-  ph_inst: 'University / institution name',
+  ph_inst: 'e.g. Tokyo Institute of Technology / Liuzhou Polytechnic University',
   ph_tempat: 'e.g. Tokyo, Japan',
   ph_rtl: 'Describe the follow-up plan after the activity...',
   ph_negara: 'e.g. Japan',
@@ -302,7 +302,7 @@ const EN = {
   u_pasca: 'Graduate School',
   sel_jenis: 'Select activity type',
   o_kat_pilih: 'Select program category',
-  ph_namakeg: 'Name of conference, seminar, etc.',
+  ph_namakeg: 'e.g. IEEE International Conference on Robotics 2026',
   d_memo: 'Approval Memo',
   d_jadwal: 'Activity Schedule',
   d_setneg: 'State Secretariat Approval Letter',
@@ -315,11 +315,13 @@ const EN = {
   d_clear: 'Clearance Letter',
   b_ada: 'If any',
   l_wajib_paspor: 'Do you require Official Passport / Exit Permit processing?',
+  l_wajib_paspor_h: 'Specifically for Official Passport (blue cover) or Exit Permit processing via the Ministry of Foreign Affairs — not a regular/personal passport. Generally required for Lecturers & Staff (or official student delegates with SP Setneg). If traveling with a regular passport, select "No".',
   opt_tidak: 'No',
   opt_ya: 'Yes',
   pm_title: 'Apply Official Passport / Exit Permit',
   pm_sub: 'Select the processing type and upload the Official Passport or Exit Permit requirement document.',
   pm_jenis: 'Processing Type',
+  pm_jenis_h: 'Exit Permit: select if you already have an active Official Passport (blue cover) from a previous official trip. New Official Passport: select if you do not have an Official Passport yet or it has expired (a new Official Passport can only be requested after SP Setneg is issued).',
   pm_opt_exit: 'Exit Permit',
   pm_opt_paspor: 'New Official Passport',
   pm_file: 'Passport / Exit Permit Requirement Document',
@@ -342,7 +344,7 @@ const EN = {
   o_prog_int: 'International Program Participated In',
   o_durasi: 'Program Duration',
   o_jur: 'Department',
-  o_ph_prodi: 'e.g. Informatics Engineering',
+  o_ph_prodi: 'e.g. D4 Informatics Engineering',
   o_prodi: 'Study Program',
   o_ph_kelas: 'e.g. 5A',
   o_kelas: 'Class',
@@ -359,7 +361,7 @@ const EN = {
   o_jl1: 'Passport Application Cover Letter',
   o_jl2: 'Active Student Certificate / Statement of Enrollment',
   o_jl3: 'Visa Recommendation Letter',
-  o_ph_univ: 'University or company name',
+  o_ph_univ: 'e.g. University of Tsukuba / Toyota Motor Corp.',
   o_univ: 'Destination University / Company',
   o_mulai: 'Program Duration: Start Date',
   o_selesai: 'Program Duration: End Date',
@@ -372,9 +374,9 @@ const EN = {
   i_nama: 'Full Name (as in passport)',
   i_warga: 'Nationality / Country of Origin',
   i_nat: 'Nationality',
-  i_ph_nat: 'e.g. Japanese',
+  i_ph_nat: 'e.g. Japanese / Malaysian',
   i_birth_place: 'Place of Birth',
-  i_ph_birth_place: 'e.g. Tokyo',
+  i_ph_birth_place: 'e.g. Tokyo, Japan',
   i_exp: 'Passport Expiry Date',
   i_male: 'Male',
   i_female: 'Female',
@@ -383,9 +385,9 @@ const EN = {
   i_email: 'Personal Email',
   i_wa: 'WhatsApp / Phone Number',
   i_addr: 'Overseas Address',
-  i_ph_addr: 'Full address in home country',
+  i_ph_addr: 'e.g. 1-1-1 Tennodai, Tsukuba, Ibaraki 305-8577, Japan',
   i_addr_id: 'Address in Indonesia',
-  i_ph_addr_id: 'Residential address while in Indonesia',
+  i_ph_addr_id: 'e.g. Jl. Margonda Raya No. 100, Depok, West Java 16424',
   i_sB: 'Academic Background (Home Institution)',
   i_jl: 'Service Type',
   i_jl_pilih: 'Select Service Type',
@@ -406,12 +408,12 @@ const EN = {
   i_t4: 'Research Internship',
   i_type: 'Inbound Program Type',
   i_host: 'Host Department at PNJ',
-  i_ph_period: 'e.g. Odd Semester 2026/2027',
+  i_ph_period: 'e.g. Fall Semester 2026/2027 (Sep 2026 – Jan 2027)',
   i_period: 'Intended Study Period',
   i_lama_izin: 'Duration of Study Permit',
   i_ph_lama_izin: 'e.g. 6 Months / 1 Year',
   i_biaya: 'Funding Source',
-  i_ph_biaya: 'e.g. Self-funded / Scholarship',
+  i_ph_biaya: 'e.g. Self-Funded / Home University Scholarship',
   i_sD: 'Document Uploads (PDF/JPG)',
   i_h_pass: 'Valid for at least 6–12 months',
   i_d_pass: 'Passport Scan Page',
@@ -420,21 +422,21 @@ const EN = {
   i_d_eng: 'Cover / Recommendation Letter from Home Institution',
   i_h_health: 'Required for residence permit / visa processing',
   i_d_health: 'Health Statement / Medical Clearance',
-  ph_nip: 'Enter a dash (-) if PPPK / non-civil servant',
-  ph_namajab: 'As written in the letter',
+  ph_nip: 'e.g. 197804122005011002 (enter - if Non-PNS)',
+  ph_namajab: 'e.g. Associate Professor / Head of Department',
   b_tpl: 'Template',
   n_home: 'Home',
   s_svc: 'Services',
-  g1t: 'Grand Opening',
-  g1d: 'Opening of a cooperation program with international partners.',
-  g2t: 'Summer Camp',
-  g2d: 'Student exchange in the Green Summer Camp 2026 program.',
-  g3t: 'Future Tech Seminar',
-  g3d: 'A future technology seminar with guests from Indonesia and abroad.',
-  g4t: 'International Computer Students',
-  g4d: 'Cooperation with global universities in the computing (ICT) cluster.',
-  g5t: 'Space Exhibition',
-  g5d: 'Exhibition and club for global space research.',
+  g1t: 'Internship Program in Japan',
+  g1d: 'PNJ and Mie Prefecture open internship opportunities for students.',
+  g2t: 'China–Indonesia Vocational Partnership',
+  g2d: 'A seminar and partnership signing at Houpu International headquarters in Wuhan.',
+  g3t: 'Four Diktisaintek Awards 2026',
+  g3d: 'PNJ is committed to impactful performance that benefits society.',
+  g4t: 'PNJ–NUU Taiwan Collaboration',
+  g4d: 'The National United University partnership offers study and internship opportunities abroad.',
+  g5t: 'PNJ, LiuGong, and LVTC Collaboration',
+  g5d: 'An MoA with Chinese partners to establish a Customer Experience Center (CEC).',
   tk_t: "Can't find your answer?",
   tk_d: 'Send a question ticket. We will reply by email.',
   tk_nama: 'Name',
@@ -652,7 +654,6 @@ const AUTO_I18N = {
   'Negara Asal (Country of Origin)': 'Country of Origin',
   'Negara asal wajib diisi.': 'Country of origin is required.',
   'Nomor Paspor / Identitas Resmi (Passport / ID Number)': 'Passport / Official ID Number',
-  'Nomor paspor atau identitas wajib diisi.': 'Passport or official ID number is required.',
   'Nomor Telepon / WhatsApp (Dengan Kode Negara)': 'Phone / WhatsApp Number (with Country Code)',
   'Nomor telepon wajib diisi.': 'Phone number is required.',
   'Alamat Email Aktif (Active Email Address)': 'Active Email Address',
@@ -692,6 +693,10 @@ const AUTO_I18N = {
   // === OUTBOUND, INBOUND & PDLN FORM OPTIONS ===
   'Izin Belajar': 'Study Permit (Izin Belajar)',
   'SP Penjamin': 'Guarantor Statement Letter (SP Penjamin)',
+  'Recommendation Letter for Visa Application (Surat Pengantar Visa)': 'Recommendation Letter for Visa Application',
+  'Rekomendasi Pembuatan Paspor': 'Passport Application Recommendation Letter',
+  'Director Recommendation Letter': 'Director Recommendation Letter',
+  'Lainnya': 'Other',
   'Surat Rekomendasi Mobilitas': 'Mobility Recommendation Letter',
   'Surat Pengantar Visa': 'Visa Cover Letter',
   'Clearance Letter': 'Clearance Letter',
@@ -779,9 +784,28 @@ const AUTO_I18N = {
   '1 Berkas Selesai': '1 Completed File',
   '1 Active Request': '1 Active Request',
   'Dokumen permohonan sedang dalam proses verifikasi tim KUI PNJ.': 'Your application documents are currently being verified by the PNJ KUI team.',
+  '+ BUAT PENGAJUAN': '+ CREATE APPLICATION',
   '+ BUAT PENGAJUAN OUTBOUND': '+ CREATE OUTBOUND REQUEST',
   '+ PENGAJUAN PDLN BARU': '+ NEW PDLN REQUEST',
   '+ APPLY INBOUND REQUEST': '+ APPLY INBOUND REQUEST',
+  'IPK Terakhir (Skala 4.00)': 'Latest GPA (4.00 Scale)',
+  'Tahun Angkatan': 'Enrollment Year',
+  'Nomor Paspor': 'Passport Number',
+  'Email Resmi PNJ (@pnj.ac.id)': 'Official PNJ Email (@pnj.ac.id)',
+  'Pangkat / Golongan': 'Rank / Grade',
+  'Gelar Depan': 'Front Academic Title',
+  'Gelar Belakang': 'Back Academic Title',
+  'Kewarganegaraan': 'Nationality',
+  'Laki-Laki': 'Male',
+  '-- Pilih Jenis Kelamin --': '-- Select Gender --',
+  '-- Pilih Jabatan --': '-- Select Position --',
+  'Tahap 1 - Baru Masuk': 'Stage 1 - Newly Submitted',
+  'Tahap 2 - Verifikasi Berkas': 'Stage 2 - Document Verification',
+  'Tahap 3 - Menunggu TTD Pimpinan': 'Stage 3 - Awaiting Leadership Signature',
+  'Tahap 4 - Selesai / Surat Terbit': 'Stage 4 - Completed / Letter Issued',
+  'Sedang Diproses': 'In Progress',
+  'Ditolak / Perlu Revisi': 'Rejected / Needs Revision',
+  'Catatan Admin KUI:': 'KUI Admin Note:',
   'MAHASISWA': 'STUDENT',
   'SIVITAS': 'COMMUNITY',
   'DOSEN / SIVITAS': 'LECTURER / STAFF',
@@ -923,6 +947,16 @@ const AUTO_I18N_PH = {
   'nama@pnj.ac.id': 'name@pnj.ac.id',
   'nama@email.com': 'name@email.com',
   'name@email.com': 'name@email.com',
+  'Contoh: 5': 'e.g. 5',
+  'Contoh: 2025/2026': 'e.g. 2025/2026',
+  'Contoh: 081234567890': 'e.g. 081234567890',
+  'Contoh: nama@mhsw.pnj.ac.id': 'e.g. name@mhsw.pnj.ac.id',
+  'Contoh: nama@pnj.ac.id': 'e.g. name@pnj.ac.id',
+  'Contoh: nama.dosen@pnj.ac.id': 'e.g. lecturer.name@pnj.ac.id',
+  'Contoh: C1234567 atau -': 'e.g. C1234567 or -',
+  'Contoh: Dr. Hendra Wijaya, S.T., M.T.': 'e.g. Dr. Hendra Wijaya, S.T., M.T.',
+  'Contoh: 0012047802 (kosongkan atau isi - jika Tendik)': 'e.g. 0012047802 (leave blank or enter - if Education Staff)',
+  'Contoh: 3276011204780001 (16 digit)': 'e.g. 3276011204780001 (16 digits)',
 };
 
 const AUTO_I18N_ARIA = {
@@ -1137,12 +1171,47 @@ Object.keys(AUTO_I18N).forEach((k) => {
   AUTO_I18N_NORM[k.replace(/\s+/g, ' ').trim()] = AUTO_I18N[k];
 });
 
+function translateAutoText(raw) {
+  if (!raw) return null;
+  if (AUTO_I18N_NORM[raw]) return AUTO_I18N_NORM[raw];
+
+  let m;
+  if ((m = raw.match(/^(\d+)\s+Berkas$/i))) {
+    const n = parseInt(m[1], 10);
+    return `${n} ${n === 1 ? 'File' : 'Files'}`;
+  }
+  if ((m = raw.match(/^(\d+)\s+Berkas\s+Terdaftar$/i))) {
+    const n = parseInt(m[1], 10);
+    return `${n} Registered ${n === 1 ? 'File' : 'Files'}`;
+  }
+  if ((m = raw.match(/^(\d+)\s+Berkas\s+Aktif$/i))) {
+    const n = parseInt(m[1], 10);
+    return `${n} Active ${n === 1 ? 'File' : 'Files'}`;
+  }
+  if ((m = raw.match(/^(\d+)\s+Berkas\s+Selesai$/i))) {
+    const n = parseInt(m[1], 10);
+    return `${n} Completed ${n === 1 ? 'File' : 'Files'}`;
+  }
+  if ((m = raw.match(/^(\d+)\s+Baru$/i))) {
+    return `${m[1]} New`;
+  }
+  if ((m = raw.match(/^Menampilkan\s+(\d+)\s+notifikasi\s+\((\d+)\s+belum\s+dibaca\):$/i))) {
+    const total = parseInt(m[1], 10);
+    return `Showing ${total} ${total === 1 ? 'notification' : 'notifications'} (${m[2]} unread):`;
+  }
+  if ((m = raw.match(/^<b>Catatan Admin KUI:<\/b>\s*(.*)$/i))) {
+    return `<b>KUI Admin Note:</b> ${m[1]}`;
+  }
+  return null;
+}
+
 function applyLang(root = document) {
   $$('[data-i18n]', root).forEach((el) => {
     if (el.dataset.id === undefined) el.dataset.id = el.innerHTML;
     const key = el.dataset.i18n;
     const rawTrim = el.dataset.id.replace(/\s+/g, ' ').trim();
     if (lang === 'en') {
+      const autoHit = translateAutoText(rawTrim);
       if (rawTrim.includes('(0%)') && EN.st_baru_0) el.innerHTML = EN.st_baru_0;
       else if (rawTrim.includes('(20%)') && EN.st_verifikasi_20) el.innerHTML = EN.st_verifikasi_20;
       else if (rawTrim.includes('(40%)') && EN.st_proses_kampus_40) el.innerHTML = EN.st_proses_kampus_40;
@@ -1150,7 +1219,7 @@ function applyLang(root = document) {
       else if (rawTrim.includes('(80%)') && EN.st_proses_akhir_80) el.innerHTML = EN.st_proses_akhir_80;
       else if (rawTrim.includes('(100%)') && EN.st_disetujui_100) el.innerHTML = EN.st_disetujui_100;
       else if (EN[key]) el.innerHTML = EN[key];
-      else if (AUTO_I18N_NORM[rawTrim]) el.innerHTML = AUTO_I18N_NORM[rawTrim];
+      else if (autoHit) el.innerHTML = autoHit;
     } else {
       el.innerHTML = el.dataset.id;
     }
@@ -1161,14 +1230,16 @@ function applyLang(root = document) {
   $$(autoSelectors, root).forEach((el) => {
     if (el.hasAttribute('data-i18n')) return;
     if (el.dataset.autoId !== undefined) {
-      el.innerHTML = lang === 'en' && AUTO_I18N_NORM[el.dataset.autoKey] ? AUTO_I18N_NORM[el.dataset.autoKey] : el.dataset.autoId;
+      const translated = lang === 'en' ? translateAutoText(el.dataset.autoKey) : null;
+      el.innerHTML = translated || el.dataset.autoId;
       return;
     }
     const raw = el.innerHTML.replace(/\s+/g, ' ').trim();
-    if (raw && AUTO_I18N_NORM[raw]) {
+    const translated = translateAutoText(raw);
+    if (raw && translated) {
       el.dataset.autoId = el.innerHTML;
       el.dataset.autoKey = raw;
-      if (lang === 'en') el.innerHTML = AUTO_I18N_NORM[raw];
+      if (lang === 'en') el.innerHTML = translated;
     }
   });
 
@@ -2448,22 +2519,22 @@ function pCardHTML(variant, rm) {
   let body;
   if (variant === 'inbound') {
     body = `
-      <div class="f"><label data-i18n="g_nama">Nama Sesuai Paspor</label><input type="text" name="nama_paspor[]" required></div>
-      <div class="f"><label data-i18n="g_warga">Kewarganegaraan</label><input type="text" name="kewarganegaraan[]" required></div>
-      <div class="f"><label data-i18n="p_paspor">Nomor Paspor</label><input type="text" name="no_paspor[]" required></div>
-      <div class="f"><label data-i18n="p_email">Email</label><input type="email" name="email[]" required></div>
+      <div class="f"><label data-i18n="g_nama">Nama Sesuai Paspor</label><input type="text" name="nama_paspor[]" required placeholder="e.g. Kenji Tanaka"></div>
+      <div class="f"><label data-i18n="g_warga">Kewarganegaraan</label><input type="text" name="kewarganegaraan[]" required placeholder="e.g. Japanese"></div>
+      <div class="f"><label data-i18n="p_paspor">Nomor Paspor</label><input type="text" name="no_paspor[]" required placeholder="e.g. TK1234567"></div>
+      <div class="f"><label data-i18n="p_email">Email</label><input type="email" name="email[]" required placeholder="e.g. kenji.tanaka@university.ac.jp"></div>
       <div class="full">${dropHTML('g_pasf', 'Paspor', true, 'paspor[]')}</div>`;
   } else {
     body = `
-      <div class="f"><label data-i18n="p_nama">Nama Lengkap &amp; Gelar</label><input type="text" name="nama_peserta[]" required data-k="pnama"></div>
-      <div class="f"><label>NIP</label><input type="text" name="nip[]" required placeholder="Isi strip (-) jika PPPK/Non PNS" data-i18n-ph="ph_nip"></div>
-      <div class="f"><label data-i18n="p_nik">NIK</label><input type="text" name="nik[]" required inputmode="numeric" maxlength="16"></div>
-      <div class="f"><label data-i18n="p_paspor">Nomor Paspor</label><input type="text" name="no_paspor_peserta[]" required></div>
+      <div class="f"><label data-i18n="p_nama">Nama Lengkap &amp; Gelar</label><input type="text" name="nama_peserta[]" required placeholder="Contoh: Dr. Hendra Wijaya, S.T., M.T." data-k="pnama"></div>
+      <div class="f"><label>NIP</label><input type="text" name="nip[]" required placeholder="Contoh: 197804122005011002 (isi - jika Non-PNS)" data-i18n-ph="ph_nip"></div>
+      <div class="f"><label data-i18n="p_nik">NIK</label><input type="text" name="nik[]" required placeholder="Contoh: 3276011204780001 (16 digit)" inputmode="numeric" maxlength="16"></div>
+      <div class="f"><label data-i18n="p_paspor">Nomor Paspor</label><input type="text" name="no_paspor_peserta[]" required placeholder="Contoh: C1234567"></div>
       <div class="f"><label data-i18n="p_jenjab">Jenis Jabatan</label>
         <select name="kategori_jabatan[]" required data-k="pjab"><option value="" data-i18n="j_pilih">Pilih jabatan</option><option value="Dosen" data-i18n="j_dosen">Dosen</option><option value="Tenaga Kependidikan" data-i18n="j_tendik">Tenaga Kependidikan</option><option value="Pimpinan" data-i18n="j_pimp">Pimpinan</option><option value="Mahasiswa" data-i18n="j_mhs">Mahasiswa</option></select></div>
-      <div class="f"><label data-i18n="p_namajab">Nama Jabatan</label><input type="text" name="jabatan[]" required placeholder="Sesuai tertera dalam surat" data-i18n-ph="ph_namajab"></div>
-      <div class="f"><label data-i18n="p_email">Email Peserta</label><input type="email" name="email[]" required></div>
-      <div class="f"><label data-i18n="p_telp">Nomor Telepon</label><input type="tel" name="no_telp[]" required inputmode="tel"></div>
+      <div class="f"><label data-i18n="p_namajab">Nama Jabatan</label><input type="text" name="jabatan[]" required placeholder="Contoh: Lektor Kepala / Ketua Jurusan" data-i18n-ph="ph_namajab"></div>
+      <div class="f"><label data-i18n="p_email">Email Peserta</label><input type="email" name="email[]" required placeholder="Contoh: nama@pnj.ac.id"></div>
+      <div class="f"><label data-i18n="p_telp">Nomor Telepon</label><input type="tel" name="no_telp[]" required placeholder="Contoh: 081234567890" inputmode="tel"></div>
       ${dropHTML('p_ktp', 'KTP', false, 'ktp[]')}
       ${dropHTML('p_pasf', 'Paspor', false, 'paspor[]')}`;
   }
@@ -2616,10 +2687,18 @@ function normalizePdlnRecord(item) {
   });
 }
 
-// Array utama pengajuan PDLN yang diisi murni dari data database PostgreSQL milik user yang sedang login
+// Array utama pengajuan PDLN yang diisi dari seluruh data database PostgreSQL (semua user)
 const PDLN_DATA = Array.isArray(window.PDLN_PROGRESS_DATA)
   ? window.PDLN_PROGRESS_DATA.map(normalizePdlnRecord)
   : [];
+
+// Mengecek apakah satu baris pengajuan PDLN adalah milik user yang sedang login
+function isOwnPdln(item) {
+  const uid = Number(
+    (window.PHP_SESSION_USER && (window.PHP_SESSION_USER.id_user || window.PHP_SESSION_USER.user_id)) || 0,
+  );
+  return uid > 0 && Number(item && item.id_user) === uid;
+}
 
 /**
  * PENGELOMPOKAN STATUS KE 3 KATEGORI WARNA UTAMA (GRP)
@@ -2918,17 +2997,20 @@ function renderProgress() {
         ? `<div class="nt">${esc(n)}</div>${n.length > 70 ? `<button type="button" class="lnk" data-more>${L10('more')}</button>` : ''}`
         : '';
       const isApproved = x.st === 'disetujui' || Number(x.prog) === 100;
+      const isOwner = isOwnPdln(x);
       const actionItems = [];
-      if (isApproved && x.file_sp_final) {
+      if (isApproved && isOwner && x.file_sp_final) {
         actionItems.push(
           `<a href="${esc(x.file_sp_final)}" target="_blank" rel="noopener" class="mini mini-sp">${L10('btn_sp_setneg')}</a>`,
         );
       }
       if (isApproved && String(x.wajib_paspor || '').toLowerCase() === 'ya') {
         if (!x.has_paspor_dinas) {
-          actionItems.push(
-            `<a href="process/pdln-paspor-submit.php?id_pdln=${encodeURIComponent(String(x.id_pdln || ''))}" class="mini mini-paspor">${L10('btn_paspor')}</a>`,
-          );
+          if (isOwner) {
+            actionItems.push(
+              `<a href="process/pdln-paspor-submit.php?id_pdln=${encodeURIComponent(String(x.id_pdln || ''))}" class="mini mini-paspor">${L10('btn_paspor')}</a>`,
+            );
+          }
         } else {
           const jenisLabel = x.paspor_jenis_proses || 'Exit Permit';
           const statusLabel = x.paspor_status || 'Menunggu Fisik di KUI';
@@ -2937,9 +3019,9 @@ function renderProgress() {
           );
         }
       }
-      if (x.st === 'disetujui' && !x.lap) {
+      if (isOwner && x.st === 'disetujui' && !x.lap) {
         actionItems.push(
-          `<button type="button" class="mini" data-rep="${PDLN_DATA.indexOf(x)}">${L10('fill')}</button>`,
+          `<button type="button" class="mini" data-rep="${x.id_pdln || PDLN_DATA.indexOf(x)}">${L10('fill')}</button>`,
         );
       }
       const actionsHtml = actionItems.length ? `<div class="ptbl-acts">${actionItems.join('')}</div>` : '';
@@ -2990,14 +3072,17 @@ function renderLapSelect() {
   const sel = $('#lpRel'),
     prev = sel.value;
   const opts = PDLN_DATA.map((x, i) => ({ x, i })).filter(
-    (o) => o.x.st === 'disetujui' && !o.x.lap,
+    (o) => isOwnPdln(o.x) && o.x.st === 'disetujui' && !o.x.lap,
   );
   sel.innerHTML =
     `<option value="">${esc(opts.length ? T('lpPick') : T('lpNone'))}</option>` +
     opts
-      .map((o) => `<option value="${o.i}">${esc(o.x.kegiatan)} — ${esc(place(o.x))}</option>`)
+      .map((o) => {
+        const val = o.x.id_pdln || o.i;
+        return `<option value="${val}">${esc(o.x.kegiatan)} — ${esc(place(o.x))}</option>`;
+      })
       .join('');
-  if (opts.some((o) => String(o.i) === prev)) sel.value = prev;
+  if (opts.some((o) => String(o.x.id_pdln || o.i) === prev)) sel.value = prev;
 }
 
 function renderPdln() {

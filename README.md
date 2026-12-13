@@ -104,8 +104,7 @@ PBL-IO_SERVICE/
 
 ## Struktur & Jobdesk Tim (Kelompok PBL 1)
 
-**Jurusan Teknik Informatika dan Komputer — Prodi Teknik Informatika (TI 2B)**  
-**Dosen Pembimbing:** Dr. Anita Hidayati, S.Kom., M.Kom.
+**Jurusan Teknik Informatika dan Komputer — Prodi Teknik Informatika**  
 
 | Nama Anggota | NIM | Peran | Jobdesk Utama |
 |---|---|---|---|

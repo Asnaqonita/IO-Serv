@@ -233,54 +233,11 @@ $versiFileCss  = file_exists($lokasiFileCss) ? filemtime($lokasiFileCss) : time(
   <b>I/O Service</b> — Kantor Urusan Internasional Politeknik Negeri Jakarta &copy; 2026.
 </footer>
 
-<script>
-function togglePasswordVisibility() {
-  const passInput = document.getElementById('adminPassword');
-  if (!passInput) return;
-  passInput.type = (passInput.type === 'password') ? 'text' : 'password';
-}
-
-const ADMIN_LOGIN_I18N = {
-  '← Portal Pemohon': '← Applicant Portal',
-  'Masuk Admin': 'Admin Sign In',
-  'Masukkan email dan kata sandi administrator KUI PNJ': 'Enter your KUI PNJ administrator email and password',
-  'Email': 'Email',
-  'Kata Sandi': 'Password',
-  'MASUK KE SISTEM': 'SIGN IN',
-  '← Kembali ke Beranda': '← Back to Home',
-};
-
-function setAdminLoginLang(l) {
-  try { localStorage.setItem('io_lang', l); } catch (e) {}
-  document.documentElement.lang = l;
-  document.querySelectorAll('.lang button[data-lang]').forEach(b => {
-    b.classList.toggle('on', b.getAttribute('data-lang') === l);
-  });
-  document.querySelectorAll('h2, p, label, span, b, a, button').forEach(el => {
-    if (el.dataset.autoId !== undefined) {
-      el.innerHTML = (l === 'en' && ADMIN_LOGIN_I18N[el.dataset.autoKey]) ? ADMIN_LOGIN_I18N[el.dataset.autoKey] : el.dataset.autoId;
-      return;
-    }
-    const raw = el.innerHTML.trim();
-    if (raw && ADMIN_LOGIN_I18N[raw]) {
-      el.dataset.autoId = el.innerHTML;
-      el.dataset.autoKey = raw;
-      if (l === 'en') el.innerHTML = ADMIN_LOGIN_I18N[raw];
-    }
-  });
-  const ft = document.querySelector('footer');
-  if (ft) {
-    if (!ft.dataset.autoId) ft.dataset.autoId = ft.innerHTML;
-    ft.innerHTML = l === 'en'
-      ? '<b>I/O Service</b> — International Office of Politeknik Negeri Jakarta &copy; 2026.'
-      : ft.dataset.autoId;
-  }
-}
-
-try {
-  setAdminLoginLang(localStorage.getItem('io_lang') || 'id');
-} catch (e) {}
-</script>
+<?php
+$lokasiFileAdminJs = __DIR__ . '/../assets/admin.js';
+$versiFileAdminJs  = file_exists($lokasiFileAdminJs) ? filemtime($lokasiFileAdminJs) : time();
+?>
+<script src="../assets/admin.js?v=<?= $versiFileAdminJs ?>"></script>
 
 </body>
 </html>

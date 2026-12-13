@@ -432,7 +432,23 @@ if (!function_exists('getPdlnDashboardStats')) {
             ? getPdlnByUser($koneksiDatabase, $idPengguna)
             : getAllPdlnForAdmin($koneksiDatabase);
 
-        $totalPengajuan = count($daftarBaris);
+        // Mengambil 7 metrik ringkasan KPI langsung dari Stored Function PostgreSQL `fn_statistik_pdln`
+        $stmtKpi = $koneksiDatabase->prepare("SELECT * FROM public.fn_statistik_pdln(:id_user)");
+        $stmtKpi->execute([
+            ':id_user' => ($idPengguna !== null && $idPengguna > 0) ? $idPengguna : null,
+        ]);
+        $ringkasanDb = $stmtKpi->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $totalPengajuan = (int)($ringkasanDb['total_pengajuan'] ?? count($daftarBaris));
+        $totalSpSetneg  = (int)($ringkasanDb['total_sp_setneg'] ?? 0);
+        $totalPaspor    = (int)($ringkasanDb['total_paspor'] ?? 0);
+        $totalLaporan   = (int)($ringkasanDb['total_laporan'] ?? 0);
+        $jumlahPerKelompok = [
+            'proses'    => (int)($ringkasanDb['total_proses'] ?? 0),
+            'disetujui' => (int)($ringkasanDb['total_disetujui'] ?? 0),
+            'ditolak'   => (int)($ringkasanDb['total_ditolak'] ?? 0),
+        ];
+
         $jumlahPerTahap = [
             'baru'          => 0,
             'verifikasi'    => 0,
@@ -442,32 +458,20 @@ if (!function_exists('getPdlnDashboardStats')) {
             'disetujui'     => 0,
             'ditolak'       => 0,
         ];
-        $jumlahPerKelompok = [
-            'proses'    => 0,
-            'disetujui' => 0,
-            'ditolak'   => 0,
-        ];
         $jumlahPerKategori = [
             'mahasiswa' => 0,
             'sivitas'   => 0,
         ];
         $petaNegaraTujuan  = [];
         $jumlahBulanIni    = 0;
-        $totalSpSetneg     = 0;
-        $totalPaspor       = 0;
-        $totalLaporan      = 0;
         $tahunBulanSaatIni = date('Y-m');
 
         foreach ($daftarBaris as $barisPdln) {
-            $kodeTahap        = $barisPdln['st'] ?? 'baru';
-            $kelompokStatus   = $barisPdln['status_group'] ?? 'proses';
-            $kategoriPemohon  = ($barisPdln['kategori_asli'] ?? 'sivitas') === 'mahasiswa' ? 'mahasiswa' : 'sivitas';
+            $kodeTahap       = $barisPdln['st'] ?? 'baru';
+            $kategoriPemohon = ($barisPdln['kategori_asli'] ?? 'sivitas') === 'mahasiswa' ? 'mahasiswa' : 'sivitas';
 
             if (isset($jumlahPerTahap[$kodeTahap])) {
                 $jumlahPerTahap[$kodeTahap]++;
-            }
-            if (isset($jumlahPerKelompok[$kelompokStatus])) {
-                $jumlahPerKelompok[$kelompokStatus]++;
             }
             $jumlahPerKategori[$kategoriPemohon]++;
 
@@ -482,18 +486,6 @@ if (!function_exists('getPdlnDashboardStats')) {
 
             if (strpos((string)($barisPdln['d'] ?? ''), $tahunBulanSaatIni) === 0) {
                 $jumlahBulanIni++;
-            }
-
-            if ($kodeTahap === 'disetujui' || !empty($barisPdln['file_sp_final'])) {
-                $totalSpSetneg++;
-            }
-            if ($kodeTahap === 'disetujui' || !empty($barisPdln['has_paspor_dinas']) || strcasecmp((string)($barisPdln['wajib_paspor'] ?? ''), 'Ya') === 0) {
-                if ($kodeTahap === 'disetujui' || !empty($barisPdln['has_paspor_dinas'])) {
-                    $totalPaspor++;
-                }
-            }
-            if (!empty($barisPdln['lap'])) {
-                $totalLaporan++;
             }
         }
 
@@ -528,17 +520,14 @@ if (!function_exists('getPdlnDashboardStats')) {
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'pdln-statistik.php') {
     header('Content-Type: application/json; charset=utf-8');
     try {
-        $cakupanData     = strtolower(trim((string)($_GET['scope'] ?? 'user')));
-        $idPenggunaSesi  = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
-        $peranSesi       = strtolower(trim((string)($_SESSION['user']['role'] ?? $_SESSION['role'] ?? '')));
-        $adalahEksternal = in_array($peranSesi, ['eksternal', 'mhl', 'mahasiswa_luar'], true);
-        $adalahAdmin     = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['admin_user']);
-        $idValidDb       = !empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi) && (int)$idPenggunaSesi > 0 && (int)$idPenggunaSesi <= 2147483647;
+        $cakupanData    = strtolower(trim((string)($_GET['scope'] ?? 'all')));
+        $idPenggunaSesi = $_SESSION['user']['id_user'] ?? $_SESSION['user_id'] ?? null;
+        $idValidDb      = !empty($idPenggunaSesi) && ctype_digit((string)$idPenggunaSesi) && (int)$idPenggunaSesi > 0 && (int)$idPenggunaSesi <= 2147483647;
 
-        if (($cakupanData === 'all' && $adalahAdmin) || !$idValidDb || $adalahEksternal) {
-            $dataStatistik = getPdlnDashboardStats($koneksiDatabase, null);
-        } else {
+        if ($cakupanData === 'user' && $idValidDb) {
             $dataStatistik = getPdlnDashboardStats($koneksiDatabase, (int)$idPenggunaSesi);
+        } else {
+            $dataStatistik = getPdlnDashboardStats($koneksiDatabase, null);
         }
 
         echo json_encode([

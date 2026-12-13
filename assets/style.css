@@ -5123,3 +5123,120 @@ footer b {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============ 15. PUSAT NOTIFIKASI PORTAL AKUN (profil-user/notifikasi.php) ============ */
+.profile-notif-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed var(--t200);
+}
+
+.profile-notif-lead {
+  font: 500 13.5px/1.4 var(--sans);
+  color: var(--muted);
+}
+
+.profile-notif-toolbar form {
+  margin-left: auto;
+}
+
+.profile-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border: 1.5px solid var(--t200);
+  background: #fff;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.profile-notif-item:last-child {
+  margin-bottom: 0;
+}
+
+.profile-notif-item:hover {
+  border-color: var(--t400);
+  box-shadow: 4px 4px 0 var(--t100);
+}
+
+.profile-notif-item.unread {
+  background: var(--t50);
+  border-color: var(--t300);
+  border-left: 4px solid var(--t600);
+}
+
+.profile-notif-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--t600);
+  margin-top: 6px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(15, 92, 92, .14);
+}
+
+.profile-notif-spacer {
+  width: 9px;
+  flex-shrink: 0;
+}
+
+.profile-notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-notif-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.profile-notif-title {
+  font: 700 14.5px/1.35 var(--sans);
+  color: var(--t900);
+}
+
+.profile-notif-time {
+  font: 500 12px/1.3 var(--sans);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.profile-notif-msg {
+  margin: 0;
+  font: 400 13.5px/1.6 var(--sans);
+  color: #334155;
+  word-break: break-word;
+}
+
+.profile-empty-state {
+  padding: 24px 18px;
+  text-align: center;
+  border: 1.5px dashed var(--t200);
+  background: var(--t50);
+  color: var(--muted);
+  font: 400 13.5px/1.5 var(--sans);
+}
+
+.profile-empty-state p {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .profile-notif-toolbar {
+    align-items: flex-start;
+  }
+  .profile-notif-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

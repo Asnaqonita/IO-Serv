@@ -199,18 +199,6 @@ include '../includes/admin-sidebar.php';
     </div>
   </div>
 </section>
-<script>
-function filterAdminPdln(kat) {
-  document.querySelectorAll('.pdln-adm-row').forEach(function (row) {
-    row.style.display = (kat === 'all' || row.getAttribute('data-kat') === kat) ? '' : 'none';
-  });
-  document.querySelectorAll('.pdln-flt-btn').forEach(function (btn) {
-    btn.className = (btn.getAttribute('data-kat') === kat)
-      ? 'btn main pdln-flt-btn'
-      : 'btn ghost pdln-flt-btn';
-  });
-}
-</script>
 <?php
 include '../includes/admin-footer.php';
 ?>

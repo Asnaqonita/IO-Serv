@@ -54,15 +54,10 @@ if ($adalahEksternalPdln) {
     $dataPemohonAktif = [];
 }
 
-// Tarik daftar pengajuan & statistik PDLN dari PostgreSQL:
-// - Pengunjung belum login, akun simulasi SSO, maupun akun eksternal menerima statistik global PDLN PNJ (read-only).
-// - Akun Mahasiswa / Sivitas PNJ terdaftar menerima statistik miliknya sendiri.
-$pakaiStatistikGlobalPdln = !$idDatabaseValid || $adalahEksternalPdln;
-$statistikPdlnPengguna    = getPdlnDashboardStats(
-    $koneksiDatabase,
-    $pakaiStatistikGlobalPdln ? null : (int)$idPenggunaSesi
-);
-$daftarPengajuanPdln = $statistikPdlnPengguna['items'] ?? [];
+// Tarik seluruh daftar pengajuan & statistik global PDLN PNJ dari PostgreSQL agar
+// semua user (termasuk akun baru) dapat melihat statistik dan progress pengajuan PDLN secara keseluruhan.
+$statistikPdlnPengguna = getPdlnDashboardStats($koneksiDatabase, null);
+$daftarPengajuanPdln   = $statistikPdlnPengguna['items'] ?? [];
 
 // Simpan salinan flash message untuk alert banner (toast tetap diproses otomatis oleh includes/footer.php)
 $pesanKesalahanPdln = $_SESSION['error'] ?? null;
@@ -235,12 +230,12 @@ include 'includes/header.php';
         <div id="pdln-fields-mahasiswa" class="grid<?= $adalahMahasiswaPdln ? '' : ' is-hidden' ?>">
           <div class="f">
             <label data-i18n="o_nama">Nama Lengkap Mahasiswa</label>
-            <input type="text" name="nama_lengkap" id="pdlnMhsNama" required data-k="pnama" value="<?= $nilaiPdlnNama ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nama_lengkap" id="pdlnMhsNama" required placeholder="Contoh: Muhammad Farhan" data-k="pnama" value="<?= $nilaiPdlnNama ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="o_nim">NIM (Nomor Induk Mahasiswa)</label>
-            <input type="text" name="nim" id="pdlnMhsNim" required inputmode="numeric" value="<?= $nilaiPdlnNim ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nim" id="pdlnMhsNim" required placeholder="Contoh: 2107411001" inputmode="numeric" value="<?= $nilaiPdlnNim ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
@@ -255,17 +250,17 @@ include 'includes/header.php';
 
           <div class="f">
             <label data-i18n="p_paspor">Nomor Paspor</label>
-            <input type="text" name="no_paspor" id="pdlnMhsPaspor" required placeholder="Cth. C1234567 atau -" value="<?= $nilaiPdlnPaspor ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="text" name="no_paspor" id="pdlnMhsPaspor" required placeholder="Contoh: C1234567 atau -" value="<?= $nilaiPdlnPaspor ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="o_wa">Nomor HP</label>
-            <input type="tel" name="no_hp" id="pdlnMhsHp" required inputmode="tel" placeholder="08xx xxxx xxxx" value="<?= $nilaiPdlnTelepon ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="tel" name="no_hp" id="pdlnMhsHp" required inputmode="tel" placeholder="Contoh: 081234567890" value="<?= $nilaiPdlnTelepon ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f full">
             <label data-i18n="o_email">Email Resmi PNJ</label>
-            <input type="email" name="email_pemohon" id="pdlnMhsEmail" required placeholder="nama@mhsw.pnj.ac.id" value="<?= $nilaiPdlnEmail ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="email" name="email_pemohon" id="pdlnMhsEmail" required placeholder="Contoh: nama@mhsw.pnj.ac.id" value="<?= $nilaiPdlnEmail ?>" <?= !$adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
         </div>
 
@@ -273,17 +268,17 @@ include 'includes/header.php';
         <div id="pdln-fields-sivitas" class="grid<?= !$adalahMahasiswaPdln ? '' : ' is-hidden' ?>">
           <div class="f">
             <label data-i18n="p_nama">Nama Lengkap &amp; Gelar</label>
-            <input type="text" name="nama_lengkap" id="pdlnCivNama" required data-k="pnama" value="<?= $nilaiPdlnNama ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nama_lengkap" id="pdlnCivNama" required placeholder="Contoh: Dr. Hendra Wijaya, S.T., M.T." data-k="pnama" value="<?= $nilaiPdlnNama ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label>NIP (Nomor Induk Pegawai)</label>
-            <input type="text" name="nip_pemohon" id="pdlnCivNip" required placeholder="Isi strip (-) jika PPPK/Non PNS" data-i18n-ph="ph_nip" value="<?= $nilaiPdlnNip ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nip_pemohon" id="pdlnCivNip" required placeholder="Contoh: 197804122005011002 (isi - jika Non-PNS)" data-i18n-ph="ph_nip" value="<?= $nilaiPdlnNip ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label>NIDN (Khusus Dosen)</label>
-            <input type="text" name="nidn" id="pdlnCivNidn" placeholder="Kosongkan atau isi (-) jika Tendik" value="<?= $nilaiPdlnNidn ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="text" name="nidn" id="pdlnCivNidn" placeholder="Contoh: 0012047802 (kosongkan atau isi - jika Tendik)" value="<?= $nilaiPdlnNidn ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
@@ -303,17 +298,17 @@ include 'includes/header.php';
 
           <div class="f">
             <label data-i18n="p_paspor">Nomor Paspor</label>
-            <input type="text" name="no_paspor" id="pdlnCivPaspor" required placeholder="Cth. C1234567 atau -" value="<?= $nilaiPdlnPaspor ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="text" name="no_paspor" id="pdlnCivPaspor" required placeholder="Contoh: C1234567 atau -" value="<?= $nilaiPdlnPaspor ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f">
             <label data-i18n="p_telp">Nomor HP</label>
-            <input type="tel" name="no_hp" id="pdlnCivHp" required inputmode="tel" placeholder="08xx xxxx xxxx" value="<?= $nilaiPdlnTelepon ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="tel" name="no_hp" id="pdlnCivHp" required inputmode="tel" placeholder="Contoh: 081234567890" value="<?= $nilaiPdlnTelepon ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
 
           <div class="f full">
             <label data-i18n="l_email">Email Resmi PNJ (@pnj.ac.id)</label>
-            <input type="email" name="email_pnj" id="pdlnCivEmail" required placeholder="nama@pnj.ac.id" value="<?= $nilaiPdlnEmail ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
+            <input type="email" name="email_pnj" id="pdlnCivEmail" required placeholder="Contoh: nama.dosen@pnj.ac.id" value="<?= $nilaiPdlnEmail ?>" <?= $adalahMahasiswaPdln ? 'disabled' : '' ?>>
           </div>
         </div>
 
@@ -321,7 +316,7 @@ include 'includes/header.php';
         <div class="grid">
           <div class="f">
             <label data-i18n="l_nama_keg">Nama Kegiatan</label>
-            <input type="text" name="nama_kegiatan" required maxlength="150" placeholder="Nama konferensi, seminar, studi banding, dsb." data-i18n-ph="ph_namakeg" data-k="kegiatan">
+            <input type="text" name="nama_kegiatan" required maxlength="150" placeholder="Contoh: IEEE International Conference on Robotics 2026" data-i18n-ph="ph_namakeg" data-k="kegiatan">
           </div>
 
           <div class="f">
@@ -344,7 +339,7 @@ include 'includes/header.php';
 
           <div class="f">
             <label data-i18n="l_inst">Institusi Tujuan</label>
-            <input type="text" name="institusi_tujuan" required maxlength="150" placeholder="Nama universitas / lembaga tujuan" data-i18n-ph="ph_inst">
+            <input type="text" name="institusi_tujuan" required maxlength="150" placeholder="Contoh: Tokyo Institute of Technology / Liuzhou Polytechnic University" data-i18n-ph="ph_inst">
           </div>
 
           <div class="f">
@@ -382,6 +377,7 @@ include 'includes/header.php';
                 <span class="prog-radio-txt" data-i18n="opt_ya">Ya</span>
               </label>
             </div>
+            <small style="display:block;margin-top:8px;color:var(--muted);line-height:1.55" data-i18n="l_wajib_paspor_h">Khusus untuk pengurusan Paspor Dinas (sampul biru) atau Exit Permit di Kemenlu — bukan paspor biasa/pribadi. Umumnya diperlukan oleh Dosen &amp; Tendik (atau mahasiswa delegasi resmi dengan SP Setneg). Jika berangkat menggunakan paspor biasa, pilih &quot;Tidak&quot;.</small>
           </div>
         </div>
 
@@ -597,11 +593,11 @@ include 'includes/header.php';
         <div class="sec"><span class="num">01</span><h3 data-i18n="lp_s1">Data Laporan</h3><i class="dash"></i></div>
         <div class="grid">
           <div class="f full"><label data-i18n="lp_rel">Pengajuan Terkait</label><select id="lpRel" name="id_pdln" required></select></div>
-          <div class="f full"><label data-i18n="lp_email">Email Pelapor</label><input type="email" name="email" required placeholder="contoh@pnj.ac.id" data-auto="email" value="<?= $nilaiPdlnEmail ?>"></div>
+          <div class="f full"><label data-i18n="lp_email">Email Pelapor</label><input type="email" name="email" required placeholder="Contoh: nama@pnj.ac.id" data-auto="email" value="<?= $nilaiPdlnEmail ?>"></div>
           <div class="f"><label data-i18n="lp_mulai">Tanggal Pelaksanaan Mulai</label><input type="date" name="tgl_berangkat" required data-role="start"></div>
           <div class="f"><label data-i18n="lp_selesai">Tanggal Pelaksanaan Selesai</label><input type="date" name="tgl_pulang" required data-role="end"></div>
-          <div class="f full"><label data-i18n="lp_hasil">Ringkasan Hasil Kegiatan</label><textarea name="ringkasan_hasil" required placeholder="Jelaskan kegiatan yang dilaksanakan dan hasil utamanya..." data-i18n-ph="lp_ph1"></textarea></div>
-          <div class="f full"><label data-i18n="lp_capaian">Capaian &amp; Tindak Lanjut bagi PNJ</label><textarea name="tindak_lanjut" required placeholder="Tuliskan capaian, kerja sama, atau manfaat yang diperoleh..." data-i18n-ph="lp_ph2"></textarea></div>
+          <div class="f full"><label data-i18n="lp_hasil">Ringkasan Hasil Kegiatan</label><textarea name="ringkasan_hasil" required placeholder="Contoh: Presentasi makalah ilmiah, kunjungan laboratorium, dan diskusi kerja sama riset..." data-i18n-ph="lp_ph1"></textarea></div>
+          <div class="f full"><label data-i18n="lp_capaian">Capaian &amp; Tindak Lanjut bagi PNJ</label><textarea name="tindak_lanjut" required placeholder="Contoh: Penyusunan draft MoA pertukaran mahasiswa dan joint research tahun 2027..." data-i18n-ph="lp_ph2"></textarea></div>
         </div>
 
         <div class="sec"><span class="num">02</span><h3 data-i18n="s_upload2">Upload Dokumen</h3><i class="dash"></i></div>

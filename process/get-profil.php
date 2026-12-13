@@ -116,7 +116,9 @@ function ensureInboundOwnershipSchema(PDO $koneksiDatabase): void
         if ($transaksiDimulaiDiSini && $koneksiDatabase->inTransaction()) {
             $koneksiDatabase->rollBack();
         }
-        throw $kesalahanMigrasi;
+        // Jangan lempar ulang exception DDL (mis. jika user DB hosting bukan owner tabel)
+        // agar halaman user yang sudah login tidak langsung HTTP Error 500.
+        $sudahDicek = true;
     }
 }
 

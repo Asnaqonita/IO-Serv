@@ -515,39 +515,4 @@ include '../includes/admin-sidebar.php';
   </div>
 </section>
 
-<script>
-// Menampilkan nama file & ukuran (MB) secara langsung di kotak dropzone
-// begitu admin memilih file PDF surat resmi dari komputernya.
-function updateAdminUploadLabel(input) {
-  const lbl = document.getElementById('adminUploadFileName');
-  const zone = document.getElementById('adminUploadZone');
-  if (!lbl || !input) return;
-  if (input.files && input.files.length > 0) {
-    const file = input.files[0];
-    const mb = (file.size / (1024 * 1024)).toFixed(2);
-    lbl.textContent = 'File dipilih: ' + file.name + ' (' + mb + ' MB)';
-    if (zone) zone.classList.add('has-file');
-  } else {
-    lbl.textContent = 'Format PDF (.pdf) · Ukuran maksimal 10 MB';
-    if (zone) zone.classList.remove('has-file');
-  }
-}
-
-// Mengganti dokumen PDF di dalam <iframe> pratinjau kanan antara "Surat Resmi (Sudah TTD)"
-// dan "Draf Awal" tanpa perlu memuat ulang halaman. Parameter ?v=Date.now() dipakai untuk
-// mencegah browser menampilkan cache PDF lama.
-function switchAdminPdf(url, label, filename, btn) {
-  const iframe = document.getElementById('adminPreviewIframe');
-  const heading = document.getElementById('adminPreviewHeading');
-  const fname = document.getElementById('adminPreviewFilename');
-  const openLink = document.getElementById('adminPreviewOpenLink');
-  if (iframe) iframe.src = url + '?v=' + Date.now() + '#toolbar=1&view=FitH';
-  if (heading) heading.textContent = 'Pratinjau: ' + label;
-  if (fname) fname.textContent = filename;
-  if (openLink) openLink.href = url;
-  document.querySelectorAll('#btnPrevResmi, #btnPrevDraf').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-}
-</script>
-
 <?php include '../includes/admin-footer.php'; ?>

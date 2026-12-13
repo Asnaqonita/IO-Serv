@@ -94,17 +94,17 @@ include 'includes/header.php';
       <div class="grid">
         <div class="f">
           <label data-i18n="o_nama">Nama Lengkap</label>
-          <input type="text" name="nama_lengkap" required data-auto="name" value="<?= $nilaiNamaLengkap ?>">
+          <input type="text" name="nama_lengkap" required placeholder="Contoh: Muhammad Farhan" data-auto="name" value="<?= $nilaiNamaLengkap ?>">
         </div>
 
         <div class="f">
           <label data-i18n="o_nim">NIM</label>
-          <input type="text" name="nim" required inputmode="numeric" value="<?= $nilaiNim ?>">
+          <input type="text" name="nim" required placeholder="Contoh: 2107411001" inputmode="numeric" value="<?= $nilaiNim ?>">
         </div>
 
         <div class="f">
           <label data-i18n="o_tmp_lahir">Tempat Lahir</label>
-          <input type="text" name="tempat_lahir" required placeholder="Cth. Jakarta" value="<?= $nilaiTempatLahir ?>">
+          <input type="text" name="tempat_lahir" required placeholder="Contoh: Jakarta" value="<?= $nilaiTempatLahir ?>">
         </div>
 
         <div class="f">
@@ -129,7 +129,7 @@ include 'includes/header.php';
 
         <div class="f">
           <label data-i18n="o_prodi">Program Studi</label>
-          <input type="text" name="program_studi" required placeholder="Contoh: Teknik Informatika" data-i18n-ph="o_ph_prodi" value="<?= $nilaiProgramStudi ?>">
+          <input type="text" name="program_studi" required placeholder="Contoh: D4 Teknik Informatika" data-i18n-ph="o_ph_prodi" value="<?= $nilaiProgramStudi ?>">
         </div>
 
         <div class="f">
@@ -139,22 +139,22 @@ include 'includes/header.php';
 
         <div class="f">
           <label data-i18n="o_semester">Semester</label>
-          <input type="text" name="semester" required placeholder="Cth. 5" inputmode="numeric">
+          <input type="text" name="semester" required placeholder="Contoh: 5" inputmode="numeric">
         </div>
 
         <div class="f">
           <label data-i18n="o_thn_akademik">Tahun Akademik</label>
-          <input type="text" name="tahun_akademik" required value="<?= $nilaiTahunAkademik ?>">
+          <input type="text" name="tahun_akademik" required placeholder="Contoh: 2025/2026" value="<?= $nilaiTahunAkademik ?>">
         </div>
 
         <div class="f">
           <label data-i18n="o_wa">Nomor HP</label>
-          <input type="tel" name="no_hp" required placeholder="Cth. 08123456789" inputmode="tel" value="<?= $nilaiNomorTelepon ?>">
+          <input type="tel" name="no_hp" required placeholder="Contoh: 081234567890" inputmode="tel" value="<?= $nilaiNomorTelepon ?>">
         </div>
 
         <div class="f full">
           <label data-i18n="o_email">Email PNJ</label>
-          <input type="email" name="email" required placeholder="nama@pnj.ac.id" data-auto="email" value="<?= $nilaiEmail ?>">
+          <input type="email" name="email" required placeholder="Contoh: nama@mhsw.pnj.ac.id" data-auto="email" value="<?= $nilaiEmail ?>">
         </div>
       </div>
 
@@ -196,7 +196,7 @@ include 'includes/header.php';
 
         <div class="f">
           <label data-i18n="o_univ">Universitas / Perusahaan Tujuan</label>
-          <input type="text" name="institusi_tujuan" required placeholder="Nama universitas atau perusahaan" data-i18n-ph="o_ph_univ">
+          <input type="text" name="institusi_tujuan" required placeholder="Contoh: University of Tsukuba / Toyota Motor Corp." data-i18n-ph="o_ph_univ">
         </div>
 
         <div class="f">

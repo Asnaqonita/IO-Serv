@@ -326,7 +326,7 @@ include __DIR__ . '/../includes/header.php';
     <div class="auth-notice pnj-notice" style="margin-bottom:20px">
       <div class="notice-content">
         <b data-i18n="pm_note_t">Catatan Ketentuan Pengisian</b>
-        <p data-i18n="pm_note_d">Formulir Paspor Dinas dan Exit Permit ini hanya dapat diisi apabila Anda sudah memilih "Ya" pada pertanyaan kebutuhan Paspor Dinas di form pengajuan awal (Input Pengajuan PDLN) serta surat Setneg telah diterbitkan oleh admin.</p>
+        <p data-i18n="pm_note_d">Formulir ini khusus untuk pengurusan Paspor Dinas (sampul biru) dan Exit Permit Kemenlu — bukan paspor biasa/pribadi, dan utamanya diperuntukkan bagi Dosen &amp; Tendik (atau mahasiswa delegasi resmi Setneg). Formulir hanya dapat diisi apabila Anda memilih "Ya" pada kebutuhan Paspor Dinas di form awal PDLN dan SP Setneg telah diterbitkan oleh admin.</p>
       </div>
     </div>
 
@@ -366,9 +366,10 @@ include __DIR__ . '/../includes/header.php';
               <label class="prog-radio-card">
                 <input type="radio" name="jenis_proses" value="Paspor Baru">
                 <span class="prog-radio-mark" aria-hidden="true"></span>
-                <span class="prog-radio-txt" data-i18n="pm_opt_paspor">Paspor Baru</span>
+                <span class="prog-radio-txt" data-i18n="pm_opt_paspor">Paspor Dinas Baru</span>
               </label>
             </div>
+            <small style="display:block;margin-top:8px;color:var(--muted);line-height:1.55" data-i18n="pm_jenis_h"><strong>Exit Permit:</strong> pilih jika sudah memiliki Paspor Dinas (biru) aktif dari dinas sebelumnya. <strong>Paspor Dinas Baru:</strong> pilih jika belum memiliki Paspor Dinas atau masa berlakunya habis (pembuatan Paspor Dinas baru di Kemenlu memang baru bisa diajukan setelah SP Setneg terbit).</small>
           </div>
         </div>
 

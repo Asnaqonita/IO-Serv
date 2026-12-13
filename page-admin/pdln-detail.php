@@ -497,21 +497,4 @@ include '../includes/admin-sidebar.php';
   </div>
 </section>
 
-<script>
-function updateSpUploadLabel(input) {
-  const lbl = document.getElementById('adminSpFileName');
-  const zone = document.getElementById('adminSpZone');
-  if (!lbl || !input) return;
-  if (input.files && input.files.length > 0) {
-    const file = input.files[0];
-    const mb = (file.size / (1024 * 1024)).toFixed(2);
-    lbl.textContent = 'File dipilih: ' + file.name + ' (' + mb + ' MB)';
-    if (zone) zone.classList.add('has-file');
-  } else {
-    lbl.textContent = 'Format PDF (.pdf) · Ukuran maksimal 10 MB · Otomatis set Disetujui (100%)';
-    if (zone) zone.classList.remove('has-file');
-  }
-}
-</script>
-
 <?php include '../includes/admin-footer.php'; ?>

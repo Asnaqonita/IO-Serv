@@ -2,8 +2,9 @@
 uploads/*
 !uploads/.htaccess
 
-# 2. File dump data akun & password hash (jangan di-push ke GitHub)
+# 2. File dump data akun & konfigurasi kredensial database (jangan di-push ke GitHub)
 database-postgree/
+config/database.php
 
 # 3. File log error & environment lokal
 error_log
